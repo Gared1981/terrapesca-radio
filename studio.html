@@ -654,11 +654,12 @@ input[type=range]::-moz-range-thumb{width:18px;height:24px;border-radius:5px;bac
     <div style="display:flex;gap:8px;margin-bottom:6px;align-items:center">
       <label style="font-size:10px;font-family:var(--mono);color:#fde047;font-weight:700;white-space:nowrap">🔥 GUIONES OFICIALES:</label>
       <select id="buenFinPresetSel" onchange="applyBuenFinPreset(this.value)" style="flex:1;padding:6px 10px;border-radius:6px;border:1px solid #d69e2e;background:#1f1606;color:#fef9c3;font-size:11px;font-weight:600;cursor:pointer">
-        <option value="">-- Cargar guión eufórico oficial (Sorteo CANACO 2026 / Venta Nocturna) --</option>
-        <option value="0">🎉🚗 1. GRAN SORTEO CANACO 2026 — Automóvil Chevrolet Aveo 2026 + 30 Premios</option>
-        <option value="1">🌙🔥 2. VENTA NOCTURNA 18 DIC (6 a 10 PM) — Cañas, Kayaks, Señuelos y Pesca Comercial</option>
-        <option value="2">💥🏆 3. BOLETO EN CADA COMPRA — Sorteo CANACO 2026 (18 Feb 2027)</option>
-        <option value="3">⚡🌊 4. CUENTA REGRESIVA VENTA NOCTURNA + SORTEO CANACO</option>
+        <option value="">-- Cargar guión oficial (Zona Outlet Los Mochis / Sorteo CANACO 2026 / Venta Nocturna) --</option>
+        <option value="0">🏷️🎣 1. ZONA OUTLET TERRAPESCA LOS MOCHIS — ¡Hasta 50% de Descuento!</option>
+        <option value="1">🎉🚗 2. GRAN SORTEO CANACO 2026 — Automóvil Chevrolet Aveo 2026 + 30 Premios</option>
+        <option value="2">🌙🔥 3. VENTA NOCTURNA 18 DIC (6 a 10 PM) — Cañas, Kayaks, Señuelos y Pesca Comercial</option>
+        <option value="3">💥🏆 4. BOLETO EN CADA COMPRA — Sorteo CANACO 2026 (18 Feb 2027)</option>
+        <option value="4">⚡🌊 5. CUENTA REGRESIVA VENTA NOCTURNA + SORTEO CANACO</option>
       </select>
     </div>
     <textarea id="spotScript" placeholder="El guión del spot aparecerá aquí. También puedes escribir uno manualmente."></textarea>
@@ -1212,17 +1213,18 @@ function renderListeners(msg){
 // la cabina puede cerrarse y la radio sigue sonando en cada oyente.
 async function _buildAutopilotList(){
   await refreshLib();
-  // Reúne canciones de TODAS las playlists + la cola + la biblioteca, sin repetir,
-  // para que el 24/7 recorra todo y no se quede repitiendo una sola lista.
-  const ids=[];
-  try{ const pls=await plAll(); pls.forEach(p=>(p.trackIds||[]).forEach(id=>{ if(id) ids.push(id); })); }catch(_){}
-  queue.forEach(q=>{ if(q.ytId) ids.push(q.ytId); });
-  _libCache.forEach(t=>{ if(t.ytId) ids.push(t.ytId); });
-  const seen=new Set(); const uniq=[];
-  ids.forEach(id=>{ if(!seen.has(id)){ seen.add(id); uniq.push(id); } });
-  let list=uniq.map(id=>{
-    const t=_libCache.find(x=>x.ytId===id)||queue.find(q=>q.ytId===id);
-    return {ytId:id,name:(t&&(t.title||t.name))||'',artist:(t&&t.artist)||'',duration:(t&&t.duration)||0};
+  // Usar EXCLUSIVAMENTE las canciones de la cola activa (playlist oficial 24/7) sin mezclar listas antiguas ni biblioteca previa.
+  const seen=new Set(); const list=[];
+  queue.forEach(q=>{
+    if(!q||!q.ytId||seen.has(q.ytId)) return;
+    seen.add(q.ytId);
+    const libItem=_libCache.find(x=>x.ytId===q.ytId);
+    list.push({
+      ytId:q.ytId,
+      name:q.name||q.title||(libItem&&(libItem.title||libItem.name))||'',
+      artist:q.artist||(libItem&&libItem.artist)||'',
+      duration:q.duration||(libItem&&libItem.duration)||0
+    });
   });
   // Barajar (Fisher–Yates) para que no empiece siempre igual ni repita el mismo orden.
   for(let i=list.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=list[i]; list[i]=list[j]; list[j]=tmp; }
@@ -4003,6 +4005,10 @@ GUION: [texto final del spot listo para narrar, sin etiquetas]`;
 
 const BUEN_FIN_PRESETS=[
   {
+    name:'🏷️🎣 Zona Outlet Terrapesca Los Mochis — ¡Hasta 50% de Descuento!',
+    script:'¡Llegó el momento de equiparte y ahorrar en grande! Descubre la Zona Outlet de Terrapesca, con descuentos de hasta el cincuenta por ciento. ¡Varas, carretes, líneas, accesorios y mucho más a precios increíbles! Compra directamente en nuestra página web o visítanos en nuestra sucursal Terrapesca Los Mochis. ¡No dejes escapar esta oportunidad! ¡Pesca más, gasta menos! ¡Terrapesca, tu próxima gran captura comienza aquí!'
+  },
+  {
     name:'🚗🎉 Gran Sorteo CANACO 2026 — ¡Estrena un Chevrolet Aveo 2026!',
     script:'Oye, imagínate empezar el año manejando carro nuevo. ¡Así como lo escuchas! CANACO Los Mochis y Terrapesca quieren agradecer tu preferencia en el Gran Sorteo CANACO dos mil veintiséis. Te puedes llevar de primer premio un automóvil Chevrolet Aveo dos mil veintiséis, además de más de treinta premios como dinero en efectivo, artículos para tu casa y muchísimas sorpresas. Cada vez que vengas por tus cañas, tu kayak, tus señuelos o lo que ocupes para pesca comercial, recuerda solicitar tu boleto en cada compra. El sorteo es este dieciocho de febrero de dos mil veintisiete. ¡Participa, porque ese carro puede ser para ti! Aplican restricciones. ¡Terrapesca: equipa tu aventura!'
   },
@@ -4292,7 +4298,7 @@ function _onTrackStarted(item,deckId){
 let _lastAutoSuggest=0;
 function _maybeAutoSuggest(){
   try{
-    if(!flags.aiSelect||!cfg.antKey||!cfg.ytKey) return;
+    if(autopilotOn||queue.length>=5||!flags.aiSelect||!cfg.antKey||!cfg.ytKey) return;
     if(Date.now()-_lastAutoSuggest<15*60000) return;
     if(_freshQueue().length>1) return;
     _lastAutoSuggest=Date.now();
@@ -4303,22 +4309,28 @@ function _maybeAutoSuggest(){
 async function loadShared(){
   try{
     const db=await openDB();
-    const pl=await idbGet(db,'playlist','main');
+    const plMigrationKey='tp_only_playlist_37i9dQZF1DXdzaqVxgwaoV_v1';
+    const needsOfficialPlSync=!localStorage.getItem(plMigrationKey);
+    const pl=needsOfficialPlSync ? null : await idbGet(db,'playlist','main');
     if(pl&&pl.items&&pl.items.length){
       queue=pl.items.filter(t=>t.type==='yt'&&t.ytId).map(t=>({ytId:t.ytId,name:t.name||t.title||'YouTube',artist:t.channelTitle||t.sub||'',duration:t.duration||0}));
     } else {
-      // Si la cola local está vacía, consultar la playlist compartida en el servidor
+      // Cargar la playlist exclusiva compartida del servidor (Música Decembrina 37i9dQZF1DXdzaqVxgwaoV)
       try {
         const r = await fetch('/api/playlist');
         const d = await r.json();
         const list = Array.isArray(d) ? d : (d.playlist || []);
         if (list.length) {
           queue = list.map(t => ({ ytId: t.ytId, name: t.name || t.title || 'YouTube', artist: t.artist || t.channelTitle || '', duration: t.duration || 0 }));
-          console.log('[studio] Cargada playlist remota compartida con', queue.length, 'canciones');
+          const items = queue.map(q => ({ type: 'yt', ytId: q.ytId, name: q.name, channelTitle: q.artist, duration: q.duration || 0 }));
+          db.transaction('playlist', 'readwrite').objectStore('playlist').put({ key: 'main', items });
+          plSave({ id: 'main', name: 'Música Decembrina (24/7)', trackIds: queue.map(q => q.ytId), createdAt: Date.now() });
+          localStorage.setItem(plMigrationKey, '1');
+          console.log('[studio] Cargada playlist exclusiva 24/7 con', queue.length, 'canciones');
         }
       } catch (_) {}
     }
-    const _bfSpotFilter = s => s && !/buen\s*fin|%\s*off|\d+\s*%|meses\s*sin\s*intereses|\bmsi\b|descuento|rebaja|alianza\s*shimano|termos\s*hieleras/i.test(s.name || '');
+    const _bfSpotFilter = s => s && !/buen\s*fin|alianza\s*shimano|termos\s*hieleras/i.test(s.name || '');
     const sp=await idbGet(db,'session','spotsLibrary');
     if(sp&&sp.items){
       const cleanLocal = sp.items.filter(s=>(s.b64||s.url) && _bfSpotFilter(s));

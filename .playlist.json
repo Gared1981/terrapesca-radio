@@ -1,1 +1,482 @@
-[{"ytId":"YEhRTovQwm4","name":"Guitarras Blancas (Official Audio)","artist":"Los Enanitos Verdes","duration":203},{"ytId":"u1V8YRJnr4Q","name":"Have You Ever Seen The Rain","artist":"Creedence Clearwater Revival","duration":160},{"ytId":"09839DpTctU","name":"Hotel California","artist":"Eagles","duration":390},{"ytId":"1vrEljMfXYo","name":"Take Me Home, Country Roads","artist":"John Denver","duration":198},{"ytId":"8lbsQyMhMT8","name":"Rayando el Sol","artist":"Maná","duration":254},{"ytId":"XfyEpmQM7bw","name":"Proud Mary","artist":"Creedence Clearwater Revival","duration":187},{"ytId":"1w7OgIMMRc4","name":"Sweet Child O' Mine","artist":"Guns N' Roses","duration":303},{"ytId":"J7ATTjg7tpE","name":"Oye Como Va","artist":"Santana","duration":258},{"ytId":"tH2w6Oxx0kQ","name":"Dust in the Wind","artist":"Kansas","duration":206},{"ytId":"dAUUy7NMnaY","name":"Ventura Highway","artist":"America","duration":212},{"ytId":"4gA5iaZ11lU","name":"La Chona","artist":"Los Tucanes de Tijuana","duration":203},{"ytId":"xF8VuLSqfQ8","name":"El Sinaloense","artist":"Banda El Recodo","duration":165},{"ytId":"T_FkEw27XJ0","name":"De Música Ligera","artist":"Soda Stereo","duration":213},{"ytId":"kRt2sRyup6A","name":"La Camisa Negra","artist":"Juanes","duration":216},{"ytId":"fJ9rUzIMcZQ","name":"Bohemian Rhapsody","artist":"Queen","duration":359},{"ytId":"pAgnJDJN4VA","name":"Back In Black","artist":"AC/DC","duration":255},{"ytId":"btPJPFnesV4","name":"Eye of the Tiger","artist":"Survivor","duration":245},{"ytId":"VcjzHMhBtf0","name":"Don't Stop Believin'","artist":"Journey","duration":251},{"ytId":"NUsoVlDFqZg","name":"Bailando","artist":"Enrique Iglesias","duration":243},{"ytId":"hT_nvWreIhg","name":"Counting Stars","artist":"OneRepublic","duration":257},{"ytId":"teprNzF6J1I","name":"En el Muelle de San Blás","artist":"Maná","duration":352}]
+[
+  {
+    "ytId": "EOWhqYD0ueM",
+    "name": "Lloraras",
+    "artist": "Oscar D'León, La Dimensión Latina",
+    "duration": 228
+  },
+  {
+    "ytId": "F660qjViFFY",
+    "name": "Traicionera",
+    "artist": "Pastor Lopez",
+    "duration": 210
+  },
+  {
+    "ytId": "4olVNV-uTi4",
+    "name": "Pegame Tu Vicio",
+    "artist": "Eddy Herrera",
+    "duration": 300
+  },
+  {
+    "ytId": "HhFm8wCDm8s",
+    "name": "Loquito Por Ti",
+    "artist": "Armando Hernandez, El Combo Caribe",
+    "duration": 288
+  },
+  {
+    "ytId": "FhDD_UhoQv4",
+    "name": "La Ventanita",
+    "artist": "Sergio Vargas",
+    "duration": 251
+  },
+  {
+    "ytId": "vvTOScNMQB4",
+    "name": "El Hijo Ausente",
+    "artist": "Pastor Lopez",
+    "duration": 173
+  },
+  {
+    "ytId": "BSuWEBsdIFA",
+    "name": "De Oro",
+    "artist": "La Familia André",
+    "duration": 282
+  },
+  {
+    "ytId": "83a-bSKxd-E",
+    "name": "No Quiero Envejecer",
+    "artist": "Lucho Y Rafa",
+    "duration": 179
+  },
+  {
+    "ytId": "6yQibm_Q1T4",
+    "name": "Era Mentira",
+    "artist": "Rikarena",
+    "duration": 275
+  },
+  {
+    "ytId": "RJSOyEeBXLs",
+    "name": "Cariñito Sin MI",
+    "artist": "Pastor Lopez",
+    "duration": 236
+  },
+  {
+    "ytId": "4zM_J1If_3g",
+    "name": "Ay Amor",
+    "artist": "Los Melódicos",
+    "duration": 244
+  },
+  {
+    "ytId": "LVSZzqZLERo",
+    "name": "Los Sabanales",
+    "artist": "Los Corraleros De Majagual, Calixto Ochoa",
+    "duration": 158
+  },
+  {
+    "ytId": "PktF9ILoaa8",
+    "name": "No Hay Cama Pa' Tanta Gente",
+    "artist": "El Gran Combo De Puerto Rico",
+    "duration": 267
+  },
+  {
+    "ytId": "8XKWCugA5LQ",
+    "name": "Cariñito",
+    "artist": "Rodolfo Aicardi, Los Hispanos",
+    "duration": 227
+  },
+  {
+    "ytId": "f3wjPcAWX7s",
+    "name": "El Pichón",
+    "artist": "Ryan Castro, SOG",
+    "duration": 192
+  },
+  {
+    "ytId": "MWlEFCkImL0",
+    "name": "Así Te Quiero Yo",
+    "artist": "La Gran Banda Caleña, Jorge Solís",
+    "duration": 226
+  },
+  {
+    "ytId": "WIuILNT8NQ4",
+    "name": "Mi Corazón",
+    "artist": "Los Melódicos",
+    "duration": 247
+  },
+  {
+    "ytId": "kTb2pLF2QeA",
+    "name": "Adonay",
+    "artist": "Rodolfo Aicardi, Los Hispanos",
+    "duration": 187
+  },
+  {
+    "ytId": "c2mpXFLFZQE",
+    "name": "La Noche",
+    "artist": "Joe Arroyo, La Verdad",
+    "duration": 264
+  },
+  {
+    "ytId": "x11A9k7apjQ",
+    "name": "Aquellos Diciembres",
+    "artist": "Los Falcons",
+    "duration": 187
+  },
+  {
+    "ytId": "HpevziSqnmY",
+    "name": "El Ausente",
+    "artist": "Pastor Lopez",
+    "duration": 195
+  },
+  {
+    "ytId": "n2BB9QQeGJI",
+    "name": "Daniela",
+    "artist": "Rodolfo Aicardi, Los Hispanos",
+    "duration": 196
+  },
+  {
+    "ytId": "YrpXK_oMeak",
+    "name": "Las Cuatro Fiestas",
+    "artist": "Diomedes Diaz, Juancho Rois",
+    "duration": 271
+  },
+  {
+    "ytId": "p-bo_FuKpYU",
+    "name": "Farolito (Little Star)",
+    "artist": "Gloria Estefan",
+    "duration": 279
+  },
+  {
+    "ytId": "RgbFLWG5wOI",
+    "name": "Cinco Pa' las 12",
+    "artist": "Néstor Zavarce",
+    "duration": 178
+  },
+  {
+    "ytId": "qMCqyCrRyX8",
+    "name": "Sorbito De Champagne",
+    "artist": "Pastor Lopez",
+    "duration": 219
+  },
+  {
+    "ytId": "rIKN5HSQ4j0",
+    "name": "La Casa De Fernando",
+    "artist": "Billo's Caracas Boys",
+    "duration": 202
+  },
+  {
+    "ytId": "zeEAhFynVSI",
+    "name": "Mensaje De Navidad",
+    "artist": "Diomedes Diaz, Colacho Mendoza",
+    "duration": 256
+  },
+  {
+    "ytId": "N3vf064ujQE",
+    "name": "La Canoa Ranchaa",
+    "artist": "Grupo Niche",
+    "duration": 280
+  },
+  {
+    "ytId": "02vmYVKAiFU",
+    "name": "Baion de Madrid",
+    "artist": "Nelson Henriquez",
+    "duration": 178
+  },
+  {
+    "ytId": "N80TEWdWblA",
+    "name": "Con Verraquera",
+    "artist": "Octavio Mesa",
+    "duration": 144
+  },
+  {
+    "ytId": "-CSI5dqI5ao",
+    "name": "Quiero Ser Feliz",
+    "artist": "Los Black Star",
+    "duration": 257
+  },
+  {
+    "ytId": "QyjQB2OazYE",
+    "name": "El Cuartetazo",
+    "artist": "Los Wawanco",
+    "duration": 174
+  },
+  {
+    "ytId": "Dst3Et508OQ",
+    "name": "El Mujeriego",
+    "artist": "Jhonny Rivera",
+    "duration": 181
+  },
+  {
+    "ytId": "rCg-rGjLY5M",
+    "name": "Se Me Perdio La Cadenita",
+    "artist": "La Sonora Dinamita",
+    "duration": 158
+  },
+  {
+    "ytId": "2sqej4bK70g",
+    "name": "Las Dos Camisas",
+    "artist": "Joaquin Bedoya",
+    "duration": 194
+  },
+  {
+    "ytId": "Sd8qFu-KenA",
+    "name": "El Año Viejo",
+    "artist": "Tony Camargo",
+    "duration": 183
+  },
+  {
+    "ytId": "J1E7xiA35iM",
+    "name": "Espiga de Amapola",
+    "artist": "Nelson Henriquez",
+    "duration": 210
+  },
+  {
+    "ytId": "aTKsJnc_uuE",
+    "name": "Mosaico de Merengues - Rio Manzanares / La Lora / Hace un Mes / La Cinta Verde / El Perico / Se Enamoró de Manuel / El Pájaro Amarillo / El Gavilán",
+    "artist": "Cuarteto Imperial",
+    "duration": 478
+  },
+  {
+    "ytId": "HsgC5GPSSe8",
+    "name": "Amargo Y Dulce",
+    "artist": "Doris Salas con la Tremenda",
+    "duration": 272
+  },
+  {
+    "ytId": "e2-Xe9kifsA",
+    "name": "El negrito del Batey - Remastered",
+    "artist": "La Sonora Matancera",
+    "duration": 264
+  },
+  {
+    "ytId": "eksQjpgsE9E",
+    "name": "Ron Pa' Todo el Mundo (feat. Diomedes Díaz)",
+    "artist": "Joe Arroyo, Diomedes Diaz",
+    "duration": 258
+  },
+  {
+    "ytId": "hmZiut1Fyjg",
+    "name": "El Raro",
+    "artist": "El Andariego",
+    "duration": 150
+  },
+  {
+    "ytId": "2deM5QgcsaY",
+    "name": "Mosaico de Cumbias - La Pollera Colorá / Se Vá el Caimán / Santander de Batunga / Quiero Amanecer / 777 Días / Si Tuviera Plata Iría a Mar de Plata / La Múcura / Santa Marta / La Casa Está Sola / Adios, Adios Corazón",
+    "artist": "Cuarteto Imperial",
+    "duration": 458
+  },
+  {
+    "ytId": "WScy9U2UtSg",
+    "name": "Tabaco y ron",
+    "artist": "Rodolfo y su Típica RA7",
+    "duration": 243
+  },
+  {
+    "ytId": "-ptmkcS9Vy0",
+    "name": "El Negro Picante",
+    "artist": "Jose A. Bedoya y Su Conjunto",
+    "duration": 173
+  },
+  {
+    "ytId": "R41LYp2o230",
+    "name": "Muchacha de 15",
+    "artist": "Nelson Henriquez",
+    "duration": 182
+  },
+  {
+    "ytId": "KC2bBUY6Sj8",
+    "name": "La Casa De Yagua",
+    "artist": "Celina Y Reutilio",
+    "duration": 182
+  },
+  {
+    "ytId": "iuXB16Upkd8",
+    "name": "Palmira Señorial",
+    "artist": "Billo's Caracas Boys",
+    "duration": 170
+  },
+  {
+    "ytId": "Y4VucuTr96Y",
+    "name": "Navidad Negra",
+    "artist": "José Barros",
+    "duration": 186
+  },
+  {
+    "ytId": "jMXGsGNpgfA",
+    "name": "La Molinera",
+    "artist": "Bovea Y Sus Vallenatos, Alberto Fernandez",
+    "duration": 180
+  },
+  {
+    "ytId": "TMIviM0wxQg",
+    "name": "Tal Para Cual - de la serie Medusa, de Netflix",
+    "artist": "Joe Arroyo",
+    "duration": 278
+  },
+  {
+    "ytId": "C9yIvvHXvzQ",
+    "name": "El Perico",
+    "artist": "Cuarteto Imperial",
+    "duration": 185
+  },
+  {
+    "ytId": "gQzFseMUkfo",
+    "name": "Las Pilanderas",
+    "artist": "Billo's Caracas Boys",
+    "duration": 191
+  },
+  {
+    "ytId": "LU2C2h9NutA",
+    "name": "El Enigma",
+    "artist": "Darío Gómez",
+    "duration": 137
+  },
+  {
+    "ytId": "emzreUA3vbk",
+    "name": "Bandolera",
+    "artist": "Tony Camargo",
+    "duration": 191
+  },
+  {
+    "ytId": "18W8-vKZPNw",
+    "name": "CHENAVIDEÑO: Brisas de Diciembre / La Inmaculada / Como Se Acaban Las Velas",
+    "artist": "Checo Acosta",
+    "duration": 232
+  },
+  {
+    "ytId": "aNnJtR_PyXg",
+    "name": "Matemos las Ganas",
+    "artist": "Jessi Uribe",
+    "duration": 185
+  },
+  {
+    "ytId": "3rIX6ABlM4s",
+    "name": "Sobredosis",
+    "artist": "Los Titanes, Óscar Quesada",
+    "duration": 253
+  },
+  {
+    "ytId": "s99GaL2ogAs",
+    "name": "Apagame La Vela",
+    "artist": "Billo's Caracas Boys Vs. Los Melódicos",
+    "duration": 129
+  },
+  {
+    "ytId": "H2gsnBStrKc",
+    "name": "Oye",
+    "artist": "La Sonora Dinamita",
+    "duration": 190
+  },
+  {
+    "ytId": "YRsDY-OMvSw",
+    "name": "Ojitos Hechiceros",
+    "artist": "Rodolfo Aicardi, La Tipica Ra7",
+    "duration": 221
+  },
+  {
+    "ytId": "KNcaw0Ye69g",
+    "name": "Rebelión",
+    "artist": "Joe Arroyo, La Verdad",
+    "duration": 379
+  },
+  {
+    "ytId": "SoT_Ls_AH-Y",
+    "name": "Cali Pachanguero",
+    "artist": "Grupo Niche",
+    "duration": 308
+  },
+  {
+    "ytId": "us_39YjdfLM",
+    "name": "Arbolito de Navidad",
+    "artist": "Los 50 De Joselito",
+    "duration": 167
+  },
+  {
+    "ytId": "yYNCuobDWaY",
+    "name": "Muchacha Encantadora",
+    "artist": "Los Chiches Vallenatos, Amin Martinez",
+    "duration": 260
+  },
+  {
+    "ytId": "DeWs676omAM",
+    "name": "El Santo Cachón",
+    "artist": "Los Embajadores Vallenatos",
+    "duration": 267
+  },
+  {
+    "ytId": "uPk91trhm3w",
+    "name": "En Barranquilla Me Quedo",
+    "artist": "Joe Arroyo, La Verdad",
+    "duration": 318
+  },
+  {
+    "ytId": "U0NM1s4Hq2k",
+    "name": "Repítela",
+    "artist": "Jessi Uribe",
+    "duration": 207
+  },
+  {
+    "ytId": "527VP6czslI",
+    "name": "Vagabundo Soy",
+    "artist": "Rodolfo Aicardi, La Tipica Ra7",
+    "duration": 171
+  },
+  {
+    "ytId": "GlzBWr2F8OU",
+    "name": "Adiós Amor",
+    "artist": "Luis Mateus, La Nueva Generación",
+    "duration": 258
+  },
+  {
+    "ytId": "I97JySOy1SU",
+    "name": "Tierra Mala",
+    "artist": "Los Chiches Vallenatos, Amin Martinez",
+    "duration": 288
+  },
+  {
+    "ytId": "XkfO33yIk4o",
+    "name": "Tania",
+    "artist": "Fruko Y Sus Tesos, Joe Arroyo",
+    "duration": 219
+  },
+  {
+    "ytId": "o27H718R8hM",
+    "name": "Tu Ausencia",
+    "artist": "Los Tupamaros, Juan Carlos Acosta",
+    "duration": 195
+  },
+  {
+    "ytId": "QNVBh4rMj4E",
+    "name": "Micaela",
+    "artist": "Sonora Carruseles, Harold",
+    "duration": 292
+  },
+  {
+    "ytId": "IVWXaNjDQdM",
+    "name": "Sabes",
+    "artist": "Super Combo Los Tropicales",
+    "duration": 168
+  },
+  {
+    "ytId": "gNGH2pU45xE",
+    "name": "La Vamo a Tumbar",
+    "artist": "Grupo Saboreo",
+    "duration": 336
+  },
+  {
+    "ytId": "mqN9WuLcLRs",
+    "name": "Juanita Bonita",
+    "artist": "Billo's Caracas Boys",
+    "duration": 178
+  },
+  {
+    "ytId": "-XAPkoVcWJ8",
+    "name": "María Teresa",
+    "artist": "Los 50 De Joselito",
+    "duration": 159
+  },
+  {
+    "ytId": "jDfYKboLcY0",
+    "name": "Aquí Está el Bobo",
+    "artist": "Hernan Dario Hernandez, Los Muchachos Decentes",
+    "duration": 195
+  }
+]

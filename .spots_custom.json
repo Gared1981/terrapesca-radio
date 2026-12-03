@@ -1,5 +1,15 @@
 [
   {
+    "id": "spot_zona_outlet_mochis",
+    "name": "🏷️🎣 Zona Outlet Terrapesca Los Mochis — ¡Hasta 50% de Descuento!",
+    "bed": "none",
+    "mime": "audio/mpeg",
+    "url": "/spots/spot_zona_outlet_mochis.mp3",
+    "b64": "",
+    "duration": 33,
+    "script": "¡Llegó el momento de equiparte y ahorrar en grande! Descubre la Zona Outlet de Terrapesca, con descuentos de hasta el cincuenta por ciento. ¡Varas, carretes, líneas, accesorios y mucho más a precios increíbles! Compra directamente en nuestra página web o visítanos en nuestra sucursal Terrapesca Los Mochis. ¡No dejes escapar esta oportunidad! ¡Pesca más, gasta menos! ¡Terrapesca, tu próxima gran captura comienza aquí!"
+  },
+  {
     "id": "spot_sorteo_canaco_1",
     "name": "🚗🎉 Gran Sorteo CANACO 2026 — ¡Estrena un Chevrolet Aveo 2026!",
     "bed": "none",

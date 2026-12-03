@@ -1467,24 +1467,36 @@
         }
         executeAudioSpotPlay(track, srcInfo, true);
       } else {
-        // 💥 SPOT OFICIAL EXPLOSIVO (SORTEO CANACO 2026 / VENTA NOCTURNA 18 DIC): Fade-out suave 750ms -> Spot al 100% -> Fade-in 1200ms
+        // 💥 SPOT OFICIAL EXPLOSIVO (ZONA OUTLET LOS MOCHIS / SORTEO CANACO 2026 / VENTA NOCTURNA 18 DIC): Fade-out suave 750ms -> Spot al 100% -> Fade-in 1200ms
         _pausedForCommercialSpot = true;
         fadeOutYT(750, 0);
-        const isCanaco = /canaco|aveo|sorteo/i.test(track.name || '');
-        if (badgeTextEl) badgeTextEl.textContent = isCanaco ? '🎉🚗 GRAN SORTEO CANACO 2026 • EN VIVO' : '🌙🔥 VENTA NOCTURNA 18 DIC • 6 A 10 PM';
+        const spotFullLabel = `${track.name || ''} ${track.url || ''}`;
+        const isOutlet = /outlet/i.test(spotFullLabel);
+        const isCanaco = !isOutlet && /canaco|aveo|sorteo/i.test(spotFullLabel);
+        if (badgeTextEl) {
+          badgeTextEl.textContent = isOutlet
+            ? '🏷️🎣 ZONA OUTLET TERRAPESCA LOS MOCHIS • HASTA 50% OFF'
+            : (isCanaco ? '🎉🚗 GRAN SORTEO CANACO 2026 • EN VIVO' : '🌙🔥 VENTA NOCTURNA 18 DIC • 6 A 10 PM');
+        }
         if (bannerEl) {
-          bannerEl.textContent = isCanaco
-            ? '🚗 ¡SOLICITA TU BOLETO EN CADA COMPRA! • SORTEO 18 FEB 2027'
-            : '🌙 CAÑAS · KAYAKS · SEÑUELOS · PESCA COMERCIAL • ¡PIDE TU BOLETO CANACO!';
+          bannerEl.textContent = isOutlet
+            ? '🎣 VARAS · CARRETES · LÍNEAS · ACCESORIOS • PÁGINA WEB Y SUCURSAL LOS MOCHIS'
+            : (isCanaco
+              ? '🚗 ¡SOLICITA TU BOLETO EN CADA COMPRA! • SORTEO 18 FEB 2027'
+              : '🌙 CAÑAS · KAYAKS · SEÑUELOS · PESCA COMERCIAL • ¡PIDE TU BOLETO CANACO!');
           bannerEl.style.background = 'linear-gradient(90deg,rgba(255,190,26,0.28),rgba(16,185,129,0.22))';
           bannerEl.style.borderColor = 'rgba(255,190,26,0.9)';
           bannerEl.style.color = '#fef08a';
           bannerEl.style.display = 'block';
         }
         if (titleEl) titleEl.textContent = (track.name || 'Spot Oficial Terrapesca').replace(/^📢\s*/, '');
-        if (artistEl) artistEl.textContent = isCanaco
-          ? '1er Premio: Automóvil Chevrolet Aveo 2026 + Más de 30 Premios • Equipa tu aventura'
-          : 'Este 18 de Diciembre de 6:00 a 10:00 PM • Terrapesca: Equipa tu aventura';
+        if (artistEl) {
+          artistEl.textContent = isOutlet
+            ? '¡Pesca más, gasta menos! • Compra en web o en sucursal Terrapesca Los Mochis'
+            : (isCanaco
+              ? '1er Premio: Automóvil Chevrolet Aveo 2026 + Más de 30 Premios • Equipa tu aventura'
+              : 'Este 18 de Diciembre de 6:00 a 10:00 PM • Terrapesca: Equipa tu aventura');
+        }
         if (coverEl) coverEl.src = TP_FALLBACK_COVER;
         if (playerCard) {
           playerCard.style.borderColor = '#ffbe1a';
@@ -2157,6 +2169,7 @@
     }
 
     const TV_EXPLOSIVE_SPOTS = [
+      { name: '🏷️🎣 Zona Outlet Terrapesca Los Mochis — ¡Hasta 50% de Descuento!', label: '🏷️ Zona Outlet 50%', url: '/spots/spot_zona_outlet_mochis.mp3', duration: 33 },
       { name: '🚗🎉 Gran Sorteo CANACO 2026 — ¡Estrena un Chevrolet Aveo 2026!', label: '🚗 Sorteo CANACO #1', url: '/spots/spot_sorteo_canaco_1.mp3', duration: 47 },
       { name: '🌙🤝 Venta Nocturna Terrapesca — Este 18 de Diciembre (6 a 10 PM)', label: '🌙 Venta Nocturna #1', url: '/spots/spot_venta_nocturna_1.mp3', duration: 45 },
       { name: '🎁✨ Tu Compra Tiene Premio — Gran Sorteo CANACO 2026', label: '🎁 Sorteo CANACO #2', url: '/spots/spot_sorteo_canaco_2.mp3', duration: 49 },

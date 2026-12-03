@@ -2055,28 +2055,22 @@ const MAX_JINGLE_B64 = 3 * 1024 * 1024; // ~2.2MB of audio
 const AP_FILE = path.join(__dirname, '.autopilot.json');
 const PL_FILE = path.join(__dirname, '.playlist.json');
 
+// Playlist oficial exclusiva 24/7: Spotify "Música Decembrina" (37i9dQZF1DXdzaqVxgwaoV — 80 pistas verificadas)
 const DEFAULT_AUTOPILOT_PLAYLIST = [
-  { ytId: 'YEhRTovQwm4', name: 'Guitarras Blancas (Official Audio)', artist: 'Los Enanitos Verdes', duration: 203 },
-  { ytId: 'u1V8YRJnr4Q', name: 'Have You Ever Seen The Rain', artist: 'Creedence Clearwater Revival', duration: 160 },
-  { ytId: '09839DpTctU', name: 'Hotel California', artist: 'Eagles', duration: 390 },
-  { ytId: '1vrEljMfXYo', name: 'Take Me Home, Country Roads', artist: 'John Denver', duration: 198 },
-  { ytId: '8lbsQyMhMT8', name: 'Rayando el Sol', artist: 'Maná', duration: 254 },
-  { ytId: 'XfyEpmQM7bw', name: 'Proud Mary', artist: 'Creedence Clearwater Revival', duration: 187 },
-  { ytId: '1w7OgIMMRc4', name: "Sweet Child O' Mine", artist: "Guns N' Roses", duration: 303 },
-  { ytId: 'J7ATTjg7tpE', name: 'Oye Como Va', artist: 'Santana', duration: 258 },
-  { ytId: 'tH2w6Oxx0kQ', name: 'Dust in the Wind', artist: 'Kansas', duration: 206 },
-  { ytId: 'dAUUy7NMnaY', name: 'Ventura Highway', artist: 'America', duration: 212 },
-  { ytId: '4gA5iaZ11lU', name: 'La Chona', artist: 'Los Tucanes de Tijuana', duration: 203 },
-  { ytId: 'xF8VuLSqfQ8', name: 'El Sinaloense', artist: 'Banda El Recodo', duration: 165 },
-  { ytId: 'T_FkEw27XJ0', name: 'De Música Ligera', artist: 'Soda Stereo', duration: 213 },
-  { ytId: 'kRt2sRyup6A', name: 'La Camisa Negra', artist: 'Juanes', duration: 216 },
-  { ytId: 'fJ9rUzIMcZQ', name: 'Bohemian Rhapsody', artist: 'Queen', duration: 359 },
-  { ytId: 'pAgnJDJN4VA', name: 'Back In Black', artist: 'AC/DC', duration: 255 },
-  { ytId: 'btPJPFnesV4', name: 'Eye of the Tiger', artist: 'Survivor', duration: 245 },
-  { ytId: 'VcjzHMhBtf0', name: "Don't Stop Believin'", artist: 'Journey', duration: 251 },
-  { ytId: 'NUsoVlDFqZg', name: 'Bailando', artist: 'Enrique Iglesias', duration: 243 },
-  { ytId: 'hT_nvWreIhg', name: 'Counting Stars', artist: 'OneRepublic', duration: 257 },
-  { ytId: 'teprNzF6J1I', name: 'En el Muelle de San Blás', artist: 'Maná', duration: 352 }
+  { ytId: 'EOWhqYD0ueM', name: 'Lloraras', artist: "Oscar D'León, La Dimensión Latina", duration: 228 },
+  { ytId: 'F660qjViFFY', name: 'Traicionera', artist: 'Pastor Lopez', duration: 210 },
+  { ytId: '4olVNV-uTi4', name: 'Pegame Tu Vicio', artist: 'Eddy Herrera', duration: 300 },
+  { ytId: 'HhFm8wCDm8s', name: 'Loquito Por Ti', artist: 'Armando Hernandez, El Combo Caribe', duration: 288 },
+  { ytId: 'FhDD_UhoQv4', name: 'La Ventanita', artist: 'Sergio Vargas', duration: 251 },
+  { ytId: 'vvTOScNMQB4', name: 'El Hijo Ausente', artist: 'Pastor Lopez', duration: 202 },
+  { ytId: 'Sd8qFu-KenA', name: 'El Año Viejo', artist: 'Tony Camargo', duration: 193 },
+  { ytId: 'SoT_Ls_AH-Y', name: 'Cali Pachanguero', artist: 'Grupo Niche', duration: 302 },
+  { ytId: 'KNcaw0Ye69g', name: 'Rebelión', artist: 'Joe Arroyo, La Verdad', duration: 278 },
+  { ytId: 'H2gsnBStrKc', name: 'Oye', artist: 'La Sonora Dinamita', duration: 215 },
+  { ytId: 'us_39YjdfLM', name: 'Arbolito de Navidad', artist: 'Los 50 De Joselito', duration: 212 },
+  { ytId: 'DeWs676omAM', name: 'El Santo Cachón', artist: 'Los Embajadores Vallenatos', duration: 282 },
+  { ytId: 'QNVBh4rMj4E', name: 'Micaela', artist: 'Sonora Carruseles, Harold', duration: 292 },
+  { ytId: '-XAPkoVcWJ8', name: 'María Teresa', artist: 'Los 50 De Joselito', duration: 220 }
 ];
 let autopilot = { on: false, list: [], idx: 0, timer: null, rodoIntroTimer: null, trackEndsAt: 0 };
 let _songsSinceIntervention = 1; // Arranca en 1 para que tras la 1ra canción tras deploy suene intervención inmediata de DJ Rodo
@@ -2084,10 +2078,10 @@ let _rodoRotationStep = 0;
 let _lastRodoFilePicked = '';
 let _apHistory = []; // Registro de canciones recientes para evitar repeticiones
 
-// Purga automática de cualquier spot antiguo del Buen Fin o con descuentos/promociones vencidas
+// Purga automática únicamente de spots vencidos del Buen Fin
 function _purgeBuenFinSpots(list) {
   if (!Array.isArray(list)) return [];
-  const bfRegex = /buen\s*fin|%\s*off|\d+\s*%|meses\s*sin\s*intereses|\bmsi\b|descuento|rebaja|alianza\s*shimano|termos\s*hieleras/i;
+  const bfRegex = /buen\s*fin|alianza\s*shimano|termos\s*hieleras/i;
   return list.filter(s => {
     if (!s) return false;
     const label = `${s.id || ''} ${s.name || ''} ${s.url || ''}`;
@@ -2354,6 +2348,12 @@ async function _synthesizeRodoExactTimeClip() {
 }
 
 const OFFICIAL_CAMPAIGN_SPOTS = [
+  {
+    id: 'spot_zona_outlet_mochis',
+    name: '🏷️🎣 Zona Outlet Terrapesca Los Mochis — ¡Hasta 50% de Descuento!',
+    url: '/spots/spot_zona_outlet_mochis.mp3',
+    duration: 33
+  },
   {
     id: 'spot_sorteo_canaco_1',
     name: '🚗🎉 Gran Sorteo CANACO 2026 — ¡Estrena un Chevrolet Aveo 2026!',
