@@ -2055,22 +2055,22 @@ const MAX_JINGLE_B64 = 3 * 1024 * 1024; // ~2.2MB of audio
 const AP_FILE = path.join(__dirname, '.autopilot.json');
 const PL_FILE = path.join(__dirname, '.playlist.json');
 
-// Playlist oficial exclusiva 24/7: Spotify "Música Decembrina" (37i9dQZF1DXdzaqVxgwaoV — 80 pistas verificadas)
+// Playlist oficial exclusiva 24/7: Spotify "Antro y Fiesta 2026 🎉" (2P8H76MH95qVEwFpnGP9Wl — 100 pistas verificadas)
 const DEFAULT_AUTOPILOT_PLAYLIST = [
-  { ytId: 'EOWhqYD0ueM', name: 'Lloraras', artist: "Oscar D'León, La Dimensión Latina", duration: 228 },
-  { ytId: 'F660qjViFFY', name: 'Traicionera', artist: 'Pastor Lopez', duration: 210 },
-  { ytId: '4olVNV-uTi4', name: 'Pegame Tu Vicio', artist: 'Eddy Herrera', duration: 300 },
-  { ytId: 'HhFm8wCDm8s', name: 'Loquito Por Ti', artist: 'Armando Hernandez, El Combo Caribe', duration: 288 },
-  { ytId: 'FhDD_UhoQv4', name: 'La Ventanita', artist: 'Sergio Vargas', duration: 251 },
-  { ytId: 'vvTOScNMQB4', name: 'El Hijo Ausente', artist: 'Pastor Lopez', duration: 202 },
-  { ytId: 'Sd8qFu-KenA', name: 'El Año Viejo', artist: 'Tony Camargo', duration: 193 },
-  { ytId: 'SoT_Ls_AH-Y', name: 'Cali Pachanguero', artist: 'Grupo Niche', duration: 302 },
-  { ytId: 'KNcaw0Ye69g', name: 'Rebelión', artist: 'Joe Arroyo, La Verdad', duration: 278 },
-  { ytId: 'H2gsnBStrKc', name: 'Oye', artist: 'La Sonora Dinamita', duration: 215 },
-  { ytId: 'us_39YjdfLM', name: 'Arbolito de Navidad', artist: 'Los 50 De Joselito', duration: 212 },
-  { ytId: 'DeWs676omAM', name: 'El Santo Cachón', artist: 'Los Embajadores Vallenatos', duration: 282 },
-  { ytId: 'QNVBh4rMj4E', name: 'Micaela', artist: 'Sonora Carruseles, Harold', duration: 292 },
-  { ytId: '-XAPkoVcWJ8', name: 'María Teresa', artist: 'Los 50 De Joselito', duration: 220 }
+  { ytId: 'aiRayi2XpfE', name: 'BbY WOW', artist: 'KAROL G, Judeline, rusowsky', duration: 226 },
+  { ytId: '9x66neU_ZLg', name: 'Watekeo', artist: 'Carit Br, Maury, DimeloooLexx, Aivan Beatz', duration: 154 },
+  { ytId: '0u9M57UJWj0', name: 'Dr. Doctor', artist: 'Emi Blue, Dani Flow', duration: 159 },
+  { ytId: 'Wmuvt23I2VY', name: 'SUPERESTRELLA', artist: 'Aitana', duration: 184 },
+  { ytId: 'qUZepXtoXM0', name: 'DOLCE VITA', artist: 'DANNA, Belinda', duration: 191 },
+  { ytId: 'tNqDXTmgIJ4', name: 'Slay', artist: 'Kenia Os', duration: 126 },
+  { ytId: '0torjAriEHQ', name: 'El Niño del Tambor', artist: 'Moderatto', duration: 251 },
+  { ytId: 'UTJ63FlsIVs', name: 'VOY A LLeVARTE PA PR', artist: 'Bad Bunny', duration: 157 },
+  { ytId: 'p-7HutDXYcs', name: 'A Quien Le Importa', artist: 'Thalia', duration: 225 },
+  { ytId: 'qUeaQoLDn24', name: 'De Noche En La Ciudad', artist: 'Aleks Syntek', duration: 205 },
+  { ytId: '24o_iGVXlG0', name: 'TQG', artist: 'KAROL G, Shakira', duration: 198 },
+  { ytId: 'YuR_A1to_5o', name: 'Five More Hours', artist: 'Deorro, Chris Brown', duration: 212 },
+  { ytId: 'HrfGMT43xy0', name: 'Atrévete-Te-Te', artist: 'Calle 13', duration: 240 },
+  { ytId: 'FmdJHPLHPI8', name: 'Training Season', artist: 'Dua Lipa', duration: 210 }
 ];
 let autopilot = { on: false, list: [], idx: 0, timer: null, rodoIntroTimer: null, trackEndsAt: 0 };
 let _songsSinceIntervention = 1; // Arranca en 1 para que tras la 1ra canción tras deploy suene intervención inmediata de DJ Rodo
