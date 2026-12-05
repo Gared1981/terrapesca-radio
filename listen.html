@@ -998,7 +998,7 @@
   </div>
   <div>
     <h1 class="so-title">Radio Terrapesca</h1>
-    <p class="so-sub">Transmisión oficial 24/7 · Venta Nocturna este 18 de diciembre (6 a 10 PM) y Gran Sorteo CANACO 2026.</p>
+    <p class="so-sub">Transmisión oficial 24/7 · Venta Nocturna este 18 de diciembre (5 a 9 PM) y Gran Sorteo CANACO 2026.</p>
   </div>
   <button class="btn-start" onclick="startListening()">
     <span>▶</span>
@@ -1021,7 +1021,7 @@
 
     <!-- Píldora Campaña Venta Nocturna + Sorteo CANACO -->
     <div class="campaign-banner-pill">
-      <span>🌙 VENTA NOCTURNA 18 DIC (6–10 PM)</span>
+      <span>🌙 VENTA NOCTURNA 18 DIC (5–9 PM)</span>
       <span>•</span>
       <span style="color:#ffbe1a">🚗 SORTEO CANACO 2026 · PIDE TU BOLETO</span>
     </div>
@@ -1047,7 +1047,7 @@
       <!-- Encabezado del Slide -->
       <div class="car-header-row">
         <span class="car-category-pill" id="carCategory">VENTA NOCTURNA</span>
-        <span class="car-isla-tag" id="carIsla">Este 18 de Diciembre · 6:00 a 10:00 PM</span>
+        <span class="car-isla-tag" id="carIsla">Este 18 de Diciembre · 5:00 a 9:00 PM</span>
         <span class="car-counter-tag" id="carCounter">1 / 4</span>
       </div>
 
@@ -1056,7 +1056,7 @@
         <!-- Visual / Video Ambiental (Sin audio para no interferir con la radio) -->
         <div class="car-visual-box">
           <div class="car-ambient-glow"></div>
-          <span class="car-discount-badge" id="carDiscount">18 DIC · 6-10 PM</span>
+          <span class="car-discount-badge" id="carDiscount">18 DIC · 5-9 PM</span>
           <video id="carVideo" class="car-video" src="/buenfin/spot_kayak_tilapia.mp4" muted autoplay loop playsinline preload="auto"></video>
           <img class="car-img" id="carImg" src="/buenfin/logo_terrapesca_marine.png" alt="Venta Nocturna Terrapesca" style="display:none;"/>
         </div>
@@ -1071,7 +1071,7 @@
               <span class="car-price-buenfin" id="carPriceBuenFin">18 DE DICIEMBRE</span>
               <span class="car-price-regular" id="carPriceReg" style="display:none;"></span>
             </div>
-            <div class="car-savings-badge" id="carSavings">DE 6:00 DE LA TARDE A 10:00 DE LA NOCHE</div>
+            <div class="car-savings-badge" id="carSavings">DE 5:00 DE LA TARDE A 9:00 DE LA NOCHE</div>
           </div>
 
           <!-- Sello Oficial Terrapesca Marine & Outdoors -->
@@ -1173,7 +1173,7 @@
 
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
-// ================= CAMPAÑAS OFICIALES: SORTEO CANACO 2026 + VENTA NOCTURNA 18 DIC (6 A 10 PM) =================
+// ================= CAMPAÑAS OFICIALES: SORTEO CANACO 2026 + VENTA NOCTURNA 18 DIC (5 A 9 PM) =================
 const BUEN_FIN_SPOTS_DEFAULT = [
   {
     spot_id: "zona_outlet_mochis",
@@ -1204,11 +1204,11 @@ const BUEN_FIN_SPOTS_DEFAULT = [
   {
     spot_id: "vn_expectativa_1",
     categoria: "Venta Nocturna",
-    descuento_txt: "18 DIC · 6 A 10 PM",
+    descuento_txt: "18 DIC · 5 A 9 PM",
     titulo: "🌙🔥 VENTA NOCTURNA TERRAPESCA · 18 DE DICIEMBRE",
-    descripcion: "¡Aparta la fecha! Este 18 de diciembre de 6:00 de la tarde a 10:00 de la noche vive una velada electrizante en cañas, kayaks, señuelos y pesca comercial. ¡Solicita tu boleto CANACO en cada compra!",
+    descripcion: "¡Aparta la fecha! Este 18 de diciembre de 5:00 de la tarde a 9:00 de la noche te esperamos en un gran ambiente con todo en cañas, kayaks, señuelos y pesca comercial. ¡Solicita tu boleto CANACO en cada compra!",
     fecha_txt: "18 DE DICIEMBRE",
-    horario_txt: "DE 6:00 DE LA TARDE A 10:00 DE LA NOCHE",
+    horario_txt: "DE 5:00 DE LA TARDE A 9:00 DE LA NOCHE",
     isla: "Terrapesca · Equipa tu aventura",
     foto_url: "/buenfin/logo_terrapesca_marine.png",
     video_url: "/buenfin/spot_vanford_15.mp4",
@@ -1232,9 +1232,9 @@ const BUEN_FIN_SPOTS_DEFAULT = [
     categoria: "Equipa tu Aventura",
     descuento_txt: "CAÑAS · KAYAKS",
     titulo: "⚓🌊 CAÑAS, KAYAKS, SEÑUELOS Y PESCA COMERCIAL",
-    descripcion: "Todo el poder para el mar, el estero y la presa te espera en Terrapesca. Prepárate para nuestra Venta Nocturna este 18 de diciembre (6 a 10 PM) y pide tu boleto del Sorteo CANACO 2026.",
+    descripcion: "Todo el poder para el mar, el estero y la presa te espera en Terrapesca. Prepárate para nuestra Venta Nocturna este 18 de diciembre (5 a 9 PM) y pide tu boleto del Sorteo CANACO 2026.",
     fecha_txt: "EQUIPA TU AVENTURA",
-    horario_txt: "VENTA NOCTURNA: 18 DIC · 6:00 A 10:00 PM",
+    horario_txt: "VENTA NOCTURNA: 18 DIC · 5:00 A 9:00 PM",
     isla: "Terrapesca Marine & Outdoors",
     foto_url: "/buenfin/logo_terrapesca_marine.png",
     video_url: "/buenfin/spot_hieleras_15.mp4",
@@ -1282,14 +1282,14 @@ function renderPromo(idx, immediate = false) {
     document.getElementById('carIsla').textContent = s.isla || 'Terrapesca Marine & Outdoors';
     document.getElementById('carCounter').textContent = (curPromoIdx + 1) + ' / ' + BUEN_FIN_SPOTS.length;
 
-    document.getElementById('carDiscount').textContent = s.descuento_txt || '18 DIC · 6-10 PM';
+    document.getElementById('carDiscount').textContent = s.descuento_txt || '18 DIC · 5-9 PM';
     document.getElementById('carTitle').textContent = s.titulo || '';
     document.getElementById('carDesc').textContent = s.descripcion || '';
 
     document.getElementById('carPriceBuenFin').textContent = s.fecha_txt || '18 DE DICIEMBRE';
     const regEl = document.getElementById('carPriceReg');
     if (regEl) { regEl.textContent = ''; regEl.style.display = 'none'; }
-    document.getElementById('carSavings').textContent = s.horario_txt || 'DE 6:00 A 10:00 PM';
+    document.getElementById('carSavings').textContent = s.horario_txt || 'DE 5:00 A 9:00 PM';
 
     const vid = document.getElementById('carVideo');
     const img = document.getElementById('carImg');

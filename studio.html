@@ -624,7 +624,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:24px;border-radius:5px;bac
       <button onclick="previewSpotScript()">▶ Preview</button>
     </div>
     <div style="display:flex;gap:8px;margin-bottom:6px;align-items:center">
-      <input style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--line2);background:#060d0a;color:var(--txt);font-size:12px" id="spotTopic" placeholder="Tema de expectativa (ej: Venta Nocturna este 18 de diciembre de 6 a 10 PM)…"/>
+      <input style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--line2);background:#060d0a;color:var(--txt);font-size:12px" id="spotTopic" placeholder="Tema de expectativa (ej: Venta Nocturna este 18 de diciembre de 5 a 9 PM)…"/>
       <select id="spotEstilo" style="padding:8px 10px;border-radius:8px;border:1px solid var(--line2);background:#060d0a;color:var(--txt);font-size:11px;font-family:var(--mono);cursor:pointer">
         <option value="expectativa" selected>🌙 EXPECTATIVA VENTA NOCTURNA</option>
         <option value="eufórico">⚡ Eufórico</option>
@@ -637,10 +637,10 @@ input[type=range]::-moz-range-thumb{width:18px;height:24px;border-radius:5px;bac
     </div>
     <!-- Plantillas rápidas Expectativa Venta Nocturna (sin promociones) -->
     <div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;align-items:center">
-      <span style="font-size:10px;font-family:var(--mono);color:var(--txt3)">VENTA NOCTURNA (18 DIC · 6-10 PM):</span>
-      <button type="button" onclick="setBuenFinTopic('Expectativa pura para la Venta Nocturna de Terrapesca este 18 de diciembre de 6 de la tarde a 10 de la noche, sin mencionar ninguna promoción ni descuento')" style="padding:3px 8px;border-radius:4px;border:1px solid #d69e2e;background:#241a08;color:#fde047;font-size:10px;cursor:pointer">🌙 Aparta la Fecha</button>
-      <button type="button" onclick="setBuenFinTopic('Cuenta regresiva e intriga para la Venta Nocturna de Terrapesca este 18 de diciembre de 6 a 10 PM, solo emoción y expectativa sin promociones')" style="padding:3px 8px;border-radius:4px;border:1px solid #2a4a5a;background:#0d1d28;color:#7dd4ff;font-size:10px;cursor:pointer">⏳ Cuenta Regresiva</button>
-      <button type="button" onclick="setBuenFinTopic('Invitación especial de ambiente nocturno para pescadores y aventureros este 18 de diciembre de 6 a 10 de la noche en la Venta Nocturna Terrapesca, sin mencionar descuentos')" style="padding:3px 8px;border-radius:4px;border:1px solid #2a5a2e;background:#122016;color:#7dffaa;font-size:10px;cursor:pointer">🎣 Noche de Pescadores</button>
+      <span style="font-size:10px;font-family:var(--mono);color:var(--txt3)">VENTA NOCTURNA (18 DIC · 5-9 PM):</span>
+      <button type="button" onclick="setBuenFinTopic('Expectativa pura para la Venta Nocturna de Terrapesca este 18 de diciembre de 5 de la tarde a 9 de la noche, sin mencionar ninguna promoción ni descuento')" style="padding:3px 8px;border-radius:4px;border:1px solid #d69e2e;background:#241a08;color:#fde047;font-size:10px;cursor:pointer">🌙 Aparta la Fecha</button>
+      <button type="button" onclick="setBuenFinTopic('Cuenta regresiva e intriga para la Venta Nocturna de Terrapesca este 18 de diciembre de 5 a 9 PM, solo emoción y expectativa sin promociones')" style="padding:3px 8px;border-radius:4px;border:1px solid #2a4a5a;background:#0d1d28;color:#7dd4ff;font-size:10px;cursor:pointer">⏳ Cuenta Regresiva</button>
+      <button type="button" onclick="setBuenFinTopic('Invitación especial de ambiente nocturno para pescadores y aventureros este 18 de diciembre de 5 de la tarde a 9 de la noche en la Venta Nocturna Terrapesca, sin mencionar descuentos')" style="padding:3px 8px;border-radius:4px;border:1px solid #2a5a2e;background:#122016;color:#7dffaa;font-size:10px;cursor:pointer">🎣 Noche de Pescadores</button>
     </div>
     <div style="margin-bottom:6px;display:flex;gap:8px;align-items:center">
       <input style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--line2);background:#060d0a;color:var(--txt);font-size:12px" id="shopSearch" placeholder="🛒 Busca un producto de tu Shopify (ej: kayak, hielera, caña)…" onkeydown="if(event.key==='Enter')shopSearch()"/>
@@ -654,12 +654,11 @@ input[type=range]::-moz-range-thumb{width:18px;height:24px;border-radius:5px;bac
     <div style="display:flex;gap:8px;margin-bottom:6px;align-items:center">
       <label style="font-size:10px;font-family:var(--mono);color:#fde047;font-weight:700;white-space:nowrap">🔥 GUIONES OFICIALES:</label>
       <select id="buenFinPresetSel" onchange="applyBuenFinPreset(this.value)" style="flex:1;padding:6px 10px;border-radius:6px;border:1px solid #d69e2e;background:#1f1606;color:#fef9c3;font-size:11px;font-weight:600;cursor:pointer">
-        <option value="">-- Cargar guión oficial (Zona Outlet Los Mochis / Sorteo CANACO 2026 / Venta Nocturna) --</option>
+        <option value="">-- Cargar guión oficial (Zona Outlet Los Mochis / Venta Nocturna 5 a 9 PM / Sorteo CANACO 2026) --</option>
         <option value="0">🏷️🎣 1. ZONA OUTLET TERRAPESCA LOS MOCHIS — ¡Hasta 50% de Descuento!</option>
-        <option value="1">🎉🚗 2. GRAN SORTEO CANACO 2026 — Automóvil Chevrolet Aveo 2026 + 30 Premios</option>
-        <option value="2">🌙🔥 3. VENTA NOCTURNA 18 DIC (6 a 10 PM) — Cañas, Kayaks, Señuelos y Pesca Comercial</option>
-        <option value="3">💥🏆 4. BOLETO EN CADA COMPRA — Sorteo CANACO 2026 (18 Feb 2027)</option>
-        <option value="4">⚡🌊 5. CUENTA REGRESIVA VENTA NOCTURNA + SORTEO CANACO</option>
+        <option value="1">🌊🙌 2. VENTA NOCTURNA 18 DIC (5 a 9 PM) — Cañas, Kayaks, Señuelos y Pesca Comercial</option>
+        <option value="2">🎉🚗 3. GRAN SORTEO CANACO 2026 — Automóvil Chevrolet Aveo 2026 + 30 Premios</option>
+        <option value="3">🎁✨ 4. TU COMPRA TIENE PREMIO — Sorteo CANACO 2026 (18 Feb 2027)</option>
       </select>
     </div>
     <textarea id="spotScript" placeholder="El guión del spot aparecerá aquí. También puedes escribir uno manualmente."></textarea>
@@ -2400,11 +2399,11 @@ function _djHoursOK(){
   return false;                                // Domingo
 }
 
-/* ================= CAMPAÑA EXPECTATIVA VENTA NOCTURNA (18 DIC · 6 A 10 PM) ================= */
+/* ================= CAMPAÑA EXPECTATIVA VENTA NOCTURNA (18 DIC · 5 A 9 PM) ================= */
 const CAMPAIGN={
   eventDate:'18 de diciembre',
-  horario:'6 de la tarde a 10 de la noche',
-  endISO:'2026-12-18T22:00:00-07:00', // 10 PM hora Mazatlán
+  horario:'5 de la tarde a 9 de la noche',
+  endISO:'2026-12-18T21:00:00-07:00', // 9 PM hora Mazatlán
   marca:'Terrapesca Marine & Outdoors',
   frase:'Equipa tu aventura',
   soloExpectativa:true,
@@ -2417,7 +2416,7 @@ function _isEventDay(){
 }
 function _isEventOpen(){
   const mzt=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Mazatlan'}));
-  return mzt.getMonth()===11&&mzt.getDate()===18&&mzt.getHours()>=18&&mzt.getHours()<22;
+  return mzt.getMonth()===11&&mzt.getDate()===18&&mzt.getHours()>=17&&mzt.getHours()<21;
 }
 let _eventOpenFired=false;
 setInterval(async()=>{
@@ -2442,7 +2441,7 @@ function djShouldFire(){
   refreshDJStatus();
   return false;
 }
-// SOLO intervenciones de DJ Rodo (sin spots comerciales; impulsa expectativa de Venta Nocturna 18 Dic 6-10 PM)
+// Intervenciones en vivo (expectativa de Venta Nocturna 18 Dic 5-9 PM)
 let _lastDJType='';
 function nextDJItem(){
   if(!_djHoursOK()){
@@ -2910,9 +2909,9 @@ Entrega EXCLUSIVAMENTE las palabras que Rodo debe pronunciar, en un solo párraf
     SPOT_OUTRO:
       `${systemPrompt}\n\nSon ${hora}. Cierra brevemente después de un anuncio. Regresa la atención a la programación musical. 3 a 5 segundos.`,
     VENTA_NOCTURNA:
-      `${systemPrompt}\n\nSon ${hora}. Con energía EUFÓRICA y MAGNÉTICA (SIN decir jamás el nombre Rodo), invita al cliente a apartar la fecha para la VENTA NOCTURNA de Terrapesca ESTE DIECIOCHO DE DICIEMBRE DE SEIS DE LA TARDE A DIEZ DE LA NOCHE, menciona las categorías CAÑAS, KAYAKS, SEÑUELOS y PESCA COMERCIAL, y recuérdale SOLICITAR SU BOLETO EN CADA COMPRA para el GRAN SORTEO CANACO DOS MIL VEINTISÉIS (primer premio: automóvil Chevrolet Aveo dos mil veintiséis y más de treinta premios, sorteo dieciocho de febrero de dos mil veintisiete, aplican restricciones). PROHIBIDO mencionar descuentos de la Venta Nocturna. Cierra con: "¡Terrapesca: equipa tu aventura!". De 14 a 20 segundos.`,
+      `${systemPrompt}\n\nSon ${hora}. Con energía EUFÓRICA y MAGNÉTICA (SIN decir jamás el nombre Rodo), invita al cliente a apartar la fecha para la VENTA NOCTURNA de Terrapesca ESTE DIECIOCHO DE DICIEMBRE DE CINCO DE LA TARDE A NUEVE DE LA NOCHE, menciona las categorías CAÑAS, KAYAKS, SEÑUELOS y PESCA COMERCIAL, y recuérdale SOLICITAR SU BOLETO EN CADA COMPRA para el GRAN SORTEO CANACO DOS MIL VEINTISÉIS (primer premio: automóvil Chevrolet Aveo dos mil veintiséis y más de treinta premios, sorteo dieciocho de febrero de dos mil veintisiete, aplican restricciones). PROHIBIDO mencionar descuentos de la Venta Nocturna. Cierra con: "¡Terrapesca: equipa tu aventura!". De 14 a 20 segundos.`,
     VENTA_OPEN:
-      `${systemPrompt}\n\nSon ${hora}. ¡Llegó el momento! Da la bienvenida con emoción al arranque de la Venta Nocturna de Terrapesca hoy dieciocho de diciembre de seis de la tarde a diez de la noche. PROHIBIDO mencionar descuentos o promociones específicas; celebra el ambiente y la experiencia en tienda. De 10 a 15 segundos.`,
+      `${systemPrompt}\n\nSon ${hora}. ¡Llegó el momento! Da la bienvenida con emoción al arranque de la Venta Nocturna de Terrapesca hoy dieciocho de diciembre de cinco de la tarde a nueve de la noche. PROHIBIDO mencionar descuentos o promociones específicas; celebra el ambiente y la experiencia en tienda. De 10 a 15 segundos.`,
   };
 
   return typePrompts[type]||`${systemPrompt}\n\nSon ${hora}. Genera una intervención breve de 10 a 15 segundos sobre pesca, clima, seguridad o equipo para oyentes de Radio Terrapesca en Sinaloa.`;
@@ -3066,8 +3065,8 @@ function djFallback(type,ctx){
     ],
     VENTA_NOCTURNA:[
       `Oye, imagínate empezar el año manejando carro nuevo. CANACO Los Mochis y Terrapesca quieren agradecer tu preferencia en el Gran Sorteo CANACO dos mil veintiséis por un automóvil Chevrolet Aveo dos mil veintiséis y más de treinta premios. Cuando vengas por tus cañas, tu kayak, tus señuelos o pesca comercial, recuerda solicitar tu boleto en cada compra. Sorteo: dieciocho de febrero de dos mil veintisiete. Aplican restricciones. ¡Terrapesca: equipa tu aventura!`,
-      `Si disfrutas salir a pescar con la familia y los amigos, ve apartando en tu agenda este dieciocho de diciembre. De seis de la tarde a diez de la noche te esperamos con mucho gusto en la Venta Nocturna de Terrapesca con todo en cañas, kayaks, señuelos y pesca comercial. Y acuérdate de solicitar tu boleto en cada compra para el Gran Sorteo CANACO dos mil veintiséis. ¡Terrapesca: equipa tu aventura!`,
-      `En Terrapesca nos da mucho gusto acompañarte en cada salida al agua, y hoy tu compra te puede dar una gran alegría en el Gran Sorteo CANACO dos mil veintiséis por un Chevrolet Aveo dos mil veintiséis y más de treinta premios. Ven por cañas, kayaks, señuelos y pesca comercial, pide tu boleto en cada compra y acompáñanos este dieciocho de diciembre de seis a diez de la noche en nuestra Venta Nocturna. Aplican restricciones. ¡Equipa tu aventura!`
+      `¿Ya tienes plan para este dieciocho de diciembre por la tarde? Acompáñanos en la Venta Nocturna de Terrapesca, de cinco de la tarde a nueve de la noche, con todo lo que te gusta en cañas, kayaks, señuelos y pesca comercial. Y acuérdate de solicitar tu boleto en cada compra para el Gran Sorteo CANACO dos mil veintiséis. ¡Terrapesca: equipa tu aventura!`,
+      `En Terrapesca nos da mucho gusto acompañarte en cada salida al agua, y hoy tu compra te puede dar una gran alegría en el Gran Sorteo CANACO dos mil veintiséis por un Chevrolet Aveo dos mil veintiséis y más de treinta premios. Ven por cañas, kayaks, señuelos y pesca comercial, pide tu boleto en cada compra y acompáñanos este dieciocho de diciembre de cinco de la tarde a nueve de la noche en nuestra Venta Nocturna. Aplican restricciones. ¡Equipa tu aventura!`
     ],
     SAFETY_TIP:[
       `Consejo de seguridad en el agua: el chaleco salvavidas no salva vidas si se queda guardado en la bodega. Póntelo siempre antes de encender el motor o subirte al kayak, especialmente con viento o marejada.`,
@@ -3955,7 +3954,7 @@ function _buildSpotPrompt(contenido, estilo){
   ];
   const apertura=aperturas[Math.floor(Math.random()*aperturas.length)];
   const estilosVenta={
-    'expectativa':'EXPECTATIVA PURA VENTA NOCTURNA (18 de diciembre de 6 a 10 PM): genera intriga, emoción y deseo de asistir sin mencionar JAMÁS descuentos, porcentajes, ofertas, meses sin intereses ni promociones.',
+    'expectativa':'EXPECTATIVA PURA VENTA NOCTURNA (18 de diciembre de 5 a 9 PM): genera intriga, emoción y deseo de asistir sin mencionar JAMÁS descuentos, porcentajes, ofertas, meses sin intereses ni promociones.',
     'eufórico':'ENERGÍA + CONFIANZA: alta energía, frases cortas y directas, el producto es la decisión obvia.',
     'dinámico':'ACCIÓN + BENEFICIO: ritmo ágil, qué ganas con este producto, cierre contundente.',
     'elegante':'ASPIRACIÓN + CALIDAD: tono premium, el pescador profesional elige con criterio.',
@@ -4009,20 +4008,16 @@ const BUEN_FIN_PRESETS=[
     script:'¡Llegó el momento de equiparte y ahorrar en grande! Descubre la Zona Outlet de Terrapesca, con descuentos de hasta el cincuenta por ciento. ¡Varas, carretes, líneas, accesorios y mucho más a precios increíbles! Compra directamente en nuestra página web o visítanos en nuestra sucursal Terrapesca Los Mochis. ¡No dejes escapar esta oportunidad! ¡Pesca más, gasta menos! ¡Terrapesca, tu próxima gran captura comienza aquí!'
   },
   {
+    name:'🌊🙌 Te Esperamos en la Venta Nocturna — 18 Dic de 5 a 9 PM',
+    script:'¿Ya tienes plan para este dieciocho de diciembre por la tarde? Invita a tu familia o a tus compañeros de pesca y acompáñanos en la Venta Nocturna de Terrapesca, de cinco de la tarde a nueve de la noche. Queremos cerrar el año cerca de ti, en un gran ambiente y con todo lo que te gusta en cañas, kayaks, señuelos y pesca comercial. Créeme, va a estar muy padre lo que estamos preparando. Y recuerda que hoy y en cada visita puedes solicitar tu boleto en cada compra para el Gran Sorteo CANACO dos mil veintiséis por un Chevrolet Aveo dos mil veintiséis. ¡Apártalo ya: dieciocho de diciembre, de cinco de la tarde a nueve de la noche! ¡Terrapesca: equipa tu aventura!'
+  },
+  {
     name:'🚗🎉 Gran Sorteo CANACO 2026 — ¡Estrena un Chevrolet Aveo 2026!',
     script:'Oye, imagínate empezar el año manejando carro nuevo. ¡Así como lo escuchas! CANACO Los Mochis y Terrapesca quieren agradecer tu preferencia en el Gran Sorteo CANACO dos mil veintiséis. Te puedes llevar de primer premio un automóvil Chevrolet Aveo dos mil veintiséis, además de más de treinta premios como dinero en efectivo, artículos para tu casa y muchísimas sorpresas. Cada vez que vengas por tus cañas, tu kayak, tus señuelos o lo que ocupes para pesca comercial, recuerda solicitar tu boleto en cada compra. El sorteo es este dieciocho de febrero de dos mil veintisiete. ¡Participa, porque ese carro puede ser para ti! Aplican restricciones. ¡Terrapesca: equipa tu aventura!'
   },
   {
-    name:'🌙🤝 Venta Nocturna Terrapesca — Este 18 de Diciembre (6 a 10 PM)',
-    script:'Si disfrutas salir a pescar o pasar un buen día en el agua con la familia y los amigos, ve apartando en tu agenda este dieciocho de diciembre. De seis de la tarde a diez de la noche te esperamos con mucho gusto en nuestra Venta Nocturna de Terrapesca. Date una vuelta saliendo del trabajo, ven a platicar con nosotros y conoce todo lo que tenemos para ti en cañas, kayaks, señuelos y pesca comercial. Estamos preparando una tarde muy especial pensada para ti. Y acuérdate siempre de solicitar tu boleto en cada compra para el Gran Sorteo CANACO dos mil veintiséis. ¡Nos vemos este dieciocho de diciembre, de seis a diez de la noche! ¡Terrapesca: equipa tu aventura!'
-  },
-  {
     name:'🎁✨ Tu Compra Tiene Premio — Gran Sorteo CANACO 2026',
     script:'En Terrapesca nos da mucho gusto acompañarte en cada salida al mar o a la presa, y hoy tu compra te puede dar una gran alegría. ¡Participa en el Gran Sorteo CANACO dos mil veintiséis! CANACO Los Mochis y Terrapesca traen para ti un automóvil Chevrolet Aveo dos mil veintiséis de primer premio, y más de treinta premios entre dinero en efectivo, artículos para el hogar y muchas sorpresas más. Ya sea que vengas por cañas, kayaks, señuelos o equipo de pesca comercial, no olvides solicitar tu boleto en cada compra. El sorteo es el dieciocho de febrero de dos mil veintisiete. ¡No te quedes fuera, nos encantaría que tú fueras el próximo ganador! Aplican restricciones. ¡Terrapesca: equipa tu aventura!'
-  },
-  {
-    name:'🌊🙌 Te Esperamos en la Venta Nocturna — 18 Dic de 6 a 10 PM',
-    script:'¿Ya tienes plan para este dieciocho de diciembre por la tarde? Invita a tu familia o a tus compañeros de pesca y acompáñanos en la Venta Nocturna de Terrapesca, de seis de la tarde a diez de la noche. Queremos cerrar el año cerca de ti, en un gran ambiente y con todo lo que te gusta en cañas, kayaks, señuelos y pesca comercial. Créeme, va a estar muy padre lo que estamos preparando. Y recuerda que hoy y en cada visita puedes solicitar tu boleto en cada compra para el Gran Sorteo CANACO dos mil veintiséis por un Chevrolet Aveo dos mil veintiséis. ¡Apártalo ya: dieciocho de diciembre, de seis a diez de la noche! ¡Terrapesca: equipa tu aventura!'
   }
 ];
 
@@ -4330,7 +4325,7 @@ async function loadShared(){
         }
       } catch (_) {}
     }
-    const _bfSpotFilter = s => s && !/buen\s*fin|alianza\s*shimano|termos\s*hieleras/i.test(s.name || '');
+    const _bfSpotFilter = s => s && !/buen\s*fin|alianza\s*shimano|termos\s*hieleras|spot_venta_nocturna_[12]\b|6\s*a\s*10\s*pm|de\s*6\s*a\s*10/i.test(`${s.id || ''} ${s.name || ''} ${s.url || ''}`);
     const sp=await idbGet(db,'session','spotsLibrary');
     if(sp&&sp.items){
       const cleanLocal = sp.items.filter(s=>(s.b64||s.url) && _bfSpotFilter(s));
@@ -5264,8 +5259,8 @@ drawVU();
     const day=_isEventDay();
     b.style.display='block';
     b.innerHTML=day
-      ? '🌙 HOY ES LA VENTA NOCTURNA TERRAPESCA — De 6:00 PM a 10:00 PM · Cañas, Kayaks, Señuelos, Pesca Comercial y Sorteo CANACO 2026'
-      : `🔥 CAMPAÑA ACTIVA — Venta Nocturna (${CAMPAIGN.eventDate} · 6 a 10 PM) + 🚗 Gran Sorteo CANACO 2026 (Chevrolet Aveo 2026 · Solicita tu boleto en cada compra)`;
+      ? '🌙 HOY ES LA VENTA NOCTURNA TERRAPESCA — De 5:00 PM a 9:00 PM · Cañas, Kayaks, Señuelos, Pesca Comercial y Sorteo CANACO 2026'
+      : `🔥 CAMPAÑA ACTIVA — Venta Nocturna (${CAMPAIGN.eventDate} · 5 a 9 PM) + 🚗 Gran Sorteo CANACO 2026 (Chevrolet Aveo 2026 · Solicita tu boleto en cada compra)`;
   }
 })();
 // expose start on first deck play

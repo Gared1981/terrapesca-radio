@@ -2078,10 +2078,10 @@ let _rodoRotationStep = 0;
 let _lastRodoFilePicked = '';
 let _apHistory = []; // Registro de canciones recientes para evitar repeticiones
 
-// Purga automática únicamente de spots vencidos del Buen Fin
+// Purga automática de spots vencidos del Buen Fin o versiones anteriores de Venta Nocturna (6 a 10 PM)
 function _purgeBuenFinSpots(list) {
   if (!Array.isArray(list)) return [];
-  const bfRegex = /buen\s*fin|alianza\s*shimano|termos\s*hieleras/i;
+  const bfRegex = /buen\s*fin|alianza\s*shimano|termos\s*hieleras|spot_venta_nocturna_[12]\b|6\s*a\s*10\s*pm|de\s*6\s*a\s*10/i;
   return list.filter(s => {
     if (!s) return false;
     const label = `${s.id || ''} ${s.name || ''} ${s.url || ''}`;
@@ -2311,11 +2311,11 @@ async function _synthesizeRodoExactTimeClip() {
     return _rodoExactTimeCache.track;
   }
 
-  // Locución comercial enérgica SIN mencionar "Rodo": Hora exacta + Cañas, Kayaks, Señuelos, Pesca Comercial + Boleto Sorteo CANACO 2026 + Expectativa Venta Nocturna 18 Dic (6 a 10 PM)
+  // Locución comercial enérgica SIN mencionar "Rodo": Hora exacta + Cañas, Kayaks, Señuelos, Pesca Comercial + Boleto Sorteo CANACO 2026 + Expectativa Venta Nocturna 18 Dic (5 a 9 PM)
   const templates = [
     `¡Costa Kayaks presenta la hora exacta en Radio Terrapesca: son ${info.phrase}! ¡Equípate en cañas, kayaks, señuelos y pesca comercial, y recuerda solicitar tu boleto en cada compra para el Gran Sorteo CANACO dos mil veintiséis por un Chevrolet Aveo dos mil veintiséis! ¡Terrapesca: equipa tu aventura!`,
-    `¡Marcamos la hora exacta en Radio Terrapesca: son ${info.phrase}! ¡Aparta la fecha para este dieciocho de diciembre, de seis de la tarde a diez de la noche, en nuestra espectacular Venta Nocturna, y pide siempre tu boleto en cada compra para el Gran Sorteo CANACO dos mil veintiséis! ¡Equipa tu aventura!`,
-    `¡La hora exacta con Costa Kayaks en Radio Terrapesca: son ${info.phrase}! ¡Ven por lo mejor en cañas, kayaks, señuelos y pesca comercial! ¡Participa en el Gran Sorteo CANACO dos mil veintiséis este dieciocho de febrero y prepárate para la Venta Nocturna este dieciocho de diciembre de seis a diez de la noche!`
+    `¡Marcamos la hora exacta en Radio Terrapesca: son ${info.phrase}! ¡Aparta la fecha para este dieciocho de diciembre, de cinco de la tarde a nueve de la noche, en nuestra espectacular Venta Nocturna, y pide siempre tu boleto en cada compra para el Gran Sorteo CANACO dos mil veintiséis! ¡Equipa tu aventura!`,
+    `¡La hora exacta con Costa Kayaks en Radio Terrapesca: son ${info.phrase}! ¡Ven por lo mejor en cañas, kayaks, señuelos y pesca comercial! ¡Participa en el Gran Sorteo CANACO dos mil veintiséis este dieciocho de febrero y prepárate para la Venta Nocturna este dieciocho de diciembre de cinco a nueve de la noche!`
   ];
   const script = templates[(_rodoTimeTemplateIdx++) % templates.length];
 
@@ -2355,28 +2355,22 @@ const OFFICIAL_CAMPAIGN_SPOTS = [
     duration: 33
   },
   {
+    id: 'spot_venta_nocturna_5a9',
+    name: '🌊🙌 Te Esperamos en la Venta Nocturna — 18 Dic de 5 a 9 PM',
+    url: '/spots/spot_venta_nocturna_5a9.mp3',
+    duration: 45
+  },
+  {
     id: 'spot_sorteo_canaco_1',
     name: '🚗🎉 Gran Sorteo CANACO 2026 — ¡Estrena un Chevrolet Aveo 2026!',
     url: '/spots/spot_sorteo_canaco_1.mp3',
     duration: 47
   },
   {
-    id: 'spot_venta_nocturna_1',
-    name: '🌙🤝 Venta Nocturna Terrapesca — Este 18 de Diciembre (6 a 10 PM)',
-    url: '/spots/spot_venta_nocturna_1.mp3',
-    duration: 45
-  },
-  {
     id: 'spot_sorteo_canaco_2',
     name: '🎁✨ Tu Compra Tiene Premio — Gran Sorteo CANACO 2026',
     url: '/spots/spot_sorteo_canaco_2.mp3',
     duration: 49
-  },
-  {
-    id: 'spot_venta_nocturna_2',
-    name: '🌊🙌 Te Esperamos en la Venta Nocturna — 18 Dic de 6 a 10 PM',
-    url: '/spots/spot_venta_nocturna_2.mp3',
-    duration: 44
   }
 ];
 let _campaignSpotIdx = 0;

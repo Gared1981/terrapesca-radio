@@ -1016,7 +1016,7 @@
       </div>
 
       <div class="standby-buenfin-banner">
-        <span>🌙 VENTA NOCTURNA: 18 DIC (6 A 10 PM)</span>
+        <span>🌙 VENTA NOCTURNA: 18 DIC (5 A 9 PM)</span>
         <span>•</span>
         <span style="color:#ffffff">🚗 GRAN SORTEO CANACO 2026: CHEVROLET AVEO 2026</span>
         <span>•</span>
@@ -1032,7 +1032,7 @@
     <header class="top-bar">
       <div class="brand-box">
         <img class="brand-logo" src="https://cdn.shopify.com/s/files/1/0205/5752/9188/files/Logo-Terrapesca-01_205270e5-d546-4e33-a8d1-db0a91f1e554.png?v=1700262873" alt="Terrapesca">
-        <div class="campaign-badge">🌙 VENTA NOCTURNA • 18 DE DICIEMBRE (6 A 10 PM)</div>
+        <div class="campaign-badge">🌙 VENTA NOCTURNA • 18 DE DICIEMBRE (5 A 9 PM)</div>
       </div>
       <div class="store-tag">
         <div class="live-dot"></div>
@@ -1476,7 +1476,7 @@
         if (badgeTextEl) {
           badgeTextEl.textContent = isOutlet
             ? '🏷️🎣 ZONA OUTLET TERRAPESCA LOS MOCHIS • HASTA 50% OFF'
-            : (isCanaco ? '🎉🚗 GRAN SORTEO CANACO 2026 • EN VIVO' : '🌙🔥 VENTA NOCTURNA 18 DIC • 6 A 10 PM');
+            : (isCanaco ? '🎉🚗 GRAN SORTEO CANACO 2026 • EN VIVO' : '🌙🔥 VENTA NOCTURNA 18 DIC • 5 A 9 PM');
         }
         if (bannerEl) {
           bannerEl.textContent = isOutlet
@@ -1495,7 +1495,7 @@
             ? '¡Pesca más, gasta menos! • Compra en web o en sucursal Terrapesca Los Mochis'
             : (isCanaco
               ? '1er Premio: Automóvil Chevrolet Aveo 2026 + Más de 30 Premios • Equipa tu aventura'
-              : 'Este 18 de Diciembre de 6:00 a 10:00 PM • Terrapesca: Equipa tu aventura');
+              : 'Este 18 de Diciembre de 5:00 a 9:00 PM • Terrapesca: Equipa tu aventura');
         }
         if (coverEl) coverEl.src = TP_FALLBACK_COVER;
         if (playerCard) {
@@ -2170,10 +2170,9 @@
 
     const TV_EXPLOSIVE_SPOTS = [
       { name: '🏷️🎣 Zona Outlet Terrapesca Los Mochis — ¡Hasta 50% de Descuento!', label: '🏷️ Zona Outlet 50%', url: '/spots/spot_zona_outlet_mochis.mp3', duration: 33 },
+      { name: '🌊🙌 Te Esperamos en la Venta Nocturna — 18 Dic de 5 a 9 PM', label: '🌊 Venta Nocturna (5–9 PM)', url: '/spots/spot_venta_nocturna_5a9.mp3', duration: 45 },
       { name: '🚗🎉 Gran Sorteo CANACO 2026 — ¡Estrena un Chevrolet Aveo 2026!', label: '🚗 Sorteo CANACO #1', url: '/spots/spot_sorteo_canaco_1.mp3', duration: 47 },
-      { name: '🌙🤝 Venta Nocturna Terrapesca — Este 18 de Diciembre (6 a 10 PM)', label: '🌙 Venta Nocturna #1', url: '/spots/spot_venta_nocturna_1.mp3', duration: 45 },
-      { name: '🎁✨ Tu Compra Tiene Premio — Gran Sorteo CANACO 2026', label: '🎁 Sorteo CANACO #2', url: '/spots/spot_sorteo_canaco_2.mp3', duration: 49 },
-      { name: '🌊🙌 Te Esperamos en la Venta Nocturna — 18 Dic de 6 a 10 PM', label: '🌊 Venta Nocturna #2', url: '/spots/spot_venta_nocturna_2.mp3', duration: 44 }
+      { name: '🎁✨ Tu Compra Tiene Premio — Gran Sorteo CANACO 2026', label: '🎁 Sorteo CANACO #2', url: '/spots/spot_sorteo_canaco_2.mp3', duration: 49 }
     ];
 
     async function loadSpots() {
