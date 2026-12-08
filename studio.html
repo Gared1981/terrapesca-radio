@@ -1076,6 +1076,20 @@ function _onRemoteCmd(ev){
     _applyTrackReplacementLocally(msg.oldYtId, msg.track);
     return;
   }
+  if(msg.type==='PLAYLIST_UPDATE' && Array.isArray(msg.playlist) && msg.playlist.length){
+    queue = msg.playlist.filter(t => t && t.ytId).map(t => ({
+      ytId: t.ytId,
+      name: t.name || t.title || 'YouTube',
+      artist: t.artist || t.channelTitle || '',
+      duration: t.duration || 0
+    }));
+    renderQueue();
+    openDB().then(db => {
+      const items = queue.map(q => ({ type: 'yt', ytId: q.ytId, name: q.name, channelTitle: q.artist, duration: q.duration || 0 }));
+      db.transaction('playlist', 'readwrite').objectStore('playlist').put({ key: 'main', items });
+    }).catch(()=>{});
+    return;
+  }
   // Reflejar el estado de la Radio 24/7 que reporta el servidor
   if(msg.type==='AUTOPILOT'){
     _setAutopilotUI(!!msg.on);
@@ -4304,10 +4318,10 @@ function _maybeAutoSuggest(){
 async function loadShared(){
   try{
     const db=await openDB();
-    const plMigrationKey='tp_only_playlist_2P8H76MH95qVEwFpnGP9Wl_v1';
+    const plMigrationKey='tp_only_playlist_2P8H76MH95qVEwFpnGP9Wl_v2';
     const needsOfficialPlSync=!localStorage.getItem(plMigrationKey);
     const pl=needsOfficialPlSync ? null : await idbGet(db,'playlist','main');
-    if(pl&&pl.items&&pl.items.length){
+    if(pl&&pl.items&&pl.items.length>2){
       queue=pl.items.filter(t=>t.type==='yt'&&t.ytId).map(t=>({ytId:t.ytId,name:t.name||t.title||'YouTube',artist:t.channelTitle||t.sub||'',duration:t.duration||0}));
     } else {
       // Cargar la playlist exclusiva compartida del servidor (Antro y Fiesta 2026 🎉 — 2P8H76MH95qVEwFpnGP9Wl)

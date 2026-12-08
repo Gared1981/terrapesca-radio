@@ -235,7 +235,10 @@ async function verifyEmbedPlayable(ytId) {
     });
     const j = JSON.parse(pr.body);
     const st = j.playabilityStatus && j.playabilityStatus.status;
-    const ok = (st === 'OK');
+    // En IPs de centros de datos (Railway/cloud) YouTube suele devolver LOGIN_REQUIRED ("confirm you're not a bot")
+    // aunque el embed funcione al 100% en navegadores reales. Solo marcar no reproducible si es bloqueo real (UNPLAYABLE/ERROR).
+    const isHardBlock = (st === 'UNPLAYABLE' || st === 'ERROR');
+    const ok = !isHardBlock;
     const out = {
       ok,
       status: st || 'UNKNOWN',
@@ -1222,6 +1225,12 @@ const server = http.createServer((req, res) => {
         try {
           const data = JSON.parse(body);
           const list = Array.isArray(data) ? data : (data.playlist || []);
+          if (Array.isArray(list) && list.length <= 2 && !data.allowSingle && Array.isArray(autopilot.list) && autopilot.list.length >= 10) {
+            console.warn(`[API] Ignorado intento de sobrescribir playlist de ${autopilot.list.length} pistas con lista truncada (${list.length})`);
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: true, ignoredTruncated: true, count: autopilot.list.length }));
+            return;
+          }
           if (Array.isArray(list) && list.length) {
             radioState.playlist = list;
             try { fs.writeFileSync(plFile, JSON.stringify(list)); } catch (_) {}
@@ -2073,9 +2082,11 @@ const DEFAULT_AUTOPILOT_PLAYLIST = [
   { ytId: 'FmdJHPLHPI8', name: 'Training Season', artist: 'Dua Lipa', duration: 210 }
 ];
 let autopilot = { on: false, list: [], idx: 0, timer: null, rodoIntroTimer: null, trackEndsAt: 0 };
-let _songsSinceIntervention = 1; // Arranca en 1 para que tras la 1ra canción tras deploy suene intervención inmediata de DJ Rodo
+let _songsSinceIntervention = 1; // Arranca en 1 para que tras la 1ra canción tras deploy suene corte inmediato
+let _nextInterventionSongsTarget = 2; // Intervalo aleatorio dinámico (2 a 3 canciones) entre cortes
 let _rodoRotationStep = 0;
 let _lastRodoFilePicked = '';
+let _lastSpotPlayedKey = ''; // Evita repetir el mismo spot dos veces seguidas en selección aleatoria
 let _apHistory = []; // Registro de canciones recientes para evitar repeticiones
 
 // Purga automática de spots vencidos del Buen Fin o versiones anteriores de Venta Nocturna (6 a 10 PM)
@@ -2349,6 +2360,12 @@ async function _synthesizeRodoExactTimeClip() {
 
 const OFFICIAL_CAMPAIGN_SPOTS = [
   {
+    id: 'spot_santa_outlet_carretes',
+    name: '🎅🎣 ¡Santa se Volvió Loco! — Inauguración Zona Outlet (Carretes $550)',
+    url: '/spots/spot_santa_outlet_carretes.mp3',
+    duration: 31
+  },
+  {
     id: 'spot_zona_outlet_mochis',
     name: '🏷️🎣 Zona Outlet Terrapesca Los Mochis — ¡Hasta 50% de Descuento!',
     url: '/spots/spot_zona_outlet_mochis.mp3',
@@ -2387,7 +2404,9 @@ function _apSave() {
 }
 function _apCover(id) { return 'https://img.youtube.com/vi/' + id + '/mqdefault.jpg'; }
 
-// Selección aleatoria inteligente: evita repeticiones y alterna estilos/artistas
+// Rotación completa garantizada (baraja tipo mazo completo):
+// Reproduce TODAS las canciones de la playlist en orden aleatorio sin repetir ninguna
+// hasta completar el 100% de la lista, y al terminar vuelve a barajar todo el mazo.
 function _apPickNextTrack() {
   if (!autopilot.list || !autopilot.list.length) return null;
   if (autopilot.list.length === 1) {
@@ -2395,23 +2414,30 @@ function _apPickNextTrack() {
     return autopilot.list[0];
   }
 
-  // Ventana de historial (hasta el 40% de la playlist, min 2, max 15) para no repetir
-  const histLimit = Math.min(Math.max(2, Math.floor(autopilot.list.length * 0.4)), 15);
-  const recentSet = new Set(_apHistory.slice(-histLimit));
-  let candidates = autopilot.list.filter(t => !recentSet.has(t.ytId));
-  if (!candidates.length) candidates = autopilot.list;
+  const prevTrack = autopilot.list[autopilot.idx] || (radioState.currentTrack && { ytId: radioState.currentTrack.ytId });
+  let nextIdx = autopilot.idx + 1;
 
-  // Variación de géneros y artistas: evitar dos temas seguidos del mismo artista
-  const lastArtist = (radioState.currentTrack && radioState.currentTrack.channelTitle) ? radioState.currentTrack.channelTitle.toLowerCase() : '';
-  const diffArtists = candidates.filter(t => (t.artist || '').toLowerCase() !== lastArtist);
-  const pool = diffArtists.length ? diffArtists : candidates;
+  if (nextIdx >= autopilot.list.length) {
+    // Se completó toda la playlist: volver a barajar criptográficamente las 100 pistas
+    let reshuffled = _cryptoShuffle(autopilot.list);
+    if (prevTrack && prevTrack.ytId && reshuffled.length > 1 && reshuffled[0].ytId === prevTrack.ytId) {
+      const swapIdx = crypto.randomInt(1, reshuffled.length);
+      const tmp = reshuffled[0];
+      reshuffled[0] = reshuffled[swapIdx];
+      reshuffled[swapIdx] = tmp;
+    }
+    autopilot.list = reshuffled;
+    nextIdx = 0;
+    _apHistory = [];
+    console.log(`[24/7 Rotación Completa] Ciclo de ${autopilot.list.length} canciones completado — nuevo orden aleatorio generado.`);
+  }
 
-  const picked = pool[Math.floor(Math.random() * pool.length)];
-  _apHistory.push(picked.ytId);
-  if (_apHistory.length > 30) _apHistory.shift();
-
-  const foundIdx = autopilot.list.findIndex(t => t.ytId === picked.ytId);
-  autopilot.idx = foundIdx >= 0 ? foundIdx : 0;
+  autopilot.idx = nextIdx;
+  const picked = autopilot.list[autopilot.idx];
+  if (picked && picked.ytId) {
+    _apHistory.push(picked.ytId);
+    if (_apHistory.length > autopilot.list.length) _apHistory.shift();
+  }
   return picked;
 }
 
@@ -2422,10 +2448,10 @@ function _apUpdatePreview() {
     return;
   }
   const preview = [];
-  const curId = (radioState.currentTrack && radioState.currentTrack.ytId) || '';
-  const remaining = autopilot.list.filter(t => t.ytId !== curId);
-  for (let i = 0; i < 5 && i < remaining.length; i++) {
-    const item = remaining[(autopilot.idx + 1 + i) % remaining.length];
+  const len = autopilot.list.length;
+  const maxItems = Math.min(5, Math.max(0, len - 1));
+  for (let i = 0; i < maxItems; i++) {
+    const item = autopilot.list[(autopilot.idx + 1 + i) % len];
     preview.push({ ytId: item.ytId, name: item.name || '', artist: item.artist || '', cover: _apCover(item.ytId) });
   }
   radioState.queuePreview = preview;
@@ -2438,9 +2464,10 @@ function _scheduleAutopilotTrackEnd(delayMs) {
   autopilot.timer = setTimeout(() => {
     if (!autopilot.on) return;
     _songsSinceIntervention++;
-    // Cada 2 canciones entra EXCLUSIVAMENTE DJ Rodo (cero spots comerciales ni Buen Fin)
-    if (_songsSinceIntervention >= 2) {
+    // Intervalo aleatorio (cada 2 o 3 canciones) para que los spots entren de manera natural y aleatoria
+    if (_songsSinceIntervention >= _nextInterventionSongsTarget) {
       _songsSinceIntervention = 0;
+      _nextInterventionSongsTarget = crypto.randomInt(2, 4); // 2 o 3 canciones para el siguiente corte
       _apPlayInterventionThenAdvance();
     } else {
       _apAdvanceNextTrack();
@@ -2488,16 +2515,26 @@ function _apAdvanceNextTrack(opts = {}) {
   _apBroadcast(opts);
 }
 
+function _pickRandomCampaignSpot(pool) {
+  if (!Array.isArray(pool) || !pool.length) return OFFICIAL_CAMPAIGN_SPOTS[0];
+  if (pool.length === 1) return pool[0];
+  const candidates = pool.filter(s => s && (s.id || s.url || s.name) !== _lastSpotPlayedKey);
+  const effective = candidates.length ? candidates : pool;
+  const chosen = effective[crypto.randomInt(0, effective.length)];
+  _lastSpotPlayedKey = (chosen && (chosen.id || chosen.url || chosen.name)) || '';
+  return chosen;
+}
+
 function _apPlayInterventionThenAdvance() {
   _rodoRotationStep++;
-  // Cada 3er corte da la Hora Exacta enérgica sobre el intro; los otros 2 cortes lanzan los Spots Explosivos Oficiales (Sorteo CANACO 2026 + Venta Nocturna 18 Dic) con jingle masterizado entre canciones
-  if (_rodoRotationStep % 3 === 0) {
+  // Decisión aleatoria (~25% Hora Exacta sobre intro, ~75% Spot Comercial Oficial elegido al azar)
+  if (_rodoRotationStep > 1 && crypto.randomInt(0, 4) === 0) {
     _apAdvanceNextTrack({ rodoOverIntro: true });
     return;
   }
 
   const activePool = (customSpots && customSpots.length > 0) ? customSpots : OFFICIAL_CAMPAIGN_SPOTS;
-  const sp = activePool[(_campaignSpotIdx++) % activePool.length];
+  const sp = _pickRandomCampaignSpot(activePool);
   let b64 = sp.b64 || '';
   if (!b64 && sp.url && sp.url.startsWith('/')) {
     try {
@@ -2723,6 +2760,11 @@ wss.on('connection', (ws, req) => {
           break;
         case 'PLAYLIST_UPDATE': {
           const list = Array.isArray(msg.playlist) ? msg.playlist : [];
+          if (list.length <= 2 && !msg.allowSingle && Array.isArray(autopilot.list) && autopilot.list.length >= 10) {
+            console.warn(`[WS] Ignorada playlist truncada (${list.length} pistas) — reenviando playlist completa (${autopilot.list.length}) al cliente`);
+            try { ws.send(JSON.stringify({ type: 'PLAYLIST_UPDATE', playlist: (radioState.playlist && radioState.playlist.length >= 10) ? radioState.playlist : autopilot.list })); } catch (_) {}
+            break;
+          }
           if (list.length) {
             radioState.playlist = list;
             try { fs.writeFileSync(PL_FILE, JSON.stringify(list)); } catch (_) {}
@@ -2819,11 +2861,15 @@ wss.on('connection', (ws, req) => {
             break;
           }
           // La cabina entrega su playlist (con duraciones) y el servidor toma el control 24/7.
-          if (Array.isArray(msg.playlist) && msg.playlist.length) {
+          if (Array.isArray(msg.playlist) && msg.playlist.length > 2) {
             radioState.playlist = msg.playlist;
             try { fs.writeFileSync(PL_FILE, JSON.stringify(msg.playlist)); } catch (_) {}
+            startAutopilot(msg.playlist, msg.startIdx);
+          } else if (Array.isArray(radioState.playlist) && radioState.playlist.length > 2) {
+            startAutopilot(radioState.playlist);
+          } else {
+            startAutopilot(msg.playlist, msg.startIdx);
           }
-          startAutopilot(msg.playlist, msg.startIdx);
           break;
         case 'AUTOPILOT_STOP':
           if (!ws._isAuthed) {
@@ -2877,34 +2923,24 @@ async function _healSingleTrackInLists(badId, fallbackName, fallbackArtist) {
   }
 
   let changed = false;
-  if (Array.isArray(autopilot.list) && autopilot.list.length) {
-    if (replacement) {
-      autopilot.list = autopilot.list.map(t => {
-        if (t.ytId === badId) { changed = true; return replacement; }
-        return t;
-      });
-    } else if (autopilot.list.length > 1) {
-      const before = autopilot.list.length;
-      autopilot.list = autopilot.list.filter(t => t.ytId !== badId);
-      if (autopilot.list.length !== before) changed = true;
-    }
+  // JAMÁS eliminar pistas cuando replacement es null (en IPs cloud YouTube puede limitar búsquedas sin que el video esté caído).
+  // Solo sustituir cuando exista un reemplazo verificado; si no hay reemplazo, conservar la lista íntegra.
+  if (replacement && Array.isArray(autopilot.list) && autopilot.list.length) {
+    autopilot.list = autopilot.list.map(t => {
+      if (t.ytId === badId) { changed = true; return replacement; }
+      return t;
+    });
     if (autopilot.idx >= autopilot.list.length) autopilot.idx = 0;
   }
 
-  if (Array.isArray(radioState.playlist) && radioState.playlist.length) {
-    if (replacement) {
-      radioState.playlist = radioState.playlist.map(t => (t && t.ytId === badId) ? Object.assign({}, t, replacement) : t);
-    } else if (radioState.playlist.length > 1) {
-      radioState.playlist = radioState.playlist.filter(t => t && t.ytId !== badId);
-    }
+  if (replacement && Array.isArray(radioState.playlist) && radioState.playlist.length) {
+    radioState.playlist = radioState.playlist.map(t => (t && t.ytId === badId) ? Object.assign({}, t, replacement) : t);
     try { fs.writeFileSync(PL_FILE, JSON.stringify(radioState.playlist)); } catch (_) {}
   }
 
   if (changed) {
     _apSave();
-    console.log(replacement
-      ? `[AutoHeal] Reemplazado video bloqueado ${badId} → ${replacement.ytId} (${name})`
-      : `[AutoHeal] Retirado video no disponible ${badId} (${name})`);
+    console.log(`[AutoHeal] Reemplazado video bloqueado ${badId} → ${replacement.ytId} (${name})`);
   }
   return replacement;
 }
@@ -3016,7 +3052,6 @@ server.listen(PORT, () => {
     const startList = (loadedPl && loadedPl.length) ? loadedPl : DEFAULT_AUTOPILOT_PLAYLIST;
     startAutopilot(startList);
   }
-
-  // Verificar y curar en segundo plano cualquier video con bloqueo de inserción web (Error 101/150)
-  setTimeout(_sanitizePlaylistInBackground, 2500);
+  // NOTA: No ejecutar _sanitizePlaylistInBackground en arranque porque las IPs cloud (Railway) reciben
+  // LOGIN_REQUIRED antibot de YouTube aunque todas las pistas ya estén 100% verificadas para navegadores web en MX.
 });

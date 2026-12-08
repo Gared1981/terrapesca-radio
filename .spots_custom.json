@@ -1,5 +1,15 @@
 [
   {
+    "id": "spot_santa_outlet_carretes",
+    "name": "🎅🎣 ¡Santa se Volvió Loco! — Inauguración Zona Outlet (Carretes $550)",
+    "bed": "none",
+    "mime": "audio/mpeg",
+    "url": "/spots/spot_santa_outlet_carretes.mp3",
+    "b64": "",
+    "duration": 31,
+    "script": "¡Santa se volvió loco y en Terrapesca rematamos hasta los carretes! ¡Este viernes dieciocho de diciembre, gran inauguración de nuestra Zona Outlet! ¡Carretes spinning cuatro mil, Shimano, Okuma y Marín! ¿Ochocientos? ¿Setecientos? ¡Naaaaambre! ¡Quinientos cincuenta pesitos cada uno! ¡Que no te pesquen dormido, porque hasta los renos quieren uno! ¡Corre a Terrapesca Los Mochis! ¡Esta Navidad, pesca más y gasta menos!"
+  },
+  {
     "id": "spot_zona_outlet_mochis",
     "name": "🏷️🎣 Zona Outlet Terrapesca Los Mochis — ¡Hasta 50% de Descuento!",
     "bed": "none",
