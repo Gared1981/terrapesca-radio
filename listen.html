@@ -1609,6 +1609,16 @@ function onDeckStateChange(deckId, state) {
     setPlayUI(true);
     setStatus('● EN VIVO', 'live');
     hideTapOverlay();
+    // Reportar duración exacta real de YouTube al servidor para jamás cortar la canción antes de su final
+    if (deckId === activeDeck && currentTrack && currentTrack.ytId) {
+      try {
+        const realDur = Math.ceil((d.player.getDuration && d.player.getDuration()) || 0);
+        if (realDur >= 45 && realDur > (Number(currentTrack.duration) || 0) + 1) {
+          currentTrack.duration = realDur;
+          sendWS({ type: 'TRACK_DURATION', ytId: currentTrack.ytId, duration: realDur });
+        }
+      } catch (_) {}
+    }
     // Garantía absoluta de sincronización: si YouTube inició en 0:00 o desfasado >3.5s respecto a la señal en vivo, saltar al segundo exacto
     if (deckId === activeDeck && !_xfading && !spotAudio && _livePos.playing) {
       try {
@@ -1639,6 +1649,7 @@ function onDeckStateChange(deckId, state) {
     if (deckId === activeDeck && !_xfading && !spotAudio) {
       playing = false;
       setPlayUI(false);
+      if (_pendingListenReload) { _pendingListenReload = false; location.reload(true); }
     }
   }
 }
@@ -1666,7 +1677,11 @@ function playRemote(track, pos) {
     return;
   }
 
-  stopSpotAudio();
+  // Si hay un spot comercial sonando, guardar la canción entrante para reproducirla íntegra apenas termine el spot (jamás cortar el spot)
+  if (spotAudio && !_isSpotRodo) {
+    _pendingPlayAfterSpot = { track, pos: pos || 0 };
+    return;
+  }
 
   const curVol = (parseInt(document.getElementById('volSlider').value, 10) || 85);
   _curVolMaster = curVol;
@@ -1737,11 +1752,11 @@ function playRemote(track, pos) {
     return;
   }
 
-  // Watchdog de seguridad del crossfade: si el segundo deck no empieza a sonar en 2.2s, rescatar en deck actual
+  // Watchdog de seguridad del crossfade: dar margen amplio (5.5s) de carga a YouTube para jamás cortar de golpe el final de la canción anterior
   clearTimeout(_xfadeWatchdogTimer);
   _xfadeWatchdogTimer = setTimeout(() => {
     if (_xfading && (!nxtDeck.playing || nxtDeck.player.getPlayerState() !== YT.PlayerState.PLAYING)) {
-      console.warn('[Crossfade Watchdog: nxtDeck no inició, rescatando con curDeck]');
+      console.warn('[Crossfade Watchdog: nxtDeck no inició tras 5.5s, rescatando con curDeck]');
       _xfading = false;
       curDeck.ytId = track.ytId;
       try { nxtDeck.player.setVolume(0); nxtDeck.player.pauseVideo(); nxtDeck.playing = false; } catch (_) {}
@@ -1751,7 +1766,7 @@ function playRemote(track, pos) {
         curDeck.player.playVideo();
       } catch (_) {}
     }
-  }, 2200);
+  }, 5500);
 }
 
 function stepCrossfade() {
@@ -2270,13 +2285,18 @@ function connectWS() {
   ws.onmessage = (e) => {
     try {
       const m = JSON.parse(e.data);
-      if (m.serverVer) _checkServerVersion(m.serverVer);
       switch (m.type) {
         case 'SYNC': {
           const st = m.state || {};
           _isRadioPlaying = !!st.isPlaying;
           if (typeof st.autopilotOn === 'boolean') _serverAutopilot = st.autopilotOn;
-          if (st.currentTrack) {
+          const activeSp = st.activeSpot;
+          if (activeSp && st.isPlaying && activeSp.isRodo === false) {
+            currentTrack = activeSp;
+            updateNowPlayingUI(activeSp);
+            if (started) playSpotTrack(activeSp);
+            else _pendingSpot = activeSp;
+          } else if (st.currentTrack) {
             const srvPos = (typeof st.livePosition === 'number') ? st.livePosition : (Number(st.position) || 0);
             _livePos = { pos: srvPos, at: performance.now(), playing: !!st.isPlaying };
             currentTrack = st.currentTrack;
@@ -2369,11 +2389,13 @@ function connectWS() {
           }
           break;
       }
+      if (m.serverVer) _checkServerVersion(m.serverVer);
     } catch (_) {}
   };
 }
 
 let _currentServerVersion = null;
+let _pendingListenReload = false;
 let _isRadioPlaying = false;
 let _serverAutopilot = false;
 function _checkServerVersion(ver) {
@@ -2383,9 +2405,13 @@ function _checkServerVersion(ver) {
     return;
   }
   if (_currentServerVersion !== ver) {
-    console.log('[Listen] Nueva versión detectada en el servidor (' + ver + '). Recargando automáticamente…');
+    console.log('[Listen] Nueva versión detectada en el servidor (' + ver + '). Diferida hasta fin de pista/spot para no cortar audio…');
     _currentServerVersion = ver;
-    setTimeout(() => { location.reload(true); }, 1200);
+    if (playing || spotAudio) {
+      _pendingListenReload = true;
+    } else {
+      setTimeout(() => { location.reload(true); }, 1200);
+    }
   }
 }
 

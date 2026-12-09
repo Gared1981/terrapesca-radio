@@ -1669,17 +1669,27 @@
               hideTapOverlay();
               if (isInSpot || _pausedForCommercialSpot || !_radioIsLive) {
                 try { ytPlayer.pauseVideo(); } catch (_) {}
-              } else if (currentYtTrack && currentYtTrack.ytId && _tvLiveAnchor.ytId === currentYtTrack.ytId && _tvLiveAnchor.playing) {
-                // Garantía absoluta de sincronización: si YouTube arrancó en 0:00 o desfasado >3.5s, saltar de inmediato al segundo exacto en vivo
+              } else if (currentYtTrack && currentYtTrack.ytId) {
+                // Reportar duración real del stream YouTube al servidor para jamás cortar la canción antes de que termine
                 try {
-                  const expectedPos = _getTvLivePos(currentYtTrack.ytId);
-                  const actualPos = ytPlayer.getCurrentTime ? (ytPlayer.getCurrentTime() || 0) : 0;
-                  const dur = (ytPlayer.getDuration && ytPlayer.getDuration()) || currentYtTrack.duration || 0;
-                  if (expectedPos > 1.5 && (!dur || expectedPos < dur - 2) && Math.abs(actualPos - expectedPos) > 3.5) {
-                    console.log(`[TV Sync] Ajustando segundo exacto en vivo: ${actualPos.toFixed(1)}s → ${expectedPos.toFixed(1)}s`);
-                    ytPlayer.seekTo(expectedPos, true);
+                  const realDur = Math.ceil((ytPlayer.getDuration && ytPlayer.getDuration()) || 0);
+                  if (realDur >= 45 && realDur > (Number(currentYtTrack.duration) || 0) + 1 && ws && ws.readyState === WebSocket.OPEN) {
+                    currentYtTrack.duration = realDur;
+                    ws.send(JSON.stringify({ type: 'TRACK_DURATION', ytId: currentYtTrack.ytId, duration: realDur }));
                   }
                 } catch (_) {}
+                if (_tvLiveAnchor.ytId === currentYtTrack.ytId && _tvLiveAnchor.playing) {
+                  // Garantía absoluta de sincronización: si YouTube arrancó en 0:00 o desfasado >3.5s, saltar de inmediato al segundo exacto en vivo
+                  try {
+                    const expectedPos = _getTvLivePos(currentYtTrack.ytId);
+                    const actualPos = ytPlayer.getCurrentTime ? (ytPlayer.getCurrentTime() || 0) : 0;
+                    const dur = (ytPlayer.getDuration && ytPlayer.getDuration()) || currentYtTrack.duration || 0;
+                    if (expectedPos > 1.5 && (!dur || expectedPos < dur - 2) && Math.abs(actualPos - expectedPos) > 3.5) {
+                      console.log(`[TV Sync] Ajustando segundo exacto en vivo: ${actualPos.toFixed(1)}s → ${expectedPos.toFixed(1)}s`);
+                      ytPlayer.seekTo(expectedPos, true);
+                    }
+                  } catch (_) {}
+                }
               }
             } else if (e.data === YT.PlayerState.PAUSED) {
               // Si se pausó sola por cambio de pestaña en PC (y NO estamos en un spot comercial), reactivar
@@ -1687,6 +1697,7 @@
                 try { ytPlayer.playVideo(); } catch (_) {}
               }
             } else if (e.data === YT.PlayerState.ENDED) {
+              checkDeferredReload();
               if (mode === 'radio_spots' && spotIntervalSecs === 0 && !isInSpot && !_isRemoteSpotPlaying) {
                 launchNextSpotSequence();
               }
@@ -1949,7 +1960,9 @@
       }
       if (_currentServerVer !== ver) {
         _currentServerVer = ver;
-        if (isInSpot || _isRemoteSpotPlaying) {
+        const ytActivelyPlaying = !!(ytPlayer && ytReady && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING);
+        // JAMÁS recargar a mitad de una canción o de un spot; esperar al final natural de la pista o spot
+        if (isInSpot || _isRemoteSpotPlaying || ytActivelyPlaying) {
           _pendingReloadVer = true;
         } else {
           setTimeout(() => location.reload(true), 900);
@@ -1999,13 +2012,19 @@
     }
 
     function handleWsMsg(msg) {
-      if (msg.serverVer) _checkServerVersion(msg.serverVer);
       switch (msg.type) {
         case 'SYNC':
           if (msg.state) {
             if (msg.state.jingleB64) jingleB64 = msg.state.jingleB64;
             _radioIsLive = !!msg.state.isPlaying;
-            if (msg.state.currentTrack) {
+            const activeSp = msg.state.activeSpot;
+            const isCommercialActiveSp = !!(activeSp && msg.state.isPlaying && !isRodoTrack(activeSp));
+            if (isCommercialActiveSp) {
+              if (msg.state.musicTrack && msg.state.musicTrack.ytId) {
+                currentYtTrack = msg.state.musicTrack;
+              }
+              handleIncomingSpot(activeSp);
+            } else if (msg.state.currentTrack) {
               const ct = msg.state.currentTrack;
               if (ct.type === 'yt' && ct.ytId) {
                 const srvElapsed = (typeof msg.state.livePosition === 'number')
@@ -2024,9 +2043,9 @@
               } else if (ct.type === 'spot' || ct.spot_id || ct.b64 || ct.url) {
                 if (msg.state.isPlaying) handleIncomingSpot(ct);
               }
-            }
-            if (msg.state.activeSpot && msg.state.isPlaying) {
-              handleIncomingSpot(msg.state.activeSpot);
+              if (activeSp && msg.state.isPlaying && isRodoTrack(activeSp)) {
+                handleIncomingSpot(activeSp);
+              }
             }
           }
           break;
@@ -2112,6 +2131,7 @@
           break;
         }
       }
+      if (msg.serverVer) _checkServerVersion(msg.serverVer);
     }
 
     // Programador: Modo Radio + DJ Rodo (sin spots comerciales ni de Buen Fin; solo intervenciones en vivo de DJ Rodo)

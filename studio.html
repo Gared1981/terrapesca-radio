@@ -4318,13 +4318,13 @@ function _maybeAutoSuggest(){
 async function loadShared(){
   try{
     const db=await openDB();
-    const plMigrationKey='tp_only_playlist_2P8H76MH95qVEwFpnGP9Wl_v2';
+    const plMigrationKey='tp_only_playlist_43c79HbvTIOq4raenhhuGS_v1';
     const needsOfficialPlSync=!localStorage.getItem(plMigrationKey);
     const pl=needsOfficialPlSync ? null : await idbGet(db,'playlist','main');
     if(pl&&pl.items&&pl.items.length>2){
       queue=pl.items.filter(t=>t.type==='yt'&&t.ytId).map(t=>({ytId:t.ytId,name:t.name||t.title||'YouTube',artist:t.channelTitle||t.sub||'',duration:t.duration||0}));
     } else {
-      // Cargar la playlist exclusiva compartida del servidor (Antro y Fiesta 2026 🎉 — 2P8H76MH95qVEwFpnGP9Wl)
+      // Cargar la playlist exclusiva compartida del servidor (Banda Mix 2026 — 43c79HbvTIOq4raenhhuGS)
       try {
         const r = await fetch('/api/playlist');
         const d = await r.json();
@@ -4333,7 +4333,7 @@ async function loadShared(){
           queue = list.map(t => ({ ytId: t.ytId, name: t.name || t.title || 'YouTube', artist: t.artist || t.channelTitle || '', duration: t.duration || 0 }));
           const items = queue.map(q => ({ type: 'yt', ytId: q.ytId, name: q.name, channelTitle: q.artist, duration: q.duration || 0 }));
           db.transaction('playlist', 'readwrite').objectStore('playlist').put({ key: 'main', items });
-          plSave({ id: 'main', name: 'Antro y Fiesta 2026 🎉 (24/7)', trackIds: queue.map(q => q.ytId), createdAt: Date.now() });
+          plSave({ id: 'main', name: 'Banda Mix 2026 (24/7)', trackIds: queue.map(q => q.ytId), createdAt: Date.now() });
           localStorage.setItem(plMigrationKey, '1');
           console.log('[studio] Cargada playlist exclusiva 24/7 con', queue.length, 'canciones');
         }

@@ -2064,22 +2064,22 @@ const MAX_JINGLE_B64 = 3 * 1024 * 1024; // ~2.2MB of audio
 const AP_FILE = path.join(__dirname, '.autopilot.json');
 const PL_FILE = path.join(__dirname, '.playlist.json');
 
-// Playlist oficial exclusiva 24/7: Spotify "Antro y Fiesta 2026 🎉" (2P8H76MH95qVEwFpnGP9Wl — 100 pistas verificadas)
+// Playlist oficial exclusiva 24/7: Spotify "Banda Mix 2026 — Grupo Firme, Carín León, Banda MS, Julión Álvarez, Alfredo Olivas, Christian Nodal" (43c79HbvTIOq4raenhhuGS — 100 pistas verificadas con duración exacta)
 const DEFAULT_AUTOPILOT_PLAYLIST = [
-  { ytId: 'aiRayi2XpfE', name: 'BbY WOW', artist: 'KAROL G, Judeline, rusowsky', duration: 226 },
-  { ytId: '9x66neU_ZLg', name: 'Watekeo', artist: 'Carit Br, Maury, DimeloooLexx, Aivan Beatz', duration: 154 },
-  { ytId: '0u9M57UJWj0', name: 'Dr. Doctor', artist: 'Emi Blue, Dani Flow', duration: 159 },
-  { ytId: 'Wmuvt23I2VY', name: 'SUPERESTRELLA', artist: 'Aitana', duration: 184 },
-  { ytId: 'qUZepXtoXM0', name: 'DOLCE VITA', artist: 'DANNA, Belinda', duration: 191 },
-  { ytId: 'tNqDXTmgIJ4', name: 'Slay', artist: 'Kenia Os', duration: 126 },
-  { ytId: '0torjAriEHQ', name: 'El Niño del Tambor', artist: 'Moderatto', duration: 251 },
-  { ytId: 'UTJ63FlsIVs', name: 'VOY A LLeVARTE PA PR', artist: 'Bad Bunny', duration: 157 },
-  { ytId: 'p-7HutDXYcs', name: 'A Quien Le Importa', artist: 'Thalia', duration: 225 },
-  { ytId: 'qUeaQoLDn24', name: 'De Noche En La Ciudad', artist: 'Aleks Syntek', duration: 205 },
-  { ytId: '24o_iGVXlG0', name: 'TQG', artist: 'KAROL G, Shakira', duration: 198 },
-  { ytId: 'YuR_A1to_5o', name: 'Five More Hours', artist: 'Deorro, Chris Brown', duration: 212 },
-  { ytId: 'HrfGMT43xy0', name: 'Atrévete-Te-Te', artist: 'Calle 13', duration: 240 },
-  { ytId: 'FmdJHPLHPI8', name: 'Training Season', artist: 'Dua Lipa', duration: 210 }
+  { ytId: 'SPe-lxOsB3s', name: 'EL AMOR DE SU VIDA', artist: 'Grupo Frontera, Grupo Firme', duration: 166 },
+  { ytId: 'gSrThBIZ5Jo', name: 'Según Quién', artist: 'Maluma, Carín León', duration: 140 },
+  { ytId: '5TOjrX1EjWg', name: 'El Beneficio De La Duda', artist: 'Grupo Firme', duration: 246 },
+  { ytId: 'YmSLjjA4u7o', name: 'Rey Sin Reina', artist: 'Julión Álvarez y su Norteño Banda', duration: 151 },
+  { ytId: '4I6KvWdNLK4', name: 'Si Tú Me Vieras', artist: 'Carín León, Maluma', duration: 189 },
+  { ytId: 'TPvi2qZs6UA', name: 'La Magia de Conectar', artist: 'Eden Muñoz', duration: 159 },
+  { ytId: 'w1BgAWLEfkw', name: 'Primera Cita', artist: 'Carín León', duration: 187 },
+  { ytId: '_fJoQp88ZCI', name: 'Al Final Del Día', artist: 'Grupo Firme', duration: 209 },
+  { ytId: '_-5_Mt4AaVo', name: 'El Tóxico', artist: 'Grupo Firme, Carín León', duration: 177 },
+  { ytId: 'a_vXJBbrcH8', name: 'Recuerdos en Común', artist: 'Eden Muñoz, Alfredo Olivas', duration: 215 },
+  { ytId: 'a0cHZHYjRk4', name: 'El Amigo', artist: 'Christian Nodal', duration: 190 },
+  { ytId: 'duSJsl2uCx8', name: 'Qué Onda Perdida', artist: 'Grupo Firme, Gerardo Coronel', duration: 245 },
+  { ytId: '4Q3gyMFa4Z8', name: 'Tu Postura', artist: 'Banda MS de Sergio Lizárraga', duration: 282 },
+  { ytId: '4EJ4CdlXgGU', name: 'El Precio De La Soledad', artist: 'Alfredo Olivas', duration: 185 }
 ];
 let autopilot = { on: false, list: [], idx: 0, timer: null, rodoIntroTimer: null, trackEndsAt: 0 };
 let _songsSinceIntervention = 1; // Arranca en 1 para que tras la 1ra canción tras deploy suene corte inmediato
@@ -2502,11 +2502,11 @@ function _apBroadcast(opts = {}) {
     }, 4500);
   }
 
-  // Programar el avance al finalizar la canción completa
+  // Programar el avance al finalizar la canción COMPLETA (+3.5s de colchón real para buffer del navegador y caída natural de la última nota, garantizando que NUNCA se corte una canción antes de terminar)
   const secs = (t.duration && t.duration > 0) ? t.duration : 210;
-  _scheduleAutopilotTrackEnd((secs + 1) * 1000);
+  _scheduleAutopilotTrackEnd(Math.round((secs + 3.5) * 1000));
   _apSave();
-  console.log('[24/7 Aleatorio] ▶', t.name || t.ytId, '(' + secs + 's) [' + (autopilot.idx + 1) + '/' + autopilot.list.length + ']');
+  console.log('[24/7 Aleatorio] ▶', t.name || t.ytId, '(' + secs + 's +3.5s margen) [' + (autopilot.idx + 1) + '/' + autopilot.list.length + ']');
 }
 
 function _apAdvanceNextTrack(opts = {}) {
@@ -2525,14 +2525,8 @@ function _pickRandomCampaignSpot(pool) {
   return chosen;
 }
 
-function _apPlayInterventionThenAdvance() {
-  _rodoRotationStep++;
-  // Decisión aleatoria (~25% Hora Exacta sobre intro, ~75% Spot Comercial Oficial elegido al azar)
-  if (_rodoRotationStep > 1 && crypto.randomInt(0, 4) === 0) {
-    _apAdvanceNextTrack({ rodoOverIntro: true });
-    return;
-  }
-
+function _apLaunchCommercialSpot(opts = {}) {
+  const playCurrentIdxAfter = !!opts.playCurrentIdxAfter;
   const activePool = (customSpots && customSpots.length > 0) ? customSpots : OFFICIAL_CAMPAIGN_SPOTS;
   const sp = _pickRandomCampaignSpot(activePool);
   let b64 = sp.b64 || '';
@@ -2547,7 +2541,7 @@ function _apPlayInterventionThenAdvance() {
     type: 'spot',
     isRodo: false,
     advanceAfter: true,
-    bed: 'none', // Cama rítmica y remate "¡Equipa tu aventura con TERRA-PESCA!" ya masterizados en estéreo 192kbps
+    bed: 'none',
     name: sp.name || '📢 Spot Oficial Terrapesca',
     url: sp.url || '',
     b64,
@@ -2555,20 +2549,43 @@ function _apPlayInterventionThenAdvance() {
     duration: sp.duration || 39
   };
 
+  clearTimeout(autopilot.rodoIntroTimer);
   radioState.activeSpot = trackToPlay;
+  if (playCurrentIdxAfter) {
+    // Spot de apertura previo a la playlist: fijar currentTrack al spot para que clientes en SYNC escuchen primero el spot íntegro
+    radioState.currentTrack = trackToPlay;
+  }
   radioState.isPlaying = true;
   const clipSecs = trackToPlay.duration || 39;
-  console.log('[24/7 Spot Estelar] 💥 AL AIRE:', trackToPlay.name, '(' + clipSecs + 's)');
+  console.log(playCurrentIdxAfter ? '[24/7 Spot Apertura Playlist] 💥 AL AIRE:' : '[24/7 Spot Estelar] 💥 AL AIRE:', trackToPlay.name, '(' + clipSecs + 's)');
   broadcast({ type: 'SPOT', track: trackToPlay });
   if (streamClients.size > 0) startStreamTrack(trackToPlay);
 
-  // Al terminar el spot, arranca de inmediato la siguiente canción desde 0:00 con entrada limpia
+  // Esperar duración completa del spot + 1.6s (fade-out previo + respiro limpio) para que ni el spot ni la canción entrante se corten
+  const totalSpotWaitMs = Math.round((clipSecs + 1.6) * 1000);
   clearTimeout(autopilot.timer);
-  autopilot.trackEndsAt = Date.now() + (clipSecs * 1000);
+  autopilot.trackEndsAt = Date.now() + totalSpotWaitMs;
   autopilot.timer = setTimeout(() => {
+    if (!autopilot.on) return;
     radioState.activeSpot = null;
-    _apAdvanceNextTrack();
-  }, clipSecs * 1000);
+    if (playCurrentIdxAfter) {
+      _songsSinceIntervention = 0;
+      _nextInterventionSongsTarget = crypto.randomInt(2, 4);
+      _apBroadcast();
+    } else {
+      _apAdvanceNextTrack();
+    }
+  }, totalSpotWaitMs);
+}
+
+function _apPlayInterventionThenAdvance() {
+  _rodoRotationStep++;
+  // Decisión aleatoria (~25% Hora Exacta sobre intro, ~75% Spot Comercial Oficial elegido al azar)
+  if (_rodoRotationStep > 1 && crypto.randomInt(0, 4) === 0) {
+    _apAdvanceNextTrack({ rodoOverIntro: true });
+    return;
+  }
+  _apLaunchCommercialSpot({ playCurrentIdxAfter: false });
 }
 
 function _cryptoShuffle(arr) {
@@ -2603,7 +2620,7 @@ function _snapshotRadioState() {
   });
 }
 
-function startAutopilot(list, startIdx) {
+function startAutopilot(list, startIdx, opts = {}) {
   const srcList = (Array.isArray(list) && list.length)
     ? list
     : (Array.isArray(autopilot.list) && autopilot.list.length)
@@ -2628,9 +2645,18 @@ function startAutopilot(list, startIdx) {
   autopilot.list = cleaned;
   autopilot.idx = hasExplicitIdx ? startIdx : (cleaned.length > 1 ? crypto.randomInt(0, cleaned.length) : 0);
   _apHistory = [autopilot.list[autopilot.idx].ytId];
-  console.log('[24/7 Aleatorio] iniciando en pista aleatoria #' + (autopilot.idx + 1) + '/' + autopilot.list.length + ':', autopilot.list[autopilot.idx].name);
+  _apSave();
+  console.log('[24/7 Aleatorio] playlist lista en pista #' + (autopilot.idx + 1) + '/' + autopilot.list.length + ':', autopilot.list[autopilot.idx].name);
   broadcast({ type: 'AUTOPILOT', on: true });
-  _apBroadcast();
+
+  // Antes de reproducir la primera pista de la playlist, lanzar un spot comercial íntegro y enseguida arrancar la música desde 0:00
+  const leadWithSpot = (opts && typeof opts.leadWithSpot === 'boolean') ? opts.leadWithSpot : !hasExplicitIdx;
+  if (leadWithSpot) {
+    _apUpdatePreview();
+    _apLaunchCommercialSpot({ playCurrentIdxAfter: true });
+  } else {
+    _apBroadcast();
+  }
 }
 function stopAutopilot() {
   autopilot.on = false;
@@ -2849,6 +2875,28 @@ wss.on('connection', (ws, req) => {
           if (autopilot.on) autopilotAdvance(msg.type === 'PREV_TRACK' ? 'prev' : 'next');
           else broadcast({ type: msg.type }, ws);
           break;
+        case 'TRACK_DURATION': {
+          // Si el reproductor YouTube real del oyente reporta una duración mayor que el metadato, extender el reloj del 24/7 para JAMÁS cortar la canción antes de terminar
+          const repId = String(msg.ytId || '').trim();
+          const repDur = Math.ceil(Number(msg.duration) || 0);
+          if (repId && repDur >= 45 && repDur <= 900) {
+            const item = Array.isArray(autopilot.list) && autopilot.list.find(x => x && x.ytId === repId);
+            if (item && repDur > (item.duration || 0)) {
+              item.duration = repDur;
+            }
+            if (autopilot.on && !radioState.activeSpot && radioState.currentTrack && radioState.currentTrack.ytId === repId && repDur > (radioState.currentTrack.duration || 0)) {
+              radioState.currentTrack.duration = repDur;
+              const elapsedMs = Date.now() - (radioState.lastUpdate || Date.now());
+              const targetTotalMs = Math.round((repDur + 3.5) * 1000);
+              const remainingMs = Math.max(1500, targetTotalMs - elapsedMs);
+              if (Date.now() + remainingMs > (autopilot.trackEndsAt || 0) + 800) {
+                console.log(`[24/7 Anti-Corte] Extendiendo duración real de "${radioState.currentTrack.name}" a ${repDur}s (+${Math.round(remainingMs / 1000)}s restantes)`);
+                _scheduleAutopilotTrackEnd(remainingMs);
+              }
+            }
+          }
+          break;
+        }
         case 'VIDEO_ERROR': {
           const badId = String(msg.ytId || '').trim();
           if (badId) _handleReportedVideoError(badId, msg.name || '', msg.artist || '');
