@@ -673,10 +673,14 @@ input[type=range]::-moz-range-thumb{width:18px;height:24px;border-radius:5px;bac
   <div class="cols">
     <!-- COLA -->
     <div class="card">
-      <h3>🎵 COLA DE REPRODUCCIÓN <span class="cnt" id="qCnt">0</span></h3>
+      <h3>🎵 COLA DE REPRODUCCIÓN <span class="cnt" id="qCnt">0</span>
+        <button onclick="document.getElementById('queueMp3Upload').click()" id="btnQueueMp3Upload" title="Subir uno o varios MP3 directamente a la fila de la lista en reproducción" style="float:right;font-size:10px;font-family:var(--mono);padding:3px 9px;border-radius:6px;border:1px solid #d69e2e;background:#241a08;color:#fde047;font-weight:700;cursor:pointer">⬆️🎵 Subir MP3 a la Fila</button>
+      </h3>
+      <input type="file" id="queueMp3Upload" accept="audio/mp3,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/ogg,.mp3,.m4a,.wav,.ogg" multiple style="display:none" onchange="uploadMp3ToQueue(this)"/>
       <div class="addrow">
         <input id="ytInput" placeholder="Pega link de YouTube o Spotify (playlist)…"/>
         <button onclick="addYTLink()">＋</button>
+        <button onclick="document.getElementById('queueMp3Upload').click()" title="Subir MP3 a la fila en reproducción" style="white-space:nowrap;border-color:#d69e2e;color:#fde047;background:#1f1606;font-weight:700">⬆️ MP3</button>
         <button onclick="aiSuggestSongs()" id="aiSuggestBtn" title="Agrega canciones al azar de todas tus playlists a la cola (sin repetir lo que ya suena)" style="white-space:nowrap">✨ Radio infinita</button>
       </div>
       <div class="list" id="queueList"><div class="empty">Cargando playlist compartida…</div></div>
@@ -969,7 +973,7 @@ let _apLastTrackId='';
 
 function _silentCueDeckFor247(id, ytId){
   const d=decks[id];
-  if(!d || !ytId) return;
+  if(!d || !ytId || /^mp3_/.test(ytId)) return;
   d.playing=false;
   d.vol=0;
   if(d.ready && d.player){
@@ -1077,15 +1081,20 @@ function _onRemoteCmd(ev){
     return;
   }
   if(msg.type==='PLAYLIST_UPDATE' && Array.isArray(msg.playlist) && msg.playlist.length){
-    queue = msg.playlist.filter(t => t && t.ytId).map(t => ({
-      ytId: t.ytId,
-      name: t.name || t.title || 'YouTube',
-      artist: t.artist || t.channelTitle || '',
-      duration: t.duration || 0
-    }));
+    queue = msg.playlist.filter(t => t && (t.ytId || t.url)).map(t => {
+      const isMp3 = !!(t.type === 'mp3' || (t.url && String(t.url).startsWith('/uploads/')) || /^mp3_/.test(t.ytId || ''));
+      return {
+        type: isMp3 ? 'mp3' : 'yt',
+        ytId: t.ytId,
+        url: isMp3 ? (t.url || '') : '',
+        name: t.name || t.title || (isMp3 ? 'Pista MP3' : 'YouTube'),
+        artist: t.artist || t.channelTitle || '',
+        duration: t.duration || 0
+      };
+    });
     renderQueue();
     openDB().then(db => {
-      const items = queue.map(q => ({ type: 'yt', ytId: q.ytId, name: q.name, channelTitle: q.artist, duration: q.duration || 0 }));
+      const items = queue.map(q => ({ type: q.type || (q.url ? 'mp3' : 'yt'), ytId: q.ytId, url: q.url || '', name: q.name, channelTitle: q.artist, duration: q.duration || 0 }));
       db.transaction('playlist', 'readwrite').objectStore('playlist').put({ key: 'main', items });
     }).catch(()=>{});
     return;
@@ -1231,9 +1240,12 @@ async function _buildAutopilotList(){
   queue.forEach(q=>{
     if(!q||!q.ytId||seen.has(q.ytId)) return;
     seen.add(q.ytId);
+    const isMp3=!!(q.type==='mp3'||(q.url&&String(q.url).startsWith('/uploads/'))||/^mp3_/.test(q.ytId||''));
     const libItem=_libCache.find(x=>x.ytId===q.ytId);
     list.push({
+      type:isMp3?'mp3':'yt',
       ytId:q.ytId,
+      url:isMp3?(q.url||''):'',
       name:q.name||q.title||(libItem&&(libItem.title||libItem.name))||'',
       artist:q.artist||(libItem&&libItem.artist)||'',
       duration:q.duration||(libItem&&libItem.duration)||0
@@ -3226,13 +3238,17 @@ function setDJState(s){document.getElementById('djState').textContent=s;document
 function renderQueue(){
   document.getElementById('qCnt').textContent=queue.length;
   const L=document.getElementById('queueList');
-  if(!queue.length){L.innerHTML='<div class="empty">Sin canciones. Pega un link de YouTube o búscalas.</div>';return;}
-  L.innerHTML=queue.map((q,i)=>`
+  if(!queue.length){L.innerHTML='<div class="empty">Sin canciones. Pega un link de YouTube, Spotify o sube un MP3.</div>';return;}
+  L.innerHTML=queue.map((q,i)=>{
+    const isMp3=!!(q.type==='mp3'||(q.url&&String(q.url).startsWith('/uploads/'))||/^mp3_/.test(q.ytId||''));
+    const thUrl=isMp3?'/buenfin/logo_terrapesca_marine.png':`https://img.youtube.com/vi/${q.ytId}/default.jpg`;
+    const badge=isMp3?'<span style="font-size:9px;padding:1px 5px;border-radius:4px;background:#241a08;border:1px solid #d69e2e;color:#fde047;margin-right:4px">MP3</span>':'';
+    return `
     <div class="row ${i===queuePos?'cur':''}" draggable="true"
          ondragstart="qDragStart(event,${i})" ondragover="qDragOver(event)" ondrop="qDrop(event,${i})">
       <span class="n" style="cursor:grab" title="Arrastra para reordenar">${i===queuePos?'▶':(i+1)}</span>
-      <div class="th" style="background-image:url(https://img.youtube.com/vi/${q.ytId}/default.jpg)"></div>
-      <div class="meta" onclick="playFromQueue(${i})" style="cursor:pointer"><div class="t">${esc(q.name||'YouTube')}</div><div class="s">${esc(q.artist||'')}</div></div>
+      <div class="th" style="background-image:url(${thUrl})"></div>
+      <div class="meta" onclick="playFromQueue(${i})" style="cursor:pointer"><div class="t">${badge}${esc(q.name||'YouTube')}</div><div class="s">${esc(q.artist||'')}</div></div>
       <div class="acts">
         <button class="dkA" onclick="event.stopPropagation();loadToDeck(${i},0)" title="Enviar a Deck A">A</button>
         <button class="dkB" onclick="event.stopPropagation();loadToDeck(${i},1)" title="Enviar a Deck B">B</button>
@@ -3240,7 +3256,8 @@ function renderQueue(){
         <button onclick="event.stopPropagation();moveQ(${i},1)">↓</button>
         <button onclick="event.stopPropagation();delQ(${i})">✕</button>
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 function renderSpots(){
   document.getElementById('spCnt').textContent=spots.length;
@@ -4160,6 +4177,63 @@ function syncSpotsToServer(){
     }catch(e){ console.warn('[spots] sync error',e); }
   },600);
 }
+// Sube uno o varios MP3 directamente a la fila de la lista en reproducción (sonarán en el turno siguiente).
+function _probeStudioAudioDur(file){
+  return new Promise(resolve=>{
+    try{
+      const u=URL.createObjectURL(file);
+      const a=new Audio();
+      let done=false;
+      const fin=s=>{ if(done) return; done=true; try{URL.revokeObjectURL(u);}catch(_){} resolve(Math.max(15,Math.ceil(s||180))); };
+      const t=setTimeout(()=>fin(180),3500);
+      a.onloadedmetadata=()=>{ clearTimeout(t); fin(isFinite(a.duration)?a.duration:180); };
+      a.onerror=()=>{ clearTimeout(t); fin(180); };
+      a.src=u;
+    }catch(_){ resolve(180); }
+  });
+}
+async function uploadMp3ToQueue(input){
+  const files=[...(input&&input.files?input.files:[])];
+  if(!files.length) return;
+  const btn=document.getElementById('btnQueueMp3Upload');
+  try{
+    for(let i=0;i<files.length;i++){
+      const f=files[i];
+      const cleanName=f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim()||'Pista MP3';
+      const extM=f.name.match(/\.[a-z0-9]+$/i);
+      const ext=extM?extM[0].toLowerCase():'.mp3';
+      if(btn) btn.textContent=`⏳ Subiendo ${i+1}/${files.length}…`;
+      toast(`⏳ Subiendo "${cleanName}" a la fila…`,'ok');
+      const dur=await _probeStudioAudioDur(f);
+      const qs=`?name=${encodeURIComponent(cleanName)}&artist=${encodeURIComponent('MP3 en Fila')}&duration=${dur}&ext=${encodeURIComponent(ext)}`;
+      const r=await fetch('/api/playlist/upload-mp3'+qs,{
+        method:'POST',
+        headers:{'Content-Type':f.type||'audio/mpeg'},
+        body:f
+      });
+      const d=await r.json();
+      if(!r.ok||!d.ok) throw new Error(d.error||('HTTP '+r.status));
+      if(d.track && !queue.some(q=>q.ytId===d.track.ytId)){
+        queue.unshift({
+          type:'mp3',
+          ytId:d.track.ytId,
+          url:d.track.url,
+          name:d.track.name,
+          artist:d.track.artist,
+          duration:d.track.duration
+        });
+        renderQueue();
+      }
+      toast(`✅ "${cleanName}" puesta en la fila (turno #${d.turnInLine})`,'ok');
+    }
+  }catch(e){
+    toast('Error al subir MP3 a la fila: '+e.message,'error');
+  }finally{
+    if(btn) btn.textContent='⬆️🎵 Subir MP3 a la Fila';
+    input.value='';
+  }
+}
+
 // Sube uno o varios MP3 ya hechos y los agrega a la lista de spots.
 function uploadSpotMp3(input){
   const files=[...(input.files||[])]; if(!files.length) return;
@@ -4205,7 +4279,7 @@ function idbGet(db,store,key){return new Promise((res)=>{try{const tx=db.transac
 function idbAll(db,store){return new Promise((res)=>{try{const tx=db.transaction(store,'readonly').objectStore(store).getAll();tx.onsuccess=()=>res(tx.result||[]);tx.onerror=()=>res([]);}catch(e){res([]);}});}
 
 /* ================= BIBLIOTECA (store `tracks`) ================= */
-function trackCover(ytId){return 'https://img.youtube.com/vi/'+ytId+'/mqdefault.jpg';}
+function trackCover(ytId){return /^mp3_/.test(ytId||'')?'/buenfin/logo_terrapesca_marine.png':('https://img.youtube.com/vi/'+ytId+'/mqdefault.jpg');}
 // Las escrituras a la biblioteca son read-modify-write async: se serializan con
 // esta cola para que dos reproducciones rápidas no pisen el playCount de la otra.
 let _libLock=Promise.resolve();
@@ -4318,22 +4392,28 @@ function _maybeAutoSuggest(){
 async function loadShared(){
   try{
     const db=await openDB();
-    const plMigrationKey='tp_only_playlist_43c79HbvTIOq4raenhhuGS_v1';
+    const plMigrationKey='tp_only_playlist_6m61HcaWahaq8Qrpo50955_v1';
     const needsOfficialPlSync=!localStorage.getItem(plMigrationKey);
     const pl=needsOfficialPlSync ? null : await idbGet(db,'playlist','main');
     if(pl&&pl.items&&pl.items.length>2){
-      queue=pl.items.filter(t=>t.type==='yt'&&t.ytId).map(t=>({ytId:t.ytId,name:t.name||t.title||'YouTube',artist:t.channelTitle||t.sub||'',duration:t.duration||0}));
+      queue=pl.items.filter(t=>t&&(t.ytId||t.url)).map(t=>{
+        const isMp3=!!(t.type==='mp3'||(t.url&&String(t.url).startsWith('/uploads/'))||/^mp3_/.test(t.ytId||''));
+        return {type:isMp3?'mp3':'yt',ytId:t.ytId,url:isMp3?(t.url||''):'',name:t.name||t.title||(isMp3?'Pista MP3':'YouTube'),artist:t.channelTitle||t.sub||'',duration:t.duration||0};
+      });
     } else {
-      // Cargar la playlist exclusiva compartida del servidor (Banda Mix 2026 — 43c79HbvTIOq4raenhhuGS)
+      // Cargar la playlist exclusiva compartida del servidor (TERRAPESCA — 6m61HcaWahaq8Qrpo50955)
       try {
         const r = await fetch('/api/playlist');
         const d = await r.json();
         const list = Array.isArray(d) ? d : (d.playlist || []);
         if (list.length) {
-          queue = list.map(t => ({ ytId: t.ytId, name: t.name || t.title || 'YouTube', artist: t.artist || t.channelTitle || '', duration: t.duration || 0 }));
-          const items = queue.map(q => ({ type: 'yt', ytId: q.ytId, name: q.name, channelTitle: q.artist, duration: q.duration || 0 }));
+          queue = list.map(t => {
+            const isMp3 = !!(t.type === 'mp3' || (t.url && String(t.url).startsWith('/uploads/')) || /^mp3_/.test(t.ytId || ''));
+            return { type: isMp3 ? 'mp3' : 'yt', ytId: t.ytId, url: isMp3 ? (t.url || '') : '', name: t.name || t.title || 'YouTube', artist: t.artist || t.channelTitle || '', duration: t.duration || 0 };
+          });
+          const items = queue.map(q => ({ type: q.type || 'yt', ytId: q.ytId, url: q.url || '', name: q.name, channelTitle: q.artist, duration: q.duration || 0 }));
           db.transaction('playlist', 'readwrite').objectStore('playlist').put({ key: 'main', items });
-          plSave({ id: 'main', name: 'Banda Mix 2026 (24/7)', trackIds: queue.map(q => q.ytId), createdAt: Date.now() });
+          plSave({ id: 'main', name: 'TERRAPESCA (24/7)', trackIds: queue.map(q => q.ytId), createdAt: Date.now() });
           localStorage.setItem(plMigrationKey, '1');
           console.log('[studio] Cargada playlist exclusiva 24/7 con', queue.length, 'canciones');
         }
@@ -4390,11 +4470,12 @@ function saveQueue(){
     try{
       const db=await openDB();
       const enriched=queue.map(q=>{
+        const isMp3=!!(q.type==='mp3'||(q.url&&String(q.url).startsWith('/uploads/'))||/^mp3_/.test(q.ytId||''));
         const libItem=_libCache.find(x=>x.ytId===q.ytId);
         const dur=q.duration||(libItem&&libItem.duration)||0;
-        return {ytId:q.ytId,name:q.name||'YouTube',artist:q.artist||'',duration:dur};
+        return {type:isMp3?'mp3':'yt',ytId:q.ytId,url:isMp3?(q.url||''):'',name:q.name||(isMp3?'Pista MP3':'YouTube'),artist:q.artist||'',duration:dur};
       });
-      const items=enriched.map(q=>({type:'yt',ytId:q.ytId,name:q.name,channelTitle:q.artist,duration:q.duration||0}));
+      const items=enriched.map(q=>({type:q.type||'yt',ytId:q.ytId,url:q.url||'',name:q.name,channelTitle:q.artist,duration:q.duration||0}));
       db.transaction('playlist','readwrite').objectStore('playlist').put({key:'main',items});
       console.log('[playlist] guardada ('+items.length+' canciones)');
       // Sincronizar automáticamente con el servidor y la Radio 24/7

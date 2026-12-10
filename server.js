@@ -1235,12 +1235,7 @@ const server = http.createServer((req, res) => {
             radioState.playlist = list;
             try { fs.writeFileSync(plFile, JSON.stringify(list)); } catch (_) {}
             
-            const valid = list.filter(x => x && x.ytId).map(x => ({
-              ytId: x.ytId,
-              name: x.name || x.title || '',
-              artist: x.artist || x.channelTitle || '',
-              duration: +x.duration || 210
-            }));
+            const valid = list.map(_normalizePlaylistItem).filter(Boolean);
             if (valid.length) {
               autopilot.list = valid;
               _apHistory = [];
@@ -1263,6 +1258,129 @@ const server = http.createServer((req, res) => {
       });
       return;
     }
+  }
+
+  // ── API Subir MP3 directo a la fila de la lista en reproducción (POST /api/playlist/upload-mp3) ──
+  if (urlPath === '/api/playlist/upload-mp3') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Filename');
+    if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+    if (req.method !== 'POST') {
+      res.writeHead(405, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Método no permitido' }));
+      return;
+    }
+
+    const MAX_MP3_BYTES = 45 * 1024 * 1024; // hasta 45 MB por archivo de audio
+    const qUrl = new URL(req.url, 'http://localhost');
+    const rawName = (qUrl.searchParams.get('name') || 'Pista MP3').trim();
+    const rawArtist = (qUrl.searchParams.get('artist') || 'MP3 en Fila').trim();
+    const rawDur = Math.max(15, Math.ceil(Number(qUrl.searchParams.get('duration')) || 180));
+    const rawExt = (qUrl.searchParams.get('ext') || '.mp3').toLowerCase().replace(/[^.a-z0-9]/g, '');
+    const safeExt = ['.mp3', '.m4a', '.wav', '.ogg', '.aac'].includes(rawExt) ? rawExt : '.mp3';
+
+    const uploadsDir = path.join(__dirname, 'public', 'uploads');
+    try { if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true }); } catch (_) {}
+
+    const trackId = `mp3_${Date.now()}_${crypto.randomInt(1000, 9999)}`;
+    const fname = `${trackId}${safeExt}`;
+    const fpath = path.join(uploadsDir, fname);
+    const outStream = fs.createWriteStream(fpath);
+    let received = 0;
+    let aborted = false;
+
+    req.on('data', chunk => {
+      if (aborted) return;
+      received += chunk.length;
+      if (received > MAX_MP3_BYTES) {
+        aborted = true;
+        outStream.destroy();
+        try { fs.unlinkSync(fpath); } catch (_) {}
+        res.writeHead(413, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'El archivo excede el límite de 45 MB' }));
+        return;
+      }
+      outStream.write(chunk);
+    });
+
+    req.on('error', err => {
+      if (aborted) return;
+      aborted = true;
+      outStream.destroy();
+      try { fs.unlinkSync(fpath); } catch (_) {}
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: err.message }));
+    });
+
+    req.on('end', () => {
+      if (aborted) return;
+      outStream.end(() => {
+        if (received < 1024) {
+          try { fs.unlinkSync(fpath); } catch (_) {}
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Archivo de audio vacío o inválido' }));
+          return;
+        }
+
+        const mp3Track = {
+          type: 'mp3',
+          id: trackId,
+          ytId: trackId,
+          url: `/uploads/${fname}`,
+          name: rawName || 'Pista MP3',
+          artist: rawArtist || 'MP3 en Fila',
+          cover: '/buenfin/logo_terrapesca_marine.png',
+          duration: rawDur,
+          _queuedNext: true
+        };
+
+        // Insertar en la fila inmediatamente detrás de la canción actual (y detrás de otros MP3 recién puestos en fila, orden FIFO)
+        if (!Array.isArray(autopilot.list)) autopilot.list = [];
+        let insertAt = (typeof autopilot.idx === 'number' && autopilot.idx >= 0 && autopilot.list.length > 0)
+          ? (autopilot.idx + 1)
+          : 0;
+        while (insertAt < autopilot.list.length && autopilot.list[insertAt] && autopilot.list[insertAt]._queuedNext) {
+          insertAt++;
+        }
+        const finalIdx = Math.min(insertAt, autopilot.list.length);
+        autopilot.list.splice(finalIdx, 0, mp3Track);
+
+        // Sincronizar también en radioState.playlist y .playlist.json para que persista en toda la lista activa
+        const cleanStored = Object.assign({}, mp3Track);
+        delete cleanStored._queuedNext;
+        if (!Array.isArray(radioState.playlist) || !radioState.playlist.length) {
+          radioState.playlist = autopilot.list.map(t => { const c = Object.assign({}, t); delete c._queuedNext; return c; });
+        } else {
+          const curYtId = (autopilot.list[autopilot.idx] && autopilot.list[autopilot.idx].ytId) || '';
+          const plCurIdx = curYtId ? radioState.playlist.findIndex(x => x && x.ytId === curYtId) : -1;
+          if (plCurIdx >= 0) radioState.playlist.splice(plCurIdx + 1, 0, cleanStored);
+          else radioState.playlist.unshift(cleanStored);
+        }
+
+        try { fs.writeFileSync(PL_FILE, JSON.stringify(radioState.playlist, null, 2)); } catch (_) {}
+        _apSave();
+
+        const turnInLine = Math.max(1, finalIdx - (autopilot.idx || 0));
+        console.log(`[MP3 en Fila] 🎵 Subido "${mp3Track.name}" (${rawDur}s, ${received} bytes) → turno #${turnInLine} en la fila`);
+
+        if (!autopilot.on && !radioState.isPlaying) {
+          startAutopilot(autopilot.list, finalIdx, { leadWithSpot: false });
+        } else {
+          _apUpdatePreview();
+        }
+        broadcast({ type: 'PLAYLIST_UPDATE', playlist: radioState.playlist });
+
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({
+          ok: true,
+          track: cleanStored,
+          turnInLine,
+          totalCount: autopilot.list.length
+        }));
+      });
+    });
+    return;
   }
 
   // ── Sincronización de spots de audio (purgado automático de Buen Fin / promociones vencidas) ──
@@ -1838,6 +1956,62 @@ const server = http.createServer((req, res) => {
     }
   }
 
+  // Archivos MP3/audio subidos a la fila de reproducción (/uploads/<archivo>) con soporte Byte-Range 206
+  {
+    const mUp = (req.url.split('?')[0]).match(/^\/uploads\/([a-z0-9_\-.]+)$/i);
+    if (mUp) {
+      const uPath = path.join(__dirname, 'public', 'uploads', mUp[1]);
+      if (fs.existsSync(uPath)) {
+        const ext = path.extname(uPath).toLowerCase();
+        const mimeMap = {
+          '.mp3': 'audio/mpeg',
+          '.m4a': 'audio/mp4',
+          '.aac': 'audio/aac',
+          '.wav': 'audio/wav',
+          '.ogg': 'audio/ogg'
+        };
+        const contentType = mimeMap[ext] || 'audio/mpeg';
+        const stat = fs.statSync(uPath);
+        if (req.method === 'HEAD') {
+          res.writeHead(200, {
+            'Content-Type': contentType,
+            'Content-Length': stat.size,
+            'Accept-Ranges': 'bytes',
+            'Cache-Control': 'public, max-age=86400',
+            'Access-Control-Allow-Origin': '*'
+          });
+          res.end();
+          return;
+        }
+        const range = req.headers.range;
+        if (range) {
+          const parts = range.replace(/bytes=/, '').split('-');
+          const start = Math.max(0, parseInt(parts[0], 10) || 0);
+          const end = parts[1] ? Math.min(stat.size - 1, parseInt(parts[1], 10)) : stat.size - 1;
+          const chunksize = Math.max(0, (end - start) + 1);
+          res.writeHead(206, {
+            'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+            'Accept-Ranges': 'bytes',
+            'Content-Length': chunksize,
+            'Content-Type': contentType,
+            'Access-Control-Allow-Origin': '*'
+          });
+          fs.createReadStream(uPath, { start, end }).pipe(res);
+          return;
+        }
+        res.writeHead(200, {
+          'Content-Type': contentType,
+          'Content-Length': stat.size,
+          'Accept-Ranges': 'bytes',
+          'Cache-Control': 'public, max-age=86400',
+          'Access-Control-Allow-Origin': '*'
+        });
+        fs.createReadStream(uPath).pipe(res);
+        return;
+      }
+    }
+  }
+
   // Buen Fin assets (fotos, QRs, audios locales de spots, videos MP4)
   {
     const mBf = (req.url.split('?')[0]).match(/^\/buenfin\/([a-z0-9_\-.]+)$/i);
@@ -2064,23 +2238,47 @@ const MAX_JINGLE_B64 = 3 * 1024 * 1024; // ~2.2MB of audio
 const AP_FILE = path.join(__dirname, '.autopilot.json');
 const PL_FILE = path.join(__dirname, '.playlist.json');
 
-// Playlist oficial exclusiva 24/7: Spotify "Banda Mix 2026 — Grupo Firme, Carín León, Banda MS, Julión Álvarez, Alfredo Olivas, Christian Nodal" (43c79HbvTIOq4raenhhuGS — 100 pistas verificadas con duración exacta)
+// Playlist oficial exclusiva 24/7: Spotify "TERRAPESCA" (6m61HcaWahaq8Qrpo50955 — 85 pistas verificadas con duración exacta)
 const DEFAULT_AUTOPILOT_PLAYLIST = [
+  { ytId: 'rbBm1Y8J1bE', name: 'La Vida Es Un Carnaval', artist: 'Celia Cruz', duration: 280 },
+  { ytId: 'JGLDHlZcTPs', name: 'La Cumbia del Río', artist: 'Los Pikadientes De Caborca', duration: 102 },
+  { ytId: 'Nl3Jq_joQdg', name: 'Cómo Te Voy A Olvidar', artist: 'Los Ángeles Azules', duration: 269 },
+  { ytId: 'FN_akxspWdk', name: 'La Colaless', artist: 'Su Majestad La Brissa', duration: 203 },
+  { ytId: 'lNSqaM2TF0o', name: 'Cumbia Sampuesana', artist: 'Celso Piña', duration: 181 },
+  { ytId: 'kMNPv_HXffQ', name: 'Vivir Mi Vida', artist: 'Marc Anthony', duration: 252 },
+  { ytId: 'qRj3CClj-s0', name: 'Bonito', artist: 'Jarabe De Palo', duration: 258 },
+  { ytId: '4m-_cqRsoqA', name: 'Happy - From "Despicable Me 2"', artist: 'Pharrell Williams', duration: 233 },
+  { ytId: 'n1eSiygZR4Q', name: 'Dancing Queen', artist: 'ABBA', duration: 231 },
+  { ytId: 'AFDOSq6Wxa0', name: "Don't Worry Be Happy", artist: 'Bobby McFerrin', duration: 295 },
+  { ytId: 'zokUHAyGh2Y', name: 'Si Antes Te Hubiera Conocido', artist: 'KAROL G', duration: 196 },
+  { ytId: 'O6woc3at63A', name: 'No Bailes De Caballito', artist: 'Mi Banda El Mexicano', duration: 243 },
   { ytId: 'SPe-lxOsB3s', name: 'EL AMOR DE SU VIDA', artist: 'Grupo Frontera, Grupo Firme', duration: 166 },
-  { ytId: 'gSrThBIZ5Jo', name: 'Según Quién', artist: 'Maluma, Carín León', duration: 140 },
-  { ytId: '5TOjrX1EjWg', name: 'El Beneficio De La Duda', artist: 'Grupo Firme', duration: 246 },
-  { ytId: 'YmSLjjA4u7o', name: 'Rey Sin Reina', artist: 'Julión Álvarez y su Norteño Banda', duration: 151 },
-  { ytId: '4I6KvWdNLK4', name: 'Si Tú Me Vieras', artist: 'Carín León, Maluma', duration: 189 },
-  { ytId: 'TPvi2qZs6UA', name: 'La Magia de Conectar', artist: 'Eden Muñoz', duration: 159 },
-  { ytId: 'w1BgAWLEfkw', name: 'Primera Cita', artist: 'Carín León', duration: 187 },
-  { ytId: '_fJoQp88ZCI', name: 'Al Final Del Día', artist: 'Grupo Firme', duration: 209 },
-  { ytId: '_-5_Mt4AaVo', name: 'El Tóxico', artist: 'Grupo Firme, Carín León', duration: 177 },
-  { ytId: 'a_vXJBbrcH8', name: 'Recuerdos en Común', artist: 'Eden Muñoz, Alfredo Olivas', duration: 215 },
-  { ytId: 'a0cHZHYjRk4', name: 'El Amigo', artist: 'Christian Nodal', duration: 190 },
-  { ytId: 'duSJsl2uCx8', name: 'Qué Onda Perdida', artist: 'Grupo Firme, Gerardo Coronel', duration: 245 },
-  { ytId: '4Q3gyMFa4Z8', name: 'Tu Postura', artist: 'Banda MS de Sergio Lizárraga', duration: 282 },
-  { ytId: '4EJ4CdlXgGU', name: 'El Precio De La Soledad', artist: 'Alfredo Olivas', duration: 185 }
+  { ytId: '0UTVg0eCsfA', name: 'La Ética', artist: 'Los Tigrillos', duration: 167 }
 ];
+
+function _isMp3TrackItem(x) {
+  return !!(x && (x.type === 'mp3' || (x.url && String(x.url).startsWith('/uploads/')) || /^mp3_/.test(x.ytId || x.id || '')));
+}
+
+function _normalizePlaylistItem(x) {
+  if (!x) return null;
+  const isMp3 = _isMp3TrackItem(x);
+  const id = x.ytId || x.id || '';
+  if (!id && !isMp3) return null;
+  const out = {
+    type: isMp3 ? 'mp3' : 'yt',
+    ytId: id || `mp3_${Date.now()}`,
+    name: x.name || x.title || (isMp3 ? 'Pista MP3' : ''),
+    artist: x.artist || x.channelTitle || (isMp3 ? 'MP3 en Fila' : ''),
+    duration: +x.duration || 210
+  };
+  if (isMp3) {
+    out.url = x.url || '';
+    out.cover = x.cover || '/buenfin/logo_terrapesca_marine.png';
+  }
+  if (x._queuedNext) out._queuedNext = true;
+  return out;
+}
 let autopilot = { on: false, list: [], idx: 0, timer: null, rodoIntroTimer: null, trackEndsAt: 0 };
 let _songsSinceIntervention = 1; // Arranca en 1 para que tras la 1ra canción tras deploy suene corte inmediato
 let _nextInterventionSongsTarget = 2; // Intervalo aleatorio dinámico (2 a 3 canciones) entre cortes
@@ -2402,7 +2600,10 @@ async function _buildRodoInterventionTrack() {
 function _apSave() {
   try { fs.writeFileSync(AP_FILE, JSON.stringify({ on: autopilot.on, list: autopilot.list, idx: autopilot.idx })); } catch (_) {}
 }
-function _apCover(id) { return 'https://img.youtube.com/vi/' + id + '/mqdefault.jpg'; }
+function _apCover(id, item) {
+  if ((item && _isMp3TrackItem(item)) || /^mp3_/.test(id || '')) return (item && item.cover) || '/buenfin/logo_terrapesca_marine.png';
+  return 'https://img.youtube.com/vi/' + id + '/mqdefault.jpg';
+}
 
 // Rotación completa garantizada (baraja tipo mazo completo):
 // Reproduce TODAS las canciones de la playlist en orden aleatorio sin repetir ninguna
@@ -2452,7 +2653,15 @@ function _apUpdatePreview() {
   const maxItems = Math.min(5, Math.max(0, len - 1));
   for (let i = 0; i < maxItems; i++) {
     const item = autopilot.list[(autopilot.idx + 1 + i) % len];
-    preview.push({ ytId: item.ytId, name: item.name || '', artist: item.artist || '', cover: _apCover(item.ytId) });
+    preview.push({
+      type: _isMp3TrackItem(item) ? 'mp3' : 'yt',
+      ytId: item.ytId,
+      url: item.url || '',
+      name: item.name || '',
+      artist: item.artist || '',
+      cover: _apCover(item.ytId, item),
+      queuedNext: !!item._queuedNext
+    });
   }
   radioState.queuePreview = preview;
   broadcast({ type: 'QUEUE_PREVIEW', items: preview });
@@ -2478,8 +2687,18 @@ function _scheduleAutopilotTrackEnd(delayMs) {
 function _apBroadcast(opts = {}) {
   const t = autopilot.list[autopilot.idx];
   if (!t) { stopAutopilot(); return; }
+  if (t._queuedNext) delete t._queuedNext;
   clearTimeout(autopilot.rodoIntroTimer);
-  radioState.currentTrack = { type: 'yt', ytId: t.ytId, name: t.name || '', channelTitle: t.artist || '', cover: _apCover(t.ytId), duration: t.duration || 0 };
+  const isMp3 = _isMp3TrackItem(t);
+  radioState.currentTrack = {
+    type: isMp3 ? 'mp3' : 'yt',
+    ytId: t.ytId,
+    url: isMp3 ? (t.url || '') : '',
+    name: t.name || '',
+    channelTitle: t.artist || '',
+    cover: _apCover(t.ytId, t),
+    duration: t.duration || 0
+  };
   radioState.musicTrack = radioState.currentTrack;
   radioState.activeSpot = null;
   radioState.isPlaying = true;
@@ -2601,7 +2820,7 @@ function _cryptoShuffle(arr) {
 
 // Calcula el segundo exacto en vivo de la canción actual usando el reloj del servidor (inmune a desfase de reloj del cliente)
 function _getLivePositionSecs() {
-  if (!radioState.isPlaying || !radioState.currentTrack || radioState.currentTrack.type !== 'yt') {
+  if (!radioState.isPlaying || !radioState.currentTrack || (radioState.currentTrack.type !== 'yt' && radioState.currentTrack.type !== 'mp3')) {
     return Number(radioState.position) || 0;
   }
   const base = Number(radioState.position) || 0;
@@ -2628,12 +2847,7 @@ function startAutopilot(list, startIdx, opts = {}) {
       : (Array.isArray(radioState.playlist) && radioState.playlist.length)
         ? radioState.playlist
         : DEFAULT_AUTOPILOT_PLAYLIST;
-  let cleaned = srcList.filter(x => x && x.ytId).map(x => ({
-    ytId: x.ytId,
-    name: x.name || x.title || '',
-    artist: x.artist || x.channelTitle || '',
-    duration: +x.duration || 210
-  }));
+  let cleaned = srcList.map(_normalizePlaylistItem).filter(Boolean);
   if (!cleaned.length) return;
   // Barajar aleatoriamente y arrancar en canción aleatoria siempre que no se fuerce un índice manual
   const hasExplicitIdx = (typeof startIdx === 'number' && startIdx >= 0 && startIdx < cleaned.length);
@@ -2794,12 +3008,7 @@ wss.on('connection', (ws, req) => {
           if (list.length) {
             radioState.playlist = list;
             try { fs.writeFileSync(PL_FILE, JSON.stringify(list)); } catch (_) {}
-            const valid = list.filter(x => x && x.ytId).map(x => ({
-              ytId: x.ytId,
-              name: x.name || x.title || '',
-              artist: x.artist || x.channelTitle || '',
-              duration: +x.duration || 210
-            }));
+            const valid = list.map(_normalizePlaylistItem).filter(Boolean);
             if (valid.length) {
               autopilot.list = valid;
               _apHistory = [];
@@ -3071,12 +3280,7 @@ server.listen(PORT, () => {
     if (fs.existsSync(PL_FILE)) {
       const plData = JSON.parse(fs.readFileSync(PL_FILE, 'utf8'));
       if (Array.isArray(plData) && plData.length) {
-        loadedPl = plData.filter(x => x && x.ytId).map(x => ({
-          ytId: x.ytId,
-          name: x.name || x.title || '',
-          artist: x.artist || x.channelTitle || '',
-          duration: +x.duration || 210
-        }));
+        loadedPl = plData.map(_normalizePlaylistItem).filter(Boolean);
         radioState.playlist = plData;
         console.log(`[24/7] Playlist guardada de cabina cargada (${loadedPl.length} canciones)`);
       }

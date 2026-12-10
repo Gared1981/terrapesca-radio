@@ -974,6 +974,8 @@
       <input id="tvVolSlider" type="range" min="0" max="100" value="85" oninput="setTvVolume(this.value)" style="width:78px;accent-color:#ffbe1a;cursor:pointer;">
       <span id="tvVolLabel" style="font-size:12px;min-width:32px;">85%</span>
     </div>
+    <button class="ctrl-btn" onclick="document.getElementById('tvMp3QueueInput').click()" id="btnTvUploadMp3" style="color:#fde047;border-color:#ffbe1a;background:rgba(255,190,26,0.16);font-weight:800;">⬆️🎵 Subir MP3 a la Fila</button>
+    <input type="file" id="tvMp3QueueInput" accept="audio/mp3,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/ogg,.mp3,.m4a,.wav,.ogg" multiple style="display:none" onchange="uploadMp3ToLiveQueue(this)">
     <button class="ctrl-btn" id="btnFit" onclick="toggleVideoFit()" title="Alternar entre ver video completo 100% o llenar el marco">🔲 Video Completo</button>
     <button class="ctrl-btn" onclick="exportVideoSpot()" style="color:#00ffaa;border-color:#00ffaa">🎬 Descargar Video MP4</button>
     <button class="ctrl-btn" onclick="toggleFullscreen()">⛶ Pantalla Completa</button>
@@ -1011,6 +1013,12 @@
           <p class="standby-now-artist" id="stTrackArtist">Señal en vivo 24/7</p>
           <div class="standby-next-pill" id="stNextSpotNotice">
             📡 Transmisión 24/7: <strong>Cañas · Kayaks · Señuelos · Pesca Comercial · Sorteo CANACO 2026 · Venta Nocturna</strong>
+          </div>
+          <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <button onclick="document.getElementById('tvMp3QueueInput').click()" id="btnStandbyUploadMp3" style="padding:9px 18px;border-radius:999px;border:1.5px solid #ffbe1a;background:linear-gradient(135deg,rgba(255,190,26,0.25),rgba(234,88,12,0.22));color:#fef08a;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 0 20px rgba(255,190,26,0.28);letter-spacing:0.3px;">
+              ⬆️🎵 Subir MP3 a la Fila
+            </button>
+            <span id="stQueueNextLabel" style="font-size:12px;color:#93c5fd;font-weight:600;"></span>
           </div>
         </div>
       </div>
@@ -1201,6 +1209,8 @@
     let _pendingReloadVer = false;
     let ytPlayer = null;
     let ytReady = false;
+    let mp3MusicAudio = null;
+    let _activeMusicIsMp3 = false;
     let pendingYtTrack = null;
     let currentYtTrack = null;
     let currentYtPos = 0;
@@ -1281,7 +1291,12 @@
       if (sl && +sl.value !== val) sl.value = val;
       if (lb) lb.textContent = val + '%';
       if (ic) ic.textContent = val === 0 ? '🔇' : (val < 50 ? '🔉' : '🔊');
-      if (ytPlayer && ytReady && !isInSpot && !_pausedForCommercialSpot) {
+      if (_activeMusicIsMp3 && mp3MusicAudio && !isInSpot && !_pausedForCommercialSpot) {
+        try {
+          const eff = _isRemoteRodoActive ? Math.max(10, Math.round(val * 0.18)) : val;
+          mp3MusicAudio.volume = Math.min(1, eff / 100);
+        } catch (_) {}
+      } else if (ytPlayer && ytReady && !isInSpot && !_pausedForCommercialSpot) {
         try {
           ytPlayer.setVolume(_isRemoteRodoActive ? Math.max(10, Math.round(val * 0.18)) : val);
         } catch (_) {}
@@ -1758,8 +1773,79 @@
       if (el) el.style.display = 'none';
     }
 
+    function _isMp3MusicTrack(track) {
+      return !!(track && (track.type === 'mp3' || (track.url && String(track.url).startsWith('/uploads/')) || /^mp3_/.test(track.ytId || '')));
+    }
+
+    function _stopMp3MusicAudio() {
+      if (mp3MusicAudio) {
+        try { mp3MusicAudio.pause(); mp3MusicAudio.src = ''; } catch (_) {}
+        mp3MusicAudio = null;
+      }
+      _activeMusicIsMp3 = false;
+    }
+
+    function _probeAudioFileDuration(file) {
+      return new Promise(resolve => {
+        try {
+          const tmpUrl = URL.createObjectURL(file);
+          const a = new Audio();
+          let done = false;
+          const finish = (secs) => {
+            if (done) return;
+            done = true;
+            try { URL.revokeObjectURL(tmpUrl); } catch (_) {}
+            resolve(Math.max(15, Math.ceil(secs || 180)));
+          };
+          const t = setTimeout(() => finish(180), 3500);
+          a.onloadedmetadata = () => { clearTimeout(t); finish(isFinite(a.duration) ? a.duration : 180); };
+          a.onerror = () => { clearTimeout(t); finish(180); };
+          a.src = tmpUrl;
+        } catch (_) {
+          resolve(180);
+        }
+      });
+    }
+
+    async function uploadMp3ToLiveQueue(input) {
+      const files = [...(input && input.files ? input.files : [])];
+      if (!files.length) return;
+      const b1 = document.getElementById('btnTvUploadMp3');
+      const b2 = document.getElementById('btnStandbyUploadMp3');
+      const qLbl = document.getElementById('stQueueNextLabel');
+      const setBtnTxt = (txt) => { if (b1) b1.textContent = txt; if (b2) b2.textContent = txt; };
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          const cleanName = f.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim() || 'Pista MP3';
+          const extMatch = f.name.match(/\.[a-z0-9]+$/i);
+          const ext = extMatch ? extMatch[0].toLowerCase() : '.mp3';
+          setBtnTxt(`⏳ Subiendo (${i + 1}/${files.length})…`);
+          const dur = await _probeAudioFileDuration(f);
+          const qs = `?name=${encodeURIComponent(cleanName)}&artist=${encodeURIComponent('MP3 en Fila')}&duration=${dur}&ext=${encodeURIComponent(ext)}`;
+          const r = await fetch('/api/playlist/upload-mp3' + qs, {
+            method: 'POST',
+            headers: { 'Content-Type': f.type || 'audio/mpeg' },
+            body: f
+          });
+          const data = await r.json();
+          if (!r.ok || !data.ok) throw new Error(data.error || ('HTTP ' + r.status));
+          if (qLbl) qLbl.textContent = `✅ En fila (#${data.turnInLine}): ${cleanName}`;
+        }
+        setBtnTxt('✅ ¡MP3 en la Fila!');
+        setTimeout(() => setBtnTxt('⬆️🎵 Subir MP3 a la Fila'), 3200);
+      } catch (err) {
+        console.error('[TV Upload MP3]', err);
+        if (qLbl) qLbl.textContent = '⚠️ Error al subir MP3: ' + err.message;
+        setBtnTxt('⬆️🎵 Subir MP3 a la Fila');
+      } finally {
+        input.value = '';
+      }
+    }
+
     function syncYtTrack(track, pos = 0) {
-      if (!track || track.type !== 'yt' || !track.ytId) return;
+      const isMp3 = _isMp3MusicTrack(track);
+      if (!track || (!isMp3 && (track.type !== 'yt' || !track.ytId))) return;
       _radioIsLive = true;
       currentYtTrack = track;
       currentYtPos = pos;
@@ -1772,6 +1858,51 @@
         console.log('[TV] Track recibido durante spot; guardado para entrar al terminar:', track.name);
         _pendingPlayAfterRemoteSpot = { track, position: pos };
         return;
+      }
+
+      if (isMp3) {
+        _activeMusicIsMp3 = true;
+        _lastLoadedYtId = null;
+        if (ytPlayer && ytReady) {
+          try { ytPlayer.setVolume(0); ytPlayer.pauseVideo(); } catch (_) {}
+        }
+        const targetVol = _isRemoteRodoActive ? Math.max(12, Math.round(_tvMasterVol * 0.18)) : _tvMasterVol;
+        if (mp3MusicAudio && mp3MusicAudio._trackId === (track.ytId || track.url)) {
+          if (pos > 1.5 && Math.abs((mp3MusicAudio.currentTime || 0) - pos) > 3.5) {
+            try { mp3MusicAudio.currentTime = pos; } catch (_) {}
+          }
+          mp3MusicAudio.volume = Math.min(1, targetVol / 100);
+          if (mp3MusicAudio.paused) mp3MusicAudio.play().catch(() => showTapOverlay());
+          return;
+        }
+        _stopMp3MusicAudio();
+        _activeMusicIsMp3 = true;
+        mp3MusicAudio = new Audio(track.url);
+        mp3MusicAudio._trackId = track.ytId || track.url;
+        mp3MusicAudio.volume = 0;
+        mp3MusicAudio.onloadedmetadata = () => {
+          try {
+            const realDur = Math.ceil(mp3MusicAudio.duration || 0);
+            if (realDur >= 15 && realDur > (Number(track.duration) || 0) + 1 && ws && ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ type: 'TRACK_DURATION', ytId: track.ytId, duration: realDur }));
+            }
+            if (pos > 1.5 && pos < (mp3MusicAudio.duration || 9999) - 2) {
+              mp3MusicAudio.currentTime = pos;
+            }
+          } catch (_) {}
+        };
+        mp3MusicAudio.onended = () => { checkDeferredReload(); };
+        mp3MusicAudio.play().then(() => {
+          hideTapOverlay();
+          fadeInYT(900, targetVol);
+        }).catch(() => {
+          showTapOverlay();
+        });
+        return;
+      }
+
+      if (_activeMusicIsMp3 || mp3MusicAudio) {
+        _stopMp3MusicAudio();
       }
 
       if (!ytReady) {
@@ -1824,6 +1955,22 @@
     // Ducking para DJ Rodo: baja el volumen suavemente SIN pausar jamás la canción
     function duckYT(durationMs = 700, targetVol = 15, onComplete) {
       clearInterval(_ytFadeTimer);
+      if (_activeMusicIsMp3 && mp3MusicAudio) {
+        let curVol = Math.round((mp3MusicAudio.volume || (_tvMasterVol / 100)) * 100);
+        const steps = 16, stepTime = Math.max(15, durationMs / steps), diff = (curVol - targetVol) / steps;
+        let step = 0;
+        _ytFadeTimer = setInterval(() => {
+          step++;
+          curVol = Math.max(targetVol, curVol - diff);
+          try { if (mp3MusicAudio) mp3MusicAudio.volume = Math.min(1, Math.max(0, curVol / 100)); } catch (_) {}
+          if (step >= steps || curVol <= targetVol) {
+            clearInterval(_ytFadeTimer);
+            try { if (mp3MusicAudio) mp3MusicAudio.volume = Math.min(1, Math.max(0, targetVol / 100)); } catch (_) {}
+            if (onComplete) onComplete();
+          }
+        }, stepTime);
+        return;
+      }
       if (!ytPlayer || !ytReady) { if (onComplete) onComplete(); return; }
       let curVol = _tvMasterVol;
       try { curVol = ytPlayer.getVolume(); if (typeof curVol !== 'number') curVol = _tvMasterVol; } catch (_) {}
@@ -1846,6 +1993,22 @@
     // Unducking para DJ Rodo: sube el volumen desde el nivel actual (~16%) hasta _tvMasterVol SIN reiniciar ni bajar a 0
     function unduckYT(durationMs = 1300, targetVol = 85, onComplete) {
       clearInterval(_ytFadeTimer);
+      if (_activeMusicIsMp3 && mp3MusicAudio) {
+        let curVol = Math.round((mp3MusicAudio.volume || 0.15) * 100);
+        const steps = 24, stepTime = Math.max(15, durationMs / steps), diff = (targetVol - curVol) / steps;
+        let step = 0;
+        _ytFadeTimer = setInterval(() => {
+          step++;
+          curVol = Math.min(targetVol, curVol + diff);
+          try { if (mp3MusicAudio) mp3MusicAudio.volume = Math.min(1, Math.max(0, curVol / 100)); } catch (_) {}
+          if (step >= steps || curVol >= targetVol) {
+            clearInterval(_ytFadeTimer);
+            try { if (mp3MusicAudio) mp3MusicAudio.volume = Math.min(1, Math.max(0, targetVol / 100)); } catch (_) {}
+            if (onComplete) onComplete();
+          }
+        }, stepTime);
+        return;
+      }
       if (!ytPlayer || !ytReady) { if (onComplete) onComplete(); return; }
       let curVol = 15;
       try { curVol = ytPlayer.getVolume(); if (typeof curVol !== 'number') curVol = 15; } catch (_) {}
@@ -1867,6 +2030,27 @@
 
     function fadeOutYT(durationMs = 750, targetVol = 0, onComplete) {
       clearInterval(_ytFadeTimer);
+      if (_activeMusicIsMp3 && mp3MusicAudio) {
+        let curVol = Math.round((mp3MusicAudio.volume || (_tvMasterVol / 100)) * 100);
+        const steps = 16, stepTime = Math.max(15, durationMs / steps), volStep = (curVol - targetVol) / steps;
+        let step = 0;
+        _ytFadeTimer = setInterval(() => {
+          step++;
+          curVol = Math.max(targetVol, curVol - volStep);
+          try { if (mp3MusicAudio) mp3MusicAudio.volume = Math.min(1, Math.max(0, curVol / 100)); } catch (_) {}
+          if (step >= steps || curVol <= targetVol) {
+            clearInterval(_ytFadeTimer);
+            try {
+              if (mp3MusicAudio) {
+                mp3MusicAudio.volume = Math.min(1, Math.max(0, targetVol / 100));
+                if (targetVol === 0) mp3MusicAudio.pause();
+              }
+            } catch (_) {}
+            if (onComplete) onComplete();
+          }
+        }, stepTime);
+        return;
+      }
       if (!ytPlayer || !ytReady) { if (onComplete) onComplete(); return; }
       let curVol = _tvMasterVol;
       try { curVol = ytPlayer.getVolume(); if (typeof curVol !== 'number') curVol = _tvMasterVol; } catch (_) {}
@@ -1891,6 +2075,23 @@
 
     function fadeInYT(durationMs = 1200, targetVol = 85, onComplete) {
       clearInterval(_ytFadeTimer);
+      if (_activeMusicIsMp3 && mp3MusicAudio) {
+        let curVol = 0;
+        try { mp3MusicAudio.volume = 0; mp3MusicAudio.play().catch(() => {}); } catch (_) {}
+        const steps = 24, stepTime = Math.max(15, durationMs / steps), volStep = targetVol / steps;
+        let step = 0;
+        _ytFadeTimer = setInterval(() => {
+          step++;
+          curVol = Math.min(targetVol, curVol + volStep);
+          try { if (mp3MusicAudio) mp3MusicAudio.volume = Math.min(1, Math.max(0, curVol / 100)); } catch (_) {}
+          if (step >= steps || curVol >= targetVol) {
+            clearInterval(_ytFadeTimer);
+            try { if (mp3MusicAudio) mp3MusicAudio.volume = Math.min(1, Math.max(0, targetVol / 100)); } catch (_) {}
+            if (onComplete) onComplete();
+          }
+        }, stepTime);
+        return;
+      }
       if (!ytPlayer || !ytReady) { if (onComplete) onComplete(); return; }
       let curVol = 0;
       try {
@@ -1946,8 +2147,10 @@
 
       if (titleEl && track.name) titleEl.textContent = track.name;
       if (artistEl) artistEl.textContent = (track.channelTitle || track.artist) ? ('por ' + (track.channelTitle || track.artist)) : 'Radio Terrapesca en vivo';
-      if (coverEl && track.ytId) {
-        const coverUrl = track.cover || ('https://img.youtube.com/vi/' + track.ytId + '/mqdefault.jpg');
+      if (coverEl) {
+        const coverUrl = _isMp3MusicTrack(track)
+          ? (track.cover || TP_FALLBACK_COVER)
+          : (track.cover || (track.ytId ? ('https://img.youtube.com/vi/' + track.ytId + '/mqdefault.jpg') : TP_FALLBACK_COVER));
         coverEl.src = coverUrl;
       }
     }
@@ -2019,14 +2222,19 @@
             _radioIsLive = !!msg.state.isPlaying;
             const activeSp = msg.state.activeSpot;
             const isCommercialActiveSp = !!(activeSp && msg.state.isPlaying && !isRodoTrack(activeSp));
+            if (msg.state.queuePreview && msg.state.queuePreview.length) {
+              const qLbl = document.getElementById('stQueueNextLabel');
+              const nxt0 = msg.state.queuePreview[0];
+              if (qLbl && nxt0 && nxt0.name) qLbl.textContent = `⏭ Siguiente en fila: ${nxt0.name}`;
+            }
             if (isCommercialActiveSp) {
-              if (msg.state.musicTrack && msg.state.musicTrack.ytId) {
+              if (msg.state.musicTrack && (msg.state.musicTrack.ytId || msg.state.musicTrack.url)) {
                 currentYtTrack = msg.state.musicTrack;
               }
               handleIncomingSpot(activeSp);
             } else if (msg.state.currentTrack) {
               const ct = msg.state.currentTrack;
-              if (ct.type === 'yt' && ct.ytId) {
+              if ((ct.type === 'yt' || ct.type === 'mp3' || _isMp3MusicTrack(ct)) && (ct.ytId || ct.url)) {
                 const srvElapsed = (typeof msg.state.livePosition === 'number')
                   ? msg.state.livePosition
                   : (Number(msg.state.position) || 0);
@@ -2114,6 +2322,12 @@
             pauseRadioPlayback(true);
           }
           break;
+        case 'QUEUE_PREVIEW': {
+          const qLbl = document.getElementById('stQueueNextLabel');
+          const nxt0 = Array.isArray(msg.items) && msg.items[0];
+          if (qLbl && nxt0 && nxt0.name) qLbl.textContent = `⏭ Siguiente en fila: ${nxt0.name}`;
+          break;
+        }
         case 'TRACK_HEALED':
           if (msg.oldYtId && msg.newYtId && currentYtTrack && currentYtTrack.ytId === msg.oldYtId) {
             currentYtTrack.ytId = msg.newYtId;

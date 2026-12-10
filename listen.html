@@ -1034,6 +1034,8 @@
       <div class="viz-bars paused" id="vizBars">
         <span class="vb"></span><span class="vb"></span><span class="vb"></span><span class="vb"></span><span class="vb"></span>
       </div>
+      <button class="btn-top-action" onclick="document.getElementById('listenMp3QueueInput').click()" id="btnListenUploadMp3" style="border-color:rgba(255,190,26,0.75);color:#fde047;">⬆️🎵 Subir MP3 a la Fila</button>
+      <input type="file" id="listenMp3QueueInput" accept="audio/mp3,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/ogg,.mp3,.m4a,.wav,.ogg" multiple style="display:none" onchange="uploadListenMp3ToQueue(this)"/>
       <button class="btn-top-action" onclick="copyShareUrl()">🔗 Compartir</button>
       <button class="btn-top-action btn-install-app" id="btnInstallApp" onclick="triggerPwaInstall()">📲 Instalar App</button>
     </div>
@@ -1392,6 +1394,7 @@ let playing = false, started = false;
 let currentTrack = null, ws = null, wsTimer = null, wsOk = false;
 let ytReady = false, _pendingPlay = null, _pendingSpot = null, _lastYtId = null;
 let spotAudio = null, _spotWatchdog = null;
+let mp3ListenAudio = null, _activeListenIsMp3 = false;
 let _livePos = { pos: 0, at: 0, playing: false };
 
 const CROSSFADE_MS = 12000; // Exactamente 12 segundos de crossfade profesional
@@ -1667,12 +1670,72 @@ function hideTapOverlay() {
 // ── Reproducción y Crossfade de 12 segundos ──
 let _xfadeWatchdogTimer = null;
 
+function _isListenMp3Track(track) {
+  return !!(track && (track.type === 'mp3' || (track.url && String(track.url).startsWith('/uploads/')) || /^mp3_/.test(track.ytId || '')));
+}
+
+function _stopListenMp3Audio() {
+  if (mp3ListenAudio) {
+    try { mp3ListenAudio.pause(); mp3ListenAudio.src = ''; } catch (_) {}
+    mp3ListenAudio = null;
+  }
+  _activeListenIsMp3 = false;
+}
+
+function _probeListenAudioDur(file) {
+  return new Promise(resolve => {
+    try {
+      const u = URL.createObjectURL(file);
+      const a = new Audio();
+      let done = false;
+      const fin = (s) => { if (done) return; done = true; try { URL.revokeObjectURL(u); } catch (_) {} resolve(Math.max(15, Math.ceil(s || 180))); };
+      const t = setTimeout(() => fin(180), 3500);
+      a.onloadedmetadata = () => { clearTimeout(t); fin(isFinite(a.duration) ? a.duration : 180); };
+      a.onerror = () => { clearTimeout(t); fin(180); };
+      a.src = u;
+    } catch (_) { resolve(180); }
+  });
+}
+
+async function uploadListenMp3ToQueue(input) {
+  const files = [...(input && input.files ? input.files : [])];
+  if (!files.length) return;
+  const btn = document.getElementById('btnListenUploadMp3');
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      const cleanName = f.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim() || 'Pista MP3';
+      const extM = f.name.match(/\.[a-z0-9]+$/i);
+      const ext = extM ? extM[0].toLowerCase() : '.mp3';
+      if (btn) btn.textContent = `⏳ Subiendo (${i + 1}/${files.length})…`;
+      const dur = await _probeListenAudioDur(f);
+      const qs = `?name=${encodeURIComponent(cleanName)}&artist=${encodeURIComponent('MP3 en Fila')}&duration=${dur}&ext=${encodeURIComponent(ext)}`;
+      const r = await fetch('/api/playlist/upload-mp3' + qs, {
+        method: 'POST',
+        headers: { 'Content-Type': f.type || 'audio/mpeg' },
+        body: f
+      });
+      const d = await r.json();
+      if (!r.ok || !d.ok) throw new Error(d.error || ('HTTP ' + r.status));
+      if (btn) btn.textContent = `✅ En fila (#${d.turnInLine})`;
+    }
+    setTimeout(() => { if (btn) btn.textContent = '⬆️🎵 Subir MP3 a la Fila'; }, 3200);
+  } catch (e) {
+    console.error('[Listen Upload MP3]', e);
+    if (btn) btn.textContent = '⚠️ Error al subir';
+    setTimeout(() => { if (btn) btn.textContent = '⬆️🎵 Subir MP3 a la Fila'; }, 3000);
+  } finally {
+    input.value = '';
+  }
+}
+
 function playRemote(track, pos) {
-  if (!track || !track.ytId) return;
+  const isMp3 = _isListenMp3Track(track);
+  if (!track || (!track.ytId && !isMp3)) return;
   currentTrack = track;
   updateNowPlayingUI(track);
 
-  if (!started || !ytReady) {
+  if (!started || (!ytReady && !isMp3)) {
     _pendingPlay = { track, pos: pos || 0 };
     return;
   }
@@ -1686,6 +1749,59 @@ function playRemote(track, pos) {
   const curVol = (parseInt(document.getElementById('volSlider').value, 10) || 85);
   _curVolMaster = curVol;
   const startSecs = (pos || 0) > 0.5 ? pos : 0;
+
+  if (isMp3) {
+    _xfading = false;
+    clearTimeout(_xfadeWatchdogTimer);
+    if (ytReady) {
+      decks.forEach(dk => { try { dk.player.setVolume(0); dk.player.pauseVideo(); dk.playing = false; } catch (_) {} });
+    }
+    _lastYtId = track.ytId || track.url;
+    if (mp3ListenAudio && mp3ListenAudio._trackId === _lastYtId) {
+      if (startSecs > 1.5 && Math.abs((mp3ListenAudio.currentTime || 0) - startSecs) > 3.5) {
+        try { mp3ListenAudio.currentTime = startSecs; } catch (_) {}
+      }
+      mp3ListenAudio.volume = Math.min(1, curVol / 100);
+      if (mp3ListenAudio.paused) mp3ListenAudio.play().catch(() => {});
+      playing = true;
+      setPlayUI(true);
+      setStatus('● EN VIVO', 'live');
+      return;
+    }
+    _stopListenMp3Audio();
+    _activeListenIsMp3 = true;
+    mp3ListenAudio = new Audio(track.url);
+    mp3ListenAudio._trackId = _lastYtId;
+    mp3ListenAudio.volume = Math.min(1, curVol / 100);
+    mp3ListenAudio.onloadedmetadata = () => {
+      try {
+        const realDur = Math.ceil(mp3ListenAudio.duration || 0);
+        if (realDur >= 15 && realDur > (Number(track.duration) || 0) + 1) {
+          sendWS({ type: 'TRACK_DURATION', ytId: track.ytId, duration: realDur });
+        }
+        if (startSecs > 1.5 && startSecs < (mp3ListenAudio.duration || 9999) - 2) {
+          mp3ListenAudio.currentTime = startSecs;
+        }
+      } catch (_) {}
+    };
+    mp3ListenAudio.onplay = () => {
+      playing = true;
+      setPlayUI(true);
+      setStatus('● EN VIVO', 'live');
+      hideTapOverlay();
+    };
+    mp3ListenAudio.onended = () => {
+      playing = false;
+      setPlayUI(false);
+      if (_pendingListenReload) { _pendingListenReload = false; location.reload(true); }
+    };
+    mp3ListenAudio.play().catch(() => {});
+    return;
+  }
+
+  if (_activeListenIsMp3 || mp3ListenAudio) {
+    _stopListenMp3Audio();
+  }
   const curDeck = decks[activeDeck];
   const nextDeckId = activeDeck === 0 ? 1 : 0;
   const nxtDeck = decks[nextDeckId];
@@ -1943,6 +2059,21 @@ let _isSpotRodo = false;
 let _pendingPlayAfterSpot = null;
 function duckMusic(durationMs = 750, targetVol = 15) {
   clearInterval(_duckTimer);
+  if (_activeListenIsMp3 && mp3ListenAudio) {
+    let cur = Math.round((mp3ListenAudio.volume || (_curVolMaster / 100)) * 100);
+    const steps = 15, stepTime = Math.max(15, durationMs / steps), diff = (cur - targetVol) / steps;
+    let s = 0;
+    _duckTimer = setInterval(() => {
+      s++;
+      cur = Math.max(targetVol, cur - diff);
+      try { if (mp3ListenAudio) mp3ListenAudio.volume = Math.min(1, Math.max(0, cur / 100)); } catch (_) {}
+      if (s >= steps || cur <= targetVol) {
+        clearInterval(_duckTimer);
+        try { if (mp3ListenAudio) mp3ListenAudio.volume = Math.min(1, Math.max(0, targetVol / 100)); } catch (_) {}
+      }
+    }, stepTime);
+    return;
+  }
   const curDeck = decks[activeDeck];
   if (!curDeck || !curDeck.player || !curDeck.ready) return;
   let cur = curDeck.player.getVolume ? curDeck.player.getVolume() : _curVolMaster;
@@ -1963,6 +2094,21 @@ function duckMusic(durationMs = 750, targetVol = 15) {
 
 function unduckMusic(durationMs = 1200, targetVol = 85) {
   clearInterval(_duckTimer);
+  if (_activeListenIsMp3 && mp3ListenAudio) {
+    let cur = Math.round((mp3ListenAudio.volume || 0.15) * 100);
+    const steps = 20, stepTime = Math.max(15, durationMs / steps), diff = (targetVol - cur) / steps;
+    let s = 0;
+    _duckTimer = setInterval(() => {
+      s++;
+      cur = Math.min(targetVol, cur + diff);
+      try { if (mp3ListenAudio) mp3ListenAudio.volume = Math.min(1, Math.max(0, cur / 100)); } catch (_) {}
+      if (s >= steps || cur >= targetVol) {
+        clearInterval(_duckTimer);
+        try { if (mp3ListenAudio) mp3ListenAudio.volume = Math.min(1, Math.max(0, targetVol / 100)); } catch (_) {}
+      }
+    }, stepTime);
+    return;
+  }
   const curDeck = decks[activeDeck];
   if (!curDeck || !curDeck.player || !curDeck.ready) return;
   let cur = curDeck.player.getVolume ? curDeck.player.getVolume() : 15;
@@ -1984,6 +2130,27 @@ function unduckMusic(durationMs = 1200, targetVol = 85) {
 let _ytFadeTimer = null;
 function fadeOutYT(durationMs = 1200, targetVol = 0, onComplete) {
   clearInterval(_ytFadeTimer);
+  if (_activeListenIsMp3 && mp3ListenAudio) {
+    let cur = Math.round((mp3ListenAudio.volume || (_curVolMaster / 100)) * 100);
+    const steps = 16, stepTime = Math.max(15, durationMs / steps), diff = (cur - targetVol) / steps;
+    let s = 0;
+    _ytFadeTimer = setInterval(() => {
+      s++;
+      cur = Math.max(targetVol, cur - diff);
+      try { if (mp3ListenAudio) mp3ListenAudio.volume = Math.min(1, Math.max(0, cur / 100)); } catch (_) {}
+      if (s >= steps || cur <= targetVol) {
+        clearInterval(_ytFadeTimer);
+        try {
+          if (mp3ListenAudio) {
+            mp3ListenAudio.volume = Math.min(1, Math.max(0, targetVol / 100));
+            if (targetVol === 0) mp3ListenAudio.pause();
+          }
+        } catch (_) {}
+        if (onComplete) onComplete();
+      }
+    }, stepTime);
+    return;
+  }
   const curDeck = decks[activeDeck];
   if (!curDeck || !curDeck.player || !curDeck.ready) { if (onComplete) onComplete(); return; }
   let cur = curDeck.player.getVolume ? curDeck.player.getVolume() : _curVolMaster;
@@ -2008,6 +2175,24 @@ function fadeOutYT(durationMs = 1200, targetVol = 0, onComplete) {
 
 function fadeInYT(durationMs = 1500, targetVol = 85, onComplete) {
   clearInterval(_ytFadeTimer);
+  if (_activeListenIsMp3 && mp3ListenAudio) {
+    const target = targetVol > 0 ? targetVol : 85;
+    let cur = 0;
+    try { mp3ListenAudio.volume = 0; mp3ListenAudio.play().catch(() => {}); } catch (_) {}
+    const steps = 20, stepTime = Math.max(15, durationMs / steps), diff = target / steps;
+    let s = 0;
+    _ytFadeTimer = setInterval(() => {
+      s++;
+      cur = Math.min(target, cur + diff);
+      try { if (mp3ListenAudio) mp3ListenAudio.volume = Math.min(1, Math.max(0, cur / 100)); } catch (_) {}
+      if (s >= steps || cur >= target) {
+        clearInterval(_ytFadeTimer);
+        try { if (mp3ListenAudio) mp3ListenAudio.volume = Math.min(1, Math.max(0, target / 100)); } catch (_) {}
+        if (onComplete) onComplete();
+      }
+    }, stepTime);
+    return;
+  }
   const curDeck = decks[activeDeck];
   if (!curDeck || !curDeck.player || !curDeck.ready) { if (onComplete) onComplete(); return; }
   const target = targetVol > 0 ? targetVol : 85;
@@ -2072,7 +2257,10 @@ function updateProgressBar() {
   let c = 0, d = (currentTrack && currentTrack.duration) || 0;
   const curDeck = decks[activeDeck];
   let ytPos = 0;
-  if (curDeck && curDeck.ready && _lastYtId) {
+  if (_activeListenIsMp3 && mp3ListenAudio) {
+    ytPos = mp3ListenAudio.currentTime || 0;
+    if (!d && isFinite(mp3ListenAudio.duration)) d = mp3ListenAudio.duration || 0;
+  } else if (curDeck && curDeck.ready && _lastYtId) {
     try {
       ytPos = curDeck.player.getCurrentTime() || 0;
       if (!d) d = curDeck.player.getDuration() || 0;
@@ -2150,6 +2338,7 @@ function togglePlay() {
   if (playing) {
     userPaused = true;
     try { if (curDeck && curDeck.ready) curDeck.player.pauseVideo(); } catch (_) {}
+    if (mp3ListenAudio) { try { mp3ListenAudio.pause(); } catch (_) {} }
     stopSpotAudio();
     playing = false;
     setPlayUI(false);
@@ -2194,6 +2383,7 @@ function setVolume(v) {
   if (curDeck && curDeck.ready) {
     try { curDeck.player.setVolume(val); } catch (_) {}
   }
+  if (mp3ListenAudio) mp3ListenAudio.volume = Math.min(1, val / 100);
   if (spotAudio) spotAudio.volume = val / 100;
   document.getElementById('volBtn').textContent = val === 0 ? '🔇' : (val < 50 ? '🔉' : '🔊');
 }
@@ -2220,7 +2410,7 @@ function updateNowPlayingUI(track) {
   document.getElementById('trackName').textContent = name;
   document.getElementById('trackArtist').textContent = artist;
 
-  const artSrc = track?.cover || track?.thumb || (track?.ytId ? `https://img.youtube.com/vi/${track.ytId}/hqdefault.jpg` : TP_LOGO);
+  const artSrc = track?.cover || track?.thumb || (_isListenMp3Track(track) ? TP_LOGO : (track?.ytId ? `https://img.youtube.com/vi/${track.ytId}/hqdefault.jpg` : TP_LOGO));
   const img = document.getElementById('trackCoverImg');
   img.src = artSrc;
   img.onerror = () => { img.src = TP_LOGO; };
@@ -2304,13 +2494,14 @@ function connectWS() {
             if (started && st.isPlaying) {
               if (st.currentTrack.type === 'spot' || st.currentTrack.spot_id) {
                 playSpotTrack(st.currentTrack);
-              } else if (st.currentTrack.ytId) {
+              } else if (st.currentTrack.ytId || _isListenMp3Track(st.currentTrack)) {
                 playRemote(st.currentTrack, _liveNow());
               }
             } else if (started && !st.isPlaying) {
               _xfading = false;
               clearTimeout(_xfadeWatchdogTimer);
               if (ytReady) { decks.forEach(dk => { try { dk.player.pauseVideo(); dk.playing = false; } catch (_) {} }); }
+              _stopListenMp3Audio();
               stopSpotAudio();
               playing = false;
               setPlayUI(false);
@@ -2336,12 +2527,12 @@ function connectWS() {
             currentTrack = m.track;
             updateNowPlayingUI(m.track);
             if (started) {
-              if (spotAudio && !_isSpotRodo && m.track.ytId) {
+              if (spotAudio && !_isSpotRodo && (m.track.ytId || _isListenMp3Track(m.track))) {
                 // Diferir arranque de la nueva canción hasta terminar el spot comercial actual
                 _pendingPlayAfterSpot = { track: m.track, pos: m.position || 0 };
               } else if (m.track.type === 'spot') {
                 playSpotTrack(m.track);
-              } else if (m.track.ytId) {
+              } else if (m.track.ytId || _isListenMp3Track(m.track)) {
                 playRemote(m.track, m.position || 0);
               }
             } else {

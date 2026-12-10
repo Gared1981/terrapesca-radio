@@ -1,567 +1,129 @@
 [
   {
-    "ytId": "SPe-lxOsB3s",
-    "name": "EL AMOR DE SU VIDA",
-    "artist": "Grupo Frontera, Grupo Firme",
-    "duration": 166
+    "ytId": "rbBm1Y8J1bE",
+    "name": "La Vida Es Un Carnaval",
+    "artist": "Celia Cruz",
+    "duration": 280
   },
   {
-    "ytId": "gSrThBIZ5Jo",
-    "name": "Según Quién",
-    "artist": "Maluma, Carín León",
-    "duration": 140
+    "ytId": "JGLDHlZcTPs",
+    "name": "La Cumbia del Río",
+    "artist": "Los Pikadientes De Caborca",
+    "duration": 102
   },
   {
-    "ytId": "5TOjrX1EjWg",
-    "name": "El Beneficio De La Duda",
-    "artist": "Grupo Firme",
-    "duration": 246
+    "ytId": "Nl3Jq_joQdg",
+    "name": "Cómo Te Voy A Olvidar",
+    "artist": "Los Ángeles Azules",
+    "duration": 269
   },
   {
-    "ytId": "YmSLjjA4u7o",
-    "name": "Rey Sin Reina",
-    "artist": "Julión Álvarez y su Norteño Banda",
-    "duration": 151
+    "ytId": "FN_akxspWdk",
+    "name": "La Colaless",
+    "artist": "Su Majestad La Brissa",
+    "duration": 203
   },
   {
-    "ytId": "4I6KvWdNLK4",
-    "name": "Si Tú Me Vieras",
-    "artist": "Carín León, Maluma",
-    "duration": 189
-  },
-  {
-    "ytId": "TPvi2qZs6UA",
-    "name": "La Magia de Conectar",
-    "artist": "Eden Muñoz",
-    "duration": 159
-  },
-  {
-    "ytId": "w1BgAWLEfkw",
-    "name": "Primera Cita",
-    "artist": "Carín León",
-    "duration": 187
-  },
-  {
-    "ytId": "_fJoQp88ZCI",
-    "name": "Al Final Del Día",
-    "artist": "Grupo Firme",
-    "duration": 209
-  },
-  {
-    "ytId": "_-5_Mt4AaVo",
-    "name": "El Tóxico",
-    "artist": "Grupo Firme, Carín León",
-    "duration": 177
-  },
-  {
-    "ytId": "a_vXJBbrcH8",
-    "name": "Recuerdos en Común",
-    "artist": "Eden Muñoz, Alfredo Olivas",
-    "duration": 215
-  },
-  {
-    "ytId": "a0cHZHYjRk4",
-    "name": "El Amigo",
-    "artist": "Christian Nodal",
-    "duration": 190
-  },
-  {
-    "ytId": "duSJsl2uCx8",
-    "name": "Qué Onda Perdida",
-    "artist": "Grupo Firme, Gerardo Coronel",
-    "duration": 245
-  },
-  {
-    "ytId": "o3B0fUMWkfU",
-    "name": "Máscara",
-    "artist": "Yandel, Grupo Frontera",
-    "duration": 210
-  },
-  {
-    "ytId": "WZvLB_cuTOw",
-    "name": "Lejos Estamos Mejor",
-    "artist": "Eden Muñoz",
-    "duration": 179
-  },
-  {
-    "ytId": "kkaWPFKReJ0",
-    "name": "Pongámonos De Acuerdo",
-    "artist": "Julión Álvarez y su Norteño Banda",
-    "duration": 163
-  },
-  {
-    "ytId": "328Z3b77k6Y",
-    "name": "Desde Que Te Tengo",
-    "artist": "Carín León",
-    "duration": 227
-  },
-  {
-    "ytId": "Dv64bljBtQ8",
-    "name": "Sustituto",
-    "artist": "Chris Lahera",
-    "duration": 171
-  },
-  {
-    "ytId": "Q4f663dCtBs",
-    "name": "Que Te Quieran Bonito",
-    "artist": "Grupo Firme, Luis Alfonso Partida El Yaki",
-    "duration": 163
-  },
-  {
-    "ytId": "E0qkdqzCM7k",
-    "name": "YTLS",
-    "artist": "Luis R Conriquez, Oswaldo_NR",
-    "duration": 171
-  },
-  {
-    "ytId": "_cFwPdIXmUw",
-    "name": "No",
-    "artist": "Alfredo Olivas",
-    "duration": 193
-  },
-  {
-    "ytId": "iXCpix_e9HQ",
-    "name": "Probablemente",
-    "artist": "Christian Nodal",
-    "duration": 234
-  },
-  {
-    "ytId": "I80kqqc-Rsw",
-    "name": "Cuando Nos Encerramos",
-    "artist": "La Adictiva",
-    "duration": 182
-  },
-  {
-    "ytId": "el0EzHwcnlI",
-    "name": "Vuela Corazón",
-    "artist": "Diego Barragan",
-    "duration": 233
-  },
-  {
-    "ytId": "ye3WdsHJn1s",
-    "name": "Ojos Verdes",
-    "artist": "Julión Álvarez y su Norteño Banda",
-    "duration": 238
-  },
-  {
-    "ytId": "9CuTPPVZi2k",
-    "name": "QUE VUELVAS",
-    "artist": "Grupo Frontera, Carín León",
-    "duration": 170
-  },
-  {
-    "ytId": "YH-ejrqJhq0",
-    "name": "Amor A Distancia",
-    "artist": "Comunidad Musical",
-    "duration": 239
-  },
-  {
-    "ytId": "lqhGFyYCT1U",
-    "name": "No Es Por Acá",
-    "artist": "Carín León",
-    "duration": 168
-  },
-  {
-    "ytId": "b9apgk2CQ3g",
-    "name": "Echame A Mi La Culpa",
-    "artist": "Sergio Mendivil Y Sus Huellas",
-    "duration": 222
-  },
-  {
-    "ytId": "1cxGN_luifM",
-    "name": "Ya Supérame - En Vivo",
-    "artist": "Grupo Firme",
-    "duration": 198
-  },
-  {
-    "ytId": "IjAYmrqyPMc",
-    "name": "Alégale Al Umpire",
-    "artist": "Grupo Firme",
-    "duration": 209
-  },
-  {
-    "ytId": "K52vLsaceCk",
-    "name": "A La Antigüita",
-    "artist": "Calibre 50",
-    "duration": 153
-  },
-  {
-    "ytId": "Q5mgy4UsuSg",
-    "name": "Te Hubieras Ido Antes",
-    "artist": "Julión Álvarez y su Norteño Banda",
-    "duration": 192
-  },
-  {
-    "ytId": "LRgblQUNzwg",
-    "name": "Cómo No Adorarla",
-    "artist": "Angel Saucedo, Martin Trompudo",
-    "duration": 222
-  },
-  {
-    "ytId": "svElBxwOdI8",
-    "name": "El Humilde",
-    "artist": "La Misma Linea",
-    "duration": 262
-  },
-  {
-    "ytId": "V9qUK-A_zX0",
-    "name": "El Mundo a Tus Pies",
-    "artist": "Grupo Firme",
-    "duration": 176
-  },
-  {
-    "ytId": "M4Hm7z45DzQ",
-    "name": "Como Quieras Quiero",
-    "artist": "Eden Muñoz",
-    "duration": 126
-  },
-  {
-    "ytId": "oSRW2H7C4OY",
-    "name": "Darte un Beso",
-    "artist": "Bruno Caleb, Elaine Haro",
-    "duration": 186
-  },
-  {
-    "ytId": "_h0TCjFhq18",
-    "name": "Cero Empatía",
-    "artist": "Julión Álvarez y su Norteño Banda",
-    "duration": 188
-  },
-  {
-    "ytId": "HL_ytyEmmWU",
-    "name": "Llevame",
-    "artist": "Omar Ayala",
-    "duration": 161
-  },
-  {
-    "ytId": "6hsMwPLBSrs",
-    "name": "Ese Vato No Te Queda",
-    "artist": "Carín León, Gabito Ballesteros",
-    "duration": 201
-  },
-  {
-    "ytId": "5YcZgKh-yBY",
-    "name": "Noches De Ansiedad (Manos De Tijera)",
-    "artist": "Grupo debate",
-    "duration": 258
-  },
-  {
-    "ytId": "bYjtgal1sSk",
-    "name": "Calidad",
-    "artist": "Luis Mexia, Grupo Firme",
-    "duration": 169
-  },
-  {
-    "ytId": "po1nr-Er1Rc",
-    "name": "Algo Especial",
-    "artist": "Omar Ayala",
-    "duration": 164
-  },
-  {
-    "ytId": "yZsPb_V7QHI",
-    "name": "Dime",
-    "artist": "Julión Álvarez y su Norteño Banda",
-    "duration": 224
-  },
-  {
-    "ytId": "5QWVlktwGo4",
-    "name": "Lo Tienes Todo",
-    "artist": "Julión Álvarez y su Norteño Banda",
-    "duration": 170
-  },
-  {
-    "ytId": "JFN-ZJg6mtc",
-    "name": "Todavía Te Amo",
-    "artist": "Grupo Firme, Carolina Ross",
-    "duration": 150
-  },
-  {
-    "ytId": "-vVwhS6w55A",
-    "name": "QUE VUELVAS",
-    "artist": "Grupo Frontera, Carín León",
-    "duration": 170
-  },
-  {
-    "ytId": "67wQBISVfV0",
-    "name": "Mi Esposa Consentida",
-    "artist": "Pancho Barraza",
-    "duration": 200
-  },
-  {
-    "ytId": "0kPVo4g4uzY",
-    "name": "En Tu Perra Vida",
-    "artist": "Grupo Firme, Lenin Ramírez",
-    "duration": 247
-  },
-  {
-    "ytId": "RHYs7TsrSuE",
-    "name": "Vas A Querer Regresar",
-    "artist": "Christian Nodal",
-    "duration": 191
-  },
-  {
-    "ytId": "ONzJGjrsQVQ",
-    "name": "Mi Error",
-    "artist": "Miguel Meza, Angel Torrecillas",
-    "duration": 162
-  },
-  {
-    "ytId": "cPQVtAo6vTg",
-    "name": "Decide Tú",
-    "artist": "Grupo Firme, Banda la Sinaloense de Alex Ojeda",
-    "duration": 231
-  },
-  {
-    "ytId": "V2VxkNC-drg",
-    "name": "Sin Evidencia",
-    "artist": "Banda MS de Sergio Lizárraga",
-    "duration": 164
-  },
-  {
-    "ytId": "OCZEZBjfG5o",
-    "name": "Corazón Mágico",
-    "artist": "Julión Álvarez y su Norteño Banda",
-    "duration": 193
-  },
-  {
-    "ytId": "yY5LU_jjz7I",
-    "name": "Una Vida Pasada",
-    "artist": "Camilo, Carín León",
-    "duration": 218
-  },
-  {
-    "ytId": "H7WTfbkJxXg",
-    "name": "Que Te Vaya Bien",
-    "artist": "Julión Álvarez y su Norteño Banda",
-    "duration": 152
-  },
-  {
-    "ytId": "lT2f_trShfQ",
-    "name": "Desde Hoy - Cover",
-    "artist": "Nueva Direxion",
-    "duration": 185
-  },
-  {
-    "ytId": "bg_kaIojGtA",
-    "name": "El Amor De Tu Vida",
-    "artist": "Carín León, Tony Melendez",
-    "duration": 170
-  },
-  {
-    "ytId": "0cU8UIk22k0",
-    "name": "Por Siempre Mi Amor",
-    "artist": "Banda MS de Sergio Lizárraga",
-    "duration": 201
-  },
-  {
-    "ytId": "eBdcjtQ8ofs",
-    "name": "Nace Un Borracho",
-    "artist": "Christian Nodal",
-    "duration": 178
-  },
-  {
-    "ytId": "Vr_iP7pbvjA",
-    "name": "Me la Avente",
-    "artist": "Carín León",
-    "duration": 156
-  },
-  {
-    "ytId": "wqupkfo4aO8",
-    "name": "Popurri Primavera (Algo De Mi - Actos De Un Tonto - Una Vez Más)",
-    "artist": "Banda Los Reales, Banda La Joya De Antequera",
-    "duration": 229
-  },
-  {
-    "ytId": "z-3ddLX2JDk",
-    "name": "Deja De Chingarme",
-    "artist": "Carín León",
-    "duration": 180
-  },
-  {
-    "ytId": "8vbN-eYIY7k",
-    "name": "CCC",
-    "artist": "Michelle Maciel, Eden Muñoz",
-    "duration": 146
-  },
-  {
-    "ytId": "voorJ-_Z_xU",
-    "name": "Lado Frágil",
-    "artist": "Carín León",
-    "duration": 164
-  },
-  {
-    "ytId": "SPLJB0VkKWs",
-    "name": "Te Equivocas",
-    "artist": "Banda MS de Sergio Lizárraga",
-    "duration": 199
-  },
-  {
-    "ytId": "FPlpBvKOG5g",
-    "name": "Como Este Cabrón",
-    "artist": "Julión Álvarez y su Norteño Banda",
-    "duration": 159
-  },
-  {
-    "ytId": "3KsLPTNxY1o",
-    "name": "Te Dije",
-    "artist": "Julión Álvarez y su Norteño Banda",
-    "duration": 146
-  },
-  {
-    "ytId": "ik3JlXP8-64",
-    "name": "Simplemente Gracias",
-    "artist": "Calibre 50",
-    "duration": 204
-  },
-  {
-    "ytId": "-MtuPOBQOMo",
-    "name": "Hoy Te Pierdo",
-    "artist": "Alfredo Olivas",
-    "duration": 235
-  },
-  {
-    "ytId": "6jHQRW5kfYU",
-    "name": "Borracha",
-    "artist": "Alfredo Olivas",
-    "duration": 211
-  },
-  {
-    "ytId": "l2lq_kYI8rA",
-    "name": "El Vals Del Olvido",
-    "artist": "Alfredo Olivas",
-    "duration": 211
-  },
-  {
-    "ytId": "_2VCitmogsE",
-    "name": "Me Extraño",
-    "artist": "Romeo Santos, Christian Nodal",
-    "duration": 194
-  },
-  {
-    "ytId": "5-LueffxSBo",
-    "name": "Me Hace Tanto Bien",
-    "artist": "Yuridia, Eden Muñoz",
-    "duration": 233
-  },
-  {
-    "ytId": "4Q3gyMFa4Z8",
-    "name": "Tu Postura",
-    "artist": "Banda MS de Sergio Lizárraga",
-    "duration": 282
-  },
-  {
-    "ytId": "03R83oGGf6o",
-    "name": "Yo Todo Lo Doy",
-    "artist": "Alfredo Olivas",
-    "duration": 204
-  },
-  {
-    "ytId": "FlJIFjHVzMc",
-    "name": "Despídase bien",
-    "artist": "Carín León",
-    "duration": 239
-  },
-  {
-    "ytId": "8QZVGg4FBL8",
-    "name": "Qué Fuimos - En Vivo",
-    "artist": "Grupo Firme, Hernan Sepulveda",
-    "duration": 230
-  },
-  {
-    "ytId": "-6p05BIjZ-4",
-    "name": "Te Lo Agradezco",
-    "artist": "Kany García, Carín León",
-    "duration": 183
-  },
-  {
-    "ytId": "2lmCmF8xINI",
-    "name": "En Definitiva",
-    "artist": "Alfredo Olivas",
-    "duration": 207
-  },
-  {
-    "ytId": "4EJ4CdlXgGU",
-    "name": "El Precio De La Soledad",
-    "artist": "Alfredo Olivas",
-    "duration": 185
-  },
-  {
-    "ytId": "HfcQR2-QGLk",
-    "name": "Corazón - En Vivo",
-    "artist": "Moy Bobadilla, Grupo Firme",
-    "duration": 173
-  },
-  {
-    "ytId": "Hx5YuRJrChU",
-    "name": "Ya No Somos Ni Seremos",
-    "artist": "Christian Nodal",
-    "duration": 185
-  },
-  {
-    "ytId": "ikGwTO1Wnn8",
-    "name": "Alch Si",
-    "artist": "Carín León, Grupo Frontera",
-    "duration": 155
-  },
-  {
-    "ytId": "KEgrIvSdPa0",
-    "name": "Se Vienen Días Tristes",
-    "artist": "Christian Nodal, Alfredo Olivas",
-    "duration": 160
-  },
-  {
-    "ytId": "kYQbx9bPbP4",
-    "name": "Vete",
-    "artist": "Alfredo Olivas",
-    "duration": 186
-  },
-  {
-    "ytId": "kCjE1_QPBSQ",
-    "name": "El Paciente",
-    "artist": "Alfredo Olivas",
-    "duration": 205
-  },
-  {
-    "ytId": "nHRpqdO8Emw",
-    "name": "Abcdario",
-    "artist": "Eden Muñoz, Junior H",
-    "duration": 216
-  },
-  {
-    "ytId": "PGH99Out6jY",
-    "name": "Ojos Cerrados",
-    "artist": "Banda MS de Sergio Lizárraga, Carín León",
+    "ytId": "lNSqaM2TF0o",
+    "name": "Cumbia Sampuesana",
+    "artist": "Celso Piña",
     "duration": 181
   },
   {
-    "ytId": "HJ-pbHVmEPM",
-    "name": "De Los Besos Que Te Di",
-    "artist": "Christian Nodal",
-    "duration": 168
+    "ytId": "kMNPv_HXffQ",
+    "name": "Vivir Mi Vida",
+    "artist": "Marc Anthony",
+    "duration": 252
   },
   {
-    "ytId": "lH3gLFo_1ds",
-    "name": "No Me Pidas Perdón",
-    "artist": "Banda MS de Sergio Lizárraga",
-    "duration": 224
+    "ytId": "qRj3CClj-s0",
+    "name": "Bonito",
+    "artist": "Jarabe De Palo",
+    "duration": 258
   },
   {
-    "ytId": "yeZIVNoQ8NA",
-    "name": "Lejos Estamos Mejor",
+    "ytId": "4m-_cqRsoqA",
+    "name": "Happy - From \"Despicable Me 2\"",
+    "artist": "Pharrell Williams",
+    "duration": 233
+  },
+  {
+    "ytId": "n1eSiygZR4Q",
+    "name": "Dancing Queen",
+    "artist": "ABBA",
+    "duration": 231
+  },
+  {
+    "ytId": "AFDOSq6Wxa0",
+    "name": "Don't Worry Be Happy",
+    "artist": "Bobby McFerrin",
+    "duration": 295
+  },
+  {
+    "ytId": "zokUHAyGh2Y",
+    "name": "Si Antes Te Hubiera Conocido",
+    "artist": "KAROL G",
+    "duration": 196
+  },
+  {
+    "ytId": "CnEZteulvm4",
+    "name": "Todo De Ti",
+    "artist": "Rauw Alejandro",
+    "duration": 203
+  },
+  {
+    "ytId": "aDCcLQto5BM",
+    "name": "Me Rehúso",
+    "artist": "Danny Ocean",
+    "duration": 206
+  },
+  {
+    "ytId": "-fz630pQAXw",
+    "name": "Ojos Marrones",
+    "artist": "Lasso",
+    "duration": 201
+  },
+  {
+    "ytId": "VyRUR1Q1vck",
+    "name": "Tacones Rojos",
+    "artist": "Sebastian Yatra",
+    "duration": 188
+  },
+  {
+    "ytId": "6ZqnmYxXquU",
+    "name": "El Fin del Mundo",
+    "artist": "La La Love You, Axolotes Mexicanos",
+    "duration": 191
+  },
+  {
+    "ytId": "ZD-ywLbInmU",
+    "name": "Formentera",
+    "artist": "Aitana, Nicki Nicole",
+    "duration": 207
+  },
+  {
+    "ytId": "qCgAlb_3RD0",
+    "name": "I Just Might",
+    "artist": "Bruno Mars",
+    "duration": 214
+  },
+  {
+    "ytId": "qzDJnlrqNyo",
+    "name": "APT.",
+    "artist": "ROSÉ, Bruno Mars",
+    "duration": 176
+  },
+  {
+    "ytId": "hEQwWKj8Sns",
+    "name": "Stateside + Zara Larsson",
+    "artist": "PinkPantheress, Zara Larsson",
+    "duration": 177
+  },
+  {
+    "ytId": "rKZxFHvhpSI",
+    "name": "La Magia de Conectar",
     "artist": "Eden Muñoz",
-    "duration": 179
-  },
-  {
-    "ytId": "vXA7RuqXUzc",
-    "name": "EBVSY",
-    "artist": "Christian Nodal, Neton Vega",
-    "duration": 184
-  },
-  {
-    "ytId": "ne4j53DJsm8",
-    "name": "REGALO DE DIOS",
-    "artist": "Gabito Ballesteros, Carín León",
-    "duration": 271
+    "duration": 161
   },
   {
     "ytId": "cAqPvnnhNLs",
@@ -570,33 +132,381 @@
     "duration": 167
   },
   {
-    "ytId": "P-lMZH87lXo",
-    "name": "Segundas Partes",
-    "artist": "Grupo Firme",
-    "duration": 199
-  },
-  {
-    "ytId": "OnLmeScq_7U",
-    "name": "Chale",
-    "artist": "Eden Muñoz",
-    "duration": 176
-  },
-  {
-    "ytId": "ldsBFbs0J0o",
-    "name": "Ni Me Debes Ni Te Debo",
-    "artist": "Carín León, Camilo",
+    "ytId": "kAF6P3nZG_M",
+    "name": "La Niña Bonita",
+    "artist": "La Concentracion",
     "duration": 180
   },
   {
-    "ytId": "9tNS2xzkuHI",
-    "name": "Tu Perfume",
-    "artist": "Banda MS de Sergio Lizárraga",
-    "duration": 175
+    "ytId": "bEwHXvxC5W8",
+    "name": "No Se Va - En Vivo",
+    "artist": "Grupo Frontera",
+    "duration": 192
   },
   {
-    "ytId": "C4uOJjzVWkM",
-    "name": "El Amor De Mi Herida",
+    "ytId": "O6woc3at63A",
+    "name": "No Bailes De Caballito",
+    "artist": "Mi Banda El Mexicano",
+    "duration": 243
+  },
+  {
+    "ytId": "lz2vDCRBfNg",
+    "name": "Vueltas y Vueltas",
+    "artist": "Hermanos Cota",
+    "duration": 200
+  },
+  {
+    "ytId": "MVA1_6TWzAg",
+    "name": "Caballo Viejo",
+    "artist": "Hermanos Cota",
+    "duration": 170
+  },
+  {
+    "ytId": "5so01-hoWDI",
+    "name": "Ramito De Violetas",
+    "artist": "Mi Banda El Mexicano",
+    "duration": 215
+  },
+  {
+    "ytId": "m7A5axcvq9A",
+    "name": "Ay! Papacito",
+    "artist": "Grupo Limite",
+    "duration": 230
+  },
+  {
+    "ytId": "nNUiVCKu_9Y",
+    "name": "COQUETA",
+    "artist": "Fuerza Regida, Grupo Frontera",
+    "duration": 242
+  },
+  {
+    "ytId": "OXVDlmt8QX8",
+    "name": "Mis Ojos Lloran Por Ti",
+    "artist": "Big Boy, Angel Lopez",
+    "duration": 296
+  },
+  {
+    "ytId": "Np0yffckq9I",
+    "name": "Lucerito",
+    "artist": "Julión Álvarez y su Norteño Banda",
+    "duration": 171
+  },
+  {
+    "ytId": "WAq_oQaSmzE",
+    "name": "Cuando No Estas Conmigo",
+    "artist": "Tony Aguirre, Su Majestad La Brissa",
+    "duration": 189
+  },
+  {
+    "ytId": "kx66nPzq0Ks",
+    "name": "Ya No Hay Beatles - 2026 Remasterizada",
+    "artist": "Su Majestad La Brissa",
+    "duration": 168
+  },
+  {
+    "ytId": "x_VmzCcDkqs",
+    "name": "LA HUNGARA",
+    "artist": "El Señorón de la Cumbia Juan Ortega y su Grupo",
+    "duration": 158
+  },
+  {
+    "ytId": "41mTFhguTus",
+    "name": "La Mini Mini",
+    "artist": "La Concentracion",
+    "duration": 158
+  },
+  {
+    "ytId": "3oIzx5FmXmQ",
+    "name": "Carola - En Vivo",
+    "artist": "Javier Rosas, Contacto Norte",
+    "duration": 163
+  },
+  {
+    "ytId": "hCpqEbXtKXk",
+    "name": "MINIMI",
+    "artist": "Bryan Martínez",
+    "duration": 152
+  },
+  {
+    "ytId": "PdJfMwOlx-w",
+    "name": "El Bombón",
+    "artist": "Julión Álvarez y su Norteño Banda",
+    "duration": 164
+  },
+  {
+    "ytId": "PZ2KdN6QdS8",
+    "name": "Fuentes De Ortiz",
+    "artist": "Julión Álvarez y su Norteño Banda",
+    "duration": 214
+  },
+  {
+    "ytId": "yPalqKH-Bpo",
+    "name": "Ojos Verdes",
+    "artist": "Julión Álvarez y su Norteño Banda",
+    "duration": 236
+  },
+  {
+    "ytId": "RBeXUssi9G4",
+    "name": "En Privado",
+    "artist": "Xavi, Manuel Turizo",
+    "duration": 200
+  },
+  {
+    "ytId": "xeKR9tVlNTY",
+    "name": "Más Que Tu Amigo",
+    "artist": "Marco Antonio Solís",
+    "duration": 211
+  },
+  {
+    "ytId": "SPe-lxOsB3s",
+    "name": "EL AMOR DE SU VIDA",
+    "artist": "Grupo Frontera, Grupo Firme",
+    "duration": 166
+  },
+  {
+    "ytId": "1AMMPa3M1Mc",
+    "name": "Eres para Mí",
+    "artist": "Julieta Venegas, Ana Tijoux",
+    "duration": 194
+  },
+  {
+    "ytId": "rSJ3VZm62EA",
+    "name": "Se Murió De Amor",
+    "artist": "Bobby Pulido",
+    "duration": 191
+  },
+  {
+    "ytId": "mBSZ7-5--7E",
+    "name": "No Capea",
+    "artist": "Xavi, Grupo Frontera",
+    "duration": 195
+  },
+  {
+    "ytId": "NOBTVEAeo_g",
+    "name": "Pelotero A La Bola",
+    "artist": "8Uno, Airam Paez",
+    "duration": 158
+  },
+  {
+    "ytId": "sfs9CDvR2Qg",
+    "name": "El Viejo Del Sombrerón",
+    "artist": "La Sonora Dinamita, La Morocha",
+    "duration": 256
+  },
+  {
+    "ytId": "a0NSlX5A-8k",
+    "name": "Tiene Espinas el Rosal",
+    "artist": "Grupo Cañaveral De Humberto Pabón",
+    "duration": 239
+  },
+  {
+    "ytId": "WGQPgKfrmxc",
+    "name": "La Boda del Huitlacoche - En Vivo",
+    "artist": "Carín León, Los Honorables",
+    "duration": 189
+  },
+  {
+    "ytId": "PG3qU1a0i2Y",
+    "name": "Qué Agonía",
+    "artist": "Yuridia, Ángela Aguilar",
+    "duration": 152
+  },
+  {
+    "ytId": "y9qtkAjxU1w",
+    "name": "Hecha Pa' Mí",
+    "artist": "Grupo Frontera",
+    "duration": 196
+  },
+  {
+    "ytId": "f136Ej3dn5c",
+    "name": "Bebe Dame",
+    "artist": "Fuerza Regida, Grupo Frontera",
+    "duration": 275
+  },
+  {
+    "ytId": "w1BgAWLEfkw",
+    "name": "Primera Cita",
     "artist": "Carín León",
+    "duration": 187
+  },
+  {
+    "ytId": "4IVW42aQ8pw",
+    "name": "Frágil",
+    "artist": "Yahritza Y Su Esencia, Grupo Frontera",
+    "duration": 161
+  },
+  {
+    "ytId": "HJ-pbHVmEPM",
+    "name": "De Los Besos Que Te Di",
+    "artist": "Christian Nodal",
+    "duration": 168
+  },
+  {
+    "ytId": "aYjiLuhnbbg",
+    "name": "FIRST LOVE",
+    "artist": "Oscar Ortiz, Edgardo Nuñez",
+    "duration": 170
+  },
+  {
+    "ytId": "q9zbBmmO7JM",
+    "name": "Caray",
+    "artist": "Juan Gabriel",
+    "duration": 230
+  },
+  {
+    "ytId": "U_Nfp42XUjI",
+    "name": "Aquí Hay Para Llevar",
+    "artist": "La Arrolladora Banda El Limón De Rene Camacho",
+    "duration": 180
+  },
+  {
+    "ytId": "Z0GGV93qx0s",
+    "name": "Perlas Negras",
+    "artist": "Natanael Cano, Gabito Ballesteros",
+    "duration": 204
+  },
+  {
+    "ytId": "cyg2rpexrNY",
+    "name": "Spanish Girl",
+    "artist": "Zona Rika",
+    "duration": 236
+  },
+  {
+    "ytId": "EbO74Yb0un4",
+    "name": "Tu Falta De Querer",
+    "artist": "Mon Laferte",
+    "duration": 279
+  },
+  {
+    "ytId": "_JdCXdHTA6s",
+    "name": "Provocame - En Vivo",
+    "artist": "Eden Muñoz",
+    "duration": 189
+  },
+  {
+    "ytId": "4tksnIPEkIU",
+    "name": "Mi Bello Angel",
+    "artist": "Natanael Cano",
+    "duration": 191
+  },
+  {
+    "ytId": "VzJjhaou3TQ",
+    "name": "Mambo Lupita",
+    "artist": "Mi Banda El Mexicano",
+    "duration": 194
+  },
+  {
+    "ytId": "rT_3Je-Mkjg",
+    "name": "Todo Lo Fue",
+    "artist": "Lenin Ramírez",
+    "duration": 193
+  },
+  {
+    "ytId": "xS1zB2eXzhQ",
+    "name": "Triple Lavada (feat. Victor Mendivil) - Remix",
+    "artist": "Esau Ortiz, Luis R Conriquez, Oscar Maydon, Alemán, Victor Mendivil",
+    "duration": 288
+  },
+  {
+    "ytId": "K52vLsaceCk",
+    "name": "A La Antigüita",
+    "artist": "Calibre 50",
+    "duration": 153
+  },
+  {
+    "ytId": "4BvXZ4Gqnc0",
+    "name": "Ya Borracho",
+    "artist": "Herencia De Grandes",
+    "duration": 164
+  },
+  {
+    "ytId": "WCSt6alG7Tg",
+    "name": "OJITOS MENTIROSOS",
+    "artist": "Chino Pacas",
+    "duration": 170
+  },
+  {
+    "ytId": "cWu7UHEzJs8",
+    "name": "Polvo Rosita",
+    "artist": "Lenin Ramírez",
+    "duration": 160
+  },
+  {
+    "ytId": "0KigtmZeDfg",
+    "name": "Como Quieras Quiero",
+    "artist": "Eden Muñoz",
+    "duration": 123
+  },
+  {
+    "ytId": "FlJIFjHVzMc",
+    "name": "Despídase bien",
+    "artist": "Carín León",
+    "duration": 239
+  },
+  {
+    "ytId": "ge-8Yhf_rT4",
+    "name": "Botella Tras Botella",
+    "artist": "Gera MX, Christian Nodal",
+    "duration": 198
+  },
+  {
+    "ytId": "E2ZEvgfwX5s",
+    "name": "Mañana Voy A Conquistarla",
+    "artist": "Gerardo Ortiz",
+    "duration": 146
+  },
+  {
+    "ytId": "l66-q46q2-A",
+    "name": "La Casita",
+    "artist": "Banda MS de Sergio Lizárraga",
+    "duration": 216
+  },
+  {
+    "ytId": "kYQbx9bPbP4",
+    "name": "Vete",
+    "artist": "Alfredo Olivas",
+    "duration": 186
+  },
+  {
+    "ytId": "6kYEW6oQfpw",
+    "name": "El Mayor De Los Ranas",
+    "artist": "Victor Valverde, JR Torres",
+    "duration": 173
+  },
+  {
+    "ytId": "Gt3ycBic_tY",
+    "name": "Tengo Claro",
+    "artist": "Banda MS de Sergio Lizárraga, Alfredo Olivas",
+    "duration": 191
+  },
+  {
+    "ytId": "b3SedS3vewI",
+    "name": "Cómo Estás Tú",
+    "artist": "Eden Muñoz",
+    "duration": 132
+  },
+  {
+    "ytId": "OzfIGRm4hj8",
+    "name": "De Compas",
+    "artist": "Carín León",
+    "duration": 166
+  },
+  {
+    "ytId": "ozaXZZJhtAg",
+    "name": "CCC",
+    "artist": "Michelle Maciel, Eden Muñoz",
     "duration": 127
+  },
+  {
+    "ytId": "03R83oGGf6o",
+    "name": "Yo Todo Lo Doy",
+    "artist": "Alfredo Olivas",
+    "duration": 204
+  },
+  {
+    "ytId": "0UTVg0eCsfA",
+    "name": "La Ética",
+    "artist": "Los Tigrillos",
+    "duration": 167
   }
 ]
