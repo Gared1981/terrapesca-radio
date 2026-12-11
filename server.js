@@ -1391,7 +1391,7 @@ const server = http.createServer((req, res) => {
       try {
         if (fs.existsSync(spFile)) list = JSON.parse(fs.readFileSync(spFile, 'utf8')) || [];
       } catch (_) {}
-      list = _purgeBuenFinSpots(list);
+      list = _ensureOfficialSpots(_purgeBuenFinSpots(list));
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
       res.end(JSON.stringify(list));
       return;
@@ -2558,6 +2558,12 @@ async function _synthesizeRodoExactTimeClip() {
 
 const OFFICIAL_CAMPAIGN_SPOTS = [
   {
+    id: 'spot_gran_venta_nocturna_2026',
+    name: '🎄🌙 Gran Venta Nocturna Terrapesca 2026 — Viernes 18 Dic desde 5 PM',
+    url: '/spots/spot_gran_venta_nocturna_2026.mp3',
+    duration: 57
+  },
+  {
     id: 'spot_santa_outlet_carretes',
     name: '🎅🎣 ¡Santa se Volvió Loco! — Inauguración Zona Outlet (Carretes $550)',
     url: '/spots/spot_santa_outlet_carretes.mp3',
@@ -2589,6 +2595,29 @@ const OFFICIAL_CAMPAIGN_SPOTS = [
   }
 ];
 let _campaignSpotIdx = 0;
+let _spotBagQueue = [];
+let _isFirstSpotBag = true;
+
+function _ensureOfficialSpots(list) {
+  const base = Array.isArray(list) ? list.slice() : [];
+  for (let i = OFFICIAL_CAMPAIGN_SPOTS.length - 1; i >= 0; i--) {
+    const off = OFFICIAL_CAMPAIGN_SPOTS[i];
+    const exists = base.some(s => s && (s.id === off.id || s.url === off.url));
+    if (!exists) {
+      base.unshift({
+        id: off.id,
+        name: off.name,
+        bed: 'none',
+        mime: 'audio/mpeg',
+        url: off.url,
+        b64: '',
+        duration: off.duration
+      });
+    }
+  }
+  return base;
+}
+customSpots = _ensureOfficialSpots(customSpots);
 
 async function _buildRodoInterventionTrack() {
   try {
@@ -2734,13 +2763,41 @@ function _apAdvanceNextTrack(opts = {}) {
   _apBroadcast(opts);
 }
 
+// Rotación tipo mazo completo para spots: garantiza que suenen TODOS los spots diferentes
+// en orden aleatorio variado sin repetir ninguno hasta completar los 6 spots activos.
+function _spotKey(s) {
+  return (s && (s.id || s.url || s.name)) || '';
+}
+
 function _pickRandomCampaignSpot(pool) {
   if (!Array.isArray(pool) || !pool.length) return OFFICIAL_CAMPAIGN_SPOTS[0];
   if (pool.length === 1) return pool[0];
-  const candidates = pool.filter(s => s && (s.id || s.url || s.name) !== _lastSpotPlayedKey);
-  const effective = candidates.length ? candidates : pool;
-  const chosen = effective[crypto.randomInt(0, effective.length)];
-  _lastSpotPlayedKey = (chosen && (chosen.id || chosen.url || chosen.name)) || '';
+
+  const validKeys = new Set(pool.map(_spotKey));
+  _spotBagQueue = _spotBagQueue.filter(s => validKeys.has(_spotKey(s)));
+
+  if (!_spotBagQueue.length) {
+    let bag = _cryptoShuffle(pool);
+    if (_isFirstSpotBag) {
+      _isFirstSpotBag = false;
+      // En el primer mazo tras arranque, estrenar el nuevo spot Gran Venta Nocturna 2026 seguido del resto barajado
+      const vnIdx = bag.findIndex(s => s && s.id === 'spot_gran_venta_nocturna_2026');
+      if (vnIdx > 0) {
+        const [vnSpot] = bag.splice(vnIdx, 1);
+        bag.unshift(vnSpot);
+      }
+    } else if (_lastSpotPlayedKey && bag.length > 1 && _spotKey(bag[0]) === _lastSpotPlayedKey) {
+      const swapIdx = crypto.randomInt(1, bag.length);
+      const tmp = bag[0];
+      bag[0] = bag[swapIdx];
+      bag[swapIdx] = tmp;
+    }
+    _spotBagQueue = bag;
+    console.log('[24/7 Mazo de Spots] Nuevo orden aleatorio de ' + bag.length + ' spots diferentes:', bag.map(s => s.id || s.name).join(' → '));
+  }
+
+  const chosen = _spotBagQueue.shift();
+  _lastSpotPlayedKey = _spotKey(chosen);
   return chosen;
 }
 
@@ -3022,11 +3079,12 @@ wss.on('connection', (ws, req) => {
           break;
         }
         case 'SPOTS_UPDATE': {
-          const list = _purgeBuenFinSpots(Array.isArray(msg.spots) ? msg.spots : []);
+          const list = _ensureOfficialSpots(_purgeBuenFinSpots(Array.isArray(msg.spots) ? msg.spots : []));
           customSpots = list;
+          _spotBagQueue = [];
           const spFile = path.join(__dirname, '.spots_custom.json');
           try { fs.writeFileSync(spFile, JSON.stringify(list, null, 2)); } catch (_) {}
-          console.log(`[WS] Biblioteca de spots sincronizada (${list.length} spots, Buen Fin purgado)`);
+          console.log(`[WS] Biblioteca de spots sincronizada (${list.length} spots activos)`);
           broadcast({ type: 'SPOTS_LIBRARY_UPDATE', spots: list }, ws);
           break;
         }

@@ -1,5 +1,15 @@
 [
   {
+    "id": "spot_gran_venta_nocturna_2026",
+    "name": "🎄🌙 Gran Venta Nocturna Terrapesca 2026 — Viernes 18 Dic desde 5 PM",
+    "bed": "none",
+    "mime": "audio/mpeg",
+    "url": "/spots/spot_gran_venta_nocturna_2026.mp3",
+    "b64": "",
+    "duration": 57,
+    "script": "Esta Navidad prepárate para comprar, ahorrar y ganar, porque llega la Gran Venta Nocturna Terrapesca 2026, este viernes 18 de diciembre desde las 5 de la tarde. Carretes tamaño 4000 en marcas Shimano, Okuma y Marine por solo $550 pesos, busca el Pino de los Descuentos. De 8 a 9 de la noche, 30% de descuento en Costa Kayak. Varas, señuelos, ropa y espectaculares descuentos en nuestra Zona Outlet. Y por $1,000 pesos de compra o más, gira la ruleta y participa por increíbles regalos. Habrá música, baile, premios y sorpresas para toda la familia. Este viernes 18 de diciembre la Navidad se vive en Terrapesca. ¡No te lo puedes perder!"
+  },
+  {
     "id": "spot_santa_outlet_carretes",
     "name": "🎅🎣 ¡Santa se Volvió Loco! — Inauguración Zona Outlet (Carretes $550)",
     "bed": "none",

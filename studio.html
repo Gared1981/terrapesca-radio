@@ -4392,7 +4392,7 @@ function _maybeAutoSuggest(){
 async function loadShared(){
   try{
     const db=await openDB();
-    const plMigrationKey='tp_only_playlist_6m61HcaWahaq8Qrpo50955_v1';
+    const plMigrationKey='tp_only_playlist_6m61HcaWahaq8Qrpo50955_v2_84';
     const needsOfficialPlSync=!localStorage.getItem(plMigrationKey);
     const pl=needsOfficialPlSync ? null : await idbGet(db,'playlist','main');
     if(pl&&pl.items&&pl.items.length>2){
