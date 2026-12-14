@@ -1,506 +1,602 @@
 [
   {
-    "ytId": "rbBm1Y8J1bE",
-    "name": "La Vida Es Un Carnaval",
-    "artist": "Celia Cruz",
-    "duration": 280
-  },
-  {
-    "ytId": "Nl3Jq_joQdg",
-    "name": "Cómo Te Voy A Olvidar",
-    "artist": "Los Ángeles Azules",
-    "duration": 269
-  },
-  {
-    "ytId": "FN_akxspWdk",
-    "name": "La Colaless",
-    "artist": "Su Majestad La Brissa",
-    "duration": 203
-  },
-  {
-    "ytId": "lNSqaM2TF0o",
-    "name": "Cumbia Sampuesana",
-    "artist": "Celso Piña",
-    "duration": 181
-  },
-  {
-    "ytId": "kMNPv_HXffQ",
-    "name": "Vivir Mi Vida",
-    "artist": "Marc Anthony",
-    "duration": 252
-  },
-  {
-    "ytId": "qRj3CClj-s0",
-    "name": "Bonito",
-    "artist": "Jarabe De Palo",
-    "duration": 258
-  },
-  {
-    "ytId": "4m-_cqRsoqA",
-    "name": "Happy - From \"Despicable Me 2\"",
-    "artist": "Pharrell Williams",
-    "duration": 233
-  },
-  {
-    "ytId": "n1eSiygZR4Q",
-    "name": "Dancing Queen",
-    "artist": "ABBA",
-    "duration": 231
-  },
-  {
-    "ytId": "AFDOSq6Wxa0",
-    "name": "Don't Worry Be Happy",
-    "artist": "Bobby McFerrin",
-    "duration": 295
-  },
-  {
-    "ytId": "zokUHAyGh2Y",
-    "name": "Si Antes Te Hubiera Conocido",
-    "artist": "KAROL G",
-    "duration": 196
-  },
-  {
-    "ytId": "CnEZteulvm4",
-    "name": "Todo De Ti",
-    "artist": "Rauw Alejandro",
-    "duration": 203
-  },
-  {
-    "ytId": "aDCcLQto5BM",
-    "name": "Me Rehúso",
-    "artist": "Danny Ocean",
-    "duration": 206
-  },
-  {
-    "ytId": "-fz630pQAXw",
-    "name": "Ojos Marrones",
-    "artist": "Lasso",
-    "duration": 201
-  },
-  {
-    "ytId": "VyRUR1Q1vck",
-    "name": "Tacones Rojos",
-    "artist": "Sebastian Yatra",
-    "duration": 188
-  },
-  {
-    "ytId": "6ZqnmYxXquU",
-    "name": "El Fin del Mundo",
-    "artist": "La La Love You, Axolotes Mexicanos",
-    "duration": 191
-  },
-  {
-    "ytId": "ZD-ywLbInmU",
-    "name": "Formentera",
-    "artist": "Aitana, Nicki Nicole",
-    "duration": 207
-  },
-  {
-    "ytId": "qCgAlb_3RD0",
-    "name": "I Just Might",
-    "artist": "Bruno Mars",
-    "duration": 214
-  },
-  {
-    "ytId": "qzDJnlrqNyo",
-    "name": "APT.",
-    "artist": "ROSÉ, Bruno Mars",
-    "duration": 176
-  },
-  {
-    "ytId": "hEQwWKj8Sns",
-    "name": "Stateside + Zara Larsson",
-    "artist": "PinkPantheress, Zara Larsson",
-    "duration": 177
-  },
-  {
-    "ytId": "rKZxFHvhpSI",
-    "name": "La Magia de Conectar",
-    "artist": "Eden Muñoz",
-    "duration": 161
-  },
-  {
-    "ytId": "cAqPvnnhNLs",
-    "name": "La Nena",
-    "artist": "Eden Muñoz, COSME TADEO",
-    "duration": 167
-  },
-  {
-    "ytId": "kAF6P3nZG_M",
-    "name": "La Niña Bonita",
-    "artist": "La Concentracion",
-    "duration": 180
-  },
-  {
-    "ytId": "bEwHXvxC5W8",
-    "name": "No Se Va - En Vivo",
-    "artist": "Grupo Frontera",
-    "duration": 192
-  },
-  {
-    "ytId": "O6woc3at63A",
-    "name": "No Bailes De Caballito",
-    "artist": "Mi Banda El Mexicano",
-    "duration": 243
-  },
-  {
-    "ytId": "lz2vDCRBfNg",
-    "name": "Vueltas y Vueltas",
-    "artist": "Hermanos Cota",
-    "duration": 200
-  },
-  {
-    "ytId": "MVA1_6TWzAg",
-    "name": "Caballo Viejo",
-    "artist": "Hermanos Cota",
-    "duration": 170
-  },
-  {
-    "ytId": "5so01-hoWDI",
-    "name": "Ramito De Violetas",
-    "artist": "Mi Banda El Mexicano",
-    "duration": 215
-  },
-  {
-    "ytId": "m7A5axcvq9A",
-    "name": "Ay! Papacito",
-    "artist": "Grupo Limite",
-    "duration": 230
-  },
-  {
-    "ytId": "nNUiVCKu_9Y",
-    "name": "COQUETA",
-    "artist": "Fuerza Regida, Grupo Frontera",
+    "ytId": "j-ShrHapbYw",
+    "name": "All I Want for Christmas Is You",
+    "artist": "Mariah Carey",
     "duration": 242
   },
   {
-    "ytId": "OXVDlmt8QX8",
-    "name": "Mis Ojos Lloran Por Ti",
-    "artist": "Big Boy, Angel Lopez",
-    "duration": 296
+    "ytId": "ELG1faxK2D0",
+    "name": "Last Christmas",
+    "artist": "Wham!",
+    "duration": 268
   },
   {
-    "ytId": "Np0yffckq9I",
-    "name": "Lucerito",
-    "artist": "Julión Álvarez y su Norteño Banda",
-    "duration": 171
+    "ytId": "YfF10ow4YEo",
+    "name": "Underneath the Tree",
+    "artist": "Kelly Clarkson",
+    "duration": 231
   },
   {
-    "ytId": "WAq_oQaSmzE",
-    "name": "Cuando No Estas Conmigo",
-    "artist": "Tony Aguirre, Su Majestad La Brissa",
-    "duration": 189
+    "ytId": "dOoD5UJ_a_Q",
+    "name": "Jingle Bell Rock - Daryl's Version",
+    "artist": "Daryl Hall & John Oates",
+    "duration": 131
   },
   {
-    "ytId": "kx66nPzq0Ks",
-    "name": "Ya No Hay Beatles - 2026 Remasterizada",
-    "artist": "Su Majestad La Brissa",
-    "duration": 168
+    "ytId": "N8NcQzMQN_U",
+    "name": "Feliz Navidad",
+    "artist": "José Feliciano",
+    "duration": 184
   },
   {
-    "ytId": "x_VmzCcDkqs",
-    "name": "LA HUNGARA",
-    "artist": "El Señorón de la Cumbia Juan Ortega y su Grupo",
-    "duration": 158
+    "ytId": "AN_R4pR1hck",
+    "name": "It's the Most Wonderful Time of the Year",
+    "artist": "Andy Williams",
+    "duration": 154
   },
   {
-    "ytId": "41mTFhguTus",
-    "name": "La Mini Mini",
-    "artist": "La Concentracion",
-    "duration": 158
-  },
-  {
-    "ytId": "3oIzx5FmXmQ",
-    "name": "Carola - En Vivo",
-    "artist": "Javier Rosas, Contacto Norte",
-    "duration": 163
-  },
-  {
-    "ytId": "hCpqEbXtKXk",
-    "name": "MINIMI",
-    "artist": "Bryan Martínez",
-    "duration": 152
-  },
-  {
-    "ytId": "PdJfMwOlx-w",
-    "name": "El Bombón",
-    "artist": "Julión Álvarez y su Norteño Banda",
-    "duration": 164
-  },
-  {
-    "ytId": "PZ2KdN6QdS8",
-    "name": "Fuentes De Ortiz",
-    "artist": "Julión Álvarez y su Norteño Banda",
-    "duration": 214
-  },
-  {
-    "ytId": "yPalqKH-Bpo",
-    "name": "Ojos Verdes",
-    "artist": "Julión Álvarez y su Norteño Banda",
-    "duration": 236
-  },
-  {
-    "ytId": "RBeXUssi9G4",
-    "name": "En Privado",
-    "artist": "Xavi, Manuel Turizo",
-    "duration": 200
-  },
-  {
-    "ytId": "xeKR9tVlNTY",
-    "name": "Más Que Tu Amigo",
-    "artist": "Marco Antonio Solís",
-    "duration": 211
-  },
-  {
-    "ytId": "SPe-lxOsB3s",
-    "name": "EL AMOR DE SU VIDA",
-    "artist": "Grupo Frontera, Grupo Firme",
-    "duration": 166
-  },
-  {
-    "ytId": "1AMMPa3M1Mc",
-    "name": "Eres para Mí",
-    "artist": "Julieta Venegas, Ana Tijoux",
-    "duration": 194
-  },
-  {
-    "ytId": "rSJ3VZm62EA",
-    "name": "Se Murió De Amor",
-    "artist": "Bobby Pulido",
-    "duration": 191
-  },
-  {
-    "ytId": "mBSZ7-5--7E",
-    "name": "No Capea",
-    "artist": "Xavi, Grupo Frontera",
-    "duration": 195
-  },
-  {
-    "ytId": "NOBTVEAeo_g",
-    "name": "Pelotero A La Bola",
-    "artist": "8Uno, Airam Paez",
-    "duration": 158
-  },
-  {
-    "ytId": "sfs9CDvR2Qg",
-    "name": "El Viejo Del Sombrerón",
-    "artist": "La Sonora Dinamita, La Morocha",
-    "duration": 256
-  },
-  {
-    "ytId": "a0NSlX5A-8k",
-    "name": "Tiene Espinas el Rosal",
-    "artist": "Grupo Cañaveral De Humberto Pabón",
-    "duration": 239
-  },
-  {
-    "ytId": "WGQPgKfrmxc",
-    "name": "La Boda del Huitlacoche - En Vivo",
-    "artist": "Carín León, Los Honorables",
-    "duration": 189
-  },
-  {
-    "ytId": "PG3qU1a0i2Y",
-    "name": "Qué Agonía",
-    "artist": "Yuridia, Ángela Aguilar",
-    "duration": 152
-  },
-  {
-    "ytId": "y9qtkAjxU1w",
-    "name": "Hecha Pa' Mí",
-    "artist": "Grupo Frontera",
-    "duration": 196
-  },
-  {
-    "ytId": "f136Ej3dn5c",
-    "name": "Bebe Dame",
-    "artist": "Fuerza Regida, Grupo Frontera",
-    "duration": 275
-  },
-  {
-    "ytId": "w1BgAWLEfkw",
-    "name": "Primera Cita",
-    "artist": "Carín León",
-    "duration": 187
-  },
-  {
-    "ytId": "4IVW42aQ8pw",
-    "name": "Frágil",
-    "artist": "Yahritza Y Su Esencia, Grupo Frontera",
-    "duration": 161
-  },
-  {
-    "ytId": "HJ-pbHVmEPM",
-    "name": "De Los Besos Que Te Di",
-    "artist": "Christian Nodal",
-    "duration": 168
-  },
-  {
-    "ytId": "aYjiLuhnbbg",
-    "name": "FIRST LOVE",
-    "artist": "Oscar Ortiz, Edgardo Nuñez",
-    "duration": 170
-  },
-  {
-    "ytId": "q9zbBmmO7JM",
-    "name": "Caray",
-    "artist": "Juan Gabriel",
-    "duration": 230
-  },
-  {
-    "ytId": "U_Nfp42XUjI",
-    "name": "Aquí Hay Para Llevar",
-    "artist": "La Arrolladora Banda El Limón De Rene Camacho",
-    "duration": 180
-  },
-  {
-    "ytId": "Z0GGV93qx0s",
-    "name": "Perlas Negras",
-    "artist": "Natanael Cano, Gabito Ballesteros",
-    "duration": 204
-  },
-  {
-    "ytId": "cyg2rpexrNY",
-    "name": "Spanish Girl",
-    "artist": "Zona Rika",
-    "duration": 236
-  },
-  {
-    "ytId": "EbO74Yb0un4",
-    "name": "Tu Falta De Querer",
-    "artist": "Mon Laferte",
-    "duration": 279
-  },
-  {
-    "ytId": "_JdCXdHTA6s",
-    "name": "Provocame - En Vivo",
-    "artist": "Eden Muñoz",
-    "duration": 189
-  },
-  {
-    "ytId": "4tksnIPEkIU",
-    "name": "Mi Bello Angel",
-    "artist": "Natanael Cano",
-    "duration": 191
-  },
-  {
-    "ytId": "VzJjhaou3TQ",
-    "name": "Mambo Lupita",
-    "artist": "Mi Banda El Mexicano",
-    "duration": 194
-  },
-  {
-    "ytId": "rT_3Je-Mkjg",
-    "name": "Todo Lo Fue",
-    "artist": "Lenin Ramírez",
-    "duration": 193
-  },
-  {
-    "ytId": "xS1zB2eXzhQ",
-    "name": "Triple Lavada (feat. Victor Mendivil) - Remix",
-    "artist": "Esau Ortiz, Luis R Conriquez, Oscar Maydon, Alemán, Victor Mendivil",
-    "duration": 288
-  },
-  {
-    "ytId": "K52vLsaceCk",
-    "name": "A La Antigüita",
-    "artist": "Calibre 50",
-    "duration": 153
-  },
-  {
-    "ytId": "4BvXZ4Gqnc0",
-    "name": "Ya Borracho",
-    "artist": "Herencia De Grandes",
-    "duration": 164
-  },
-  {
-    "ytId": "WCSt6alG7Tg",
-    "name": "OJITOS MENTIROSOS",
-    "artist": "Chino Pacas",
-    "duration": 170
-  },
-  {
-    "ytId": "cWu7UHEzJs8",
-    "name": "Polvo Rosita",
-    "artist": "Lenin Ramírez",
-    "duration": 160
-  },
-  {
-    "ytId": "0KigtmZeDfg",
-    "name": "Como Quieras Quiero",
-    "artist": "Eden Muñoz",
-    "duration": 123
-  },
-  {
-    "ytId": "FlJIFjHVzMc",
-    "name": "Despídase bien",
-    "artist": "Carín León",
-    "duration": 239
-  },
-  {
-    "ytId": "ge-8Yhf_rT4",
-    "name": "Botella Tras Botella",
-    "artist": "Gera MX, Christian Nodal",
-    "duration": 198
-  },
-  {
-    "ytId": "E2ZEvgfwX5s",
-    "name": "Mañana Voy A Conquistarla",
-    "artist": "Gerardo Ortiz",
+    "ytId": "_k_P3G3qgiM",
+    "name": "Blanca Navidad",
+    "artist": "La Oreja de Van Gogh",
     "duration": 146
   },
   {
-    "ytId": "l66-q46q2-A",
-    "name": "La Casita",
-    "artist": "Banda MS de Sergio Lizárraga",
-    "duration": 216
+    "ytId": "sgDlTCMhIak",
+    "name": "Let It Snow! Let It Snow! Let It Snow!",
+    "artist": "Robbie Williams",
+    "duration": 118
   },
   {
-    "ytId": "kYQbx9bPbP4",
-    "name": "Vete",
-    "artist": "Alfredo Olivas",
-    "duration": 186
+    "ytId": "9gk34VnqyYs",
+    "name": "Fuera Las Penas (feat. Carlos Vives)",
+    "artist": "La Juerga Flamenca, La Cuarta Cuerda, Carlos Vives",
+    "duration": 202
   },
   {
-    "ytId": "6kYEW6oQfpw",
-    "name": "El Mayor De Los Ranas",
-    "artist": "Victor Valverde, JR Torres",
-    "duration": 173
+    "ytId": "Z2RI42JrFYU",
+    "name": "It's Beginning To Look A Lot Like Christmas",
+    "artist": "Meghan Trainor",
+    "duration": 130
   },
   {
-    "ytId": "Gt3ycBic_tY",
-    "name": "Tengo Claro",
-    "artist": "Banda MS de Sergio Lizárraga, Alfredo Olivas",
-    "duration": 191
+    "ytId": "tZFOpVFVljM",
+    "name": "Navidad en Cada Esquina (It's Beginning To Look A Lot Like Christmas)",
+    "artist": "Camilo, Evaluna Montaner",
+    "duration": 227
   },
   {
-    "ytId": "b3SedS3vewI",
-    "name": "Cómo Estás Tú",
-    "artist": "Eden Muñoz",
-    "duration": 132
+    "ytId": "0KMeOuUn4mg",
+    "name": "Let It Snow! Let It Snow! Let It Snow! (with The B. Swanson Quartet)",
+    "artist": "Frank Sinatra, B. Swanson Quartet",
+    "duration": 161
   },
   {
-    "ytId": "OzfIGRm4hj8",
-    "name": "De Compas",
-    "artist": "Carín León",
+    "ytId": "IOUrUcEJY_s",
+    "name": "My Favorite Things - Live from the Eiffel Tower",
+    "artist": "Christina Aguilera",
+    "duration": 184
+  },
+  {
+    "ytId": "mog8C-vjBhc",
+    "name": "Thank God It's Christmas",
+    "artist": "Queen",
+    "duration": 263
+  },
+  {
+    "ytId": "OrEKkDwlXaM",
+    "name": "El Año Viejo",
+    "artist": "Tony Camargo",
+    "duration": 184
+  },
+  {
+    "ytId": "l8Fn_Migc5c",
+    "name": "Merry Xmas Everybody (feat. Jamie Cullum)",
+    "artist": "Robbie Williams, Jamie Cullum",
+    "duration": 214
+  },
+  {
+    "ytId": "m1nRsxTluqI",
+    "name": "Esta Navidad",
+    "artist": "Oscar Maydon",
+    "duration": 214
+  },
+  {
+    "ytId": "yWcFiGKm-JU",
+    "name": "Here Comes Santa Claus (Right Down Santa Claus Lane)",
+    "artist": "Elvis Presley",
+    "duration": 118
+  },
+  {
+    "ytId": "9SwSO46wx-A",
+    "name": "24 de Diciembre",
+    "artist": "Juan Gabriel",
+    "duration": 208
+  },
+  {
+    "ytId": "ah-U9ECRZog",
+    "name": "Christmas (Baby Please Come Home)",
+    "artist": "Mariah Carey",
+    "duration": 155
+  },
+  {
+    "ytId": "aYfwWyoFKXM",
+    "name": "Blanca Navidad",
+    "artist": "Matisse, Ha*Ash",
+    "duration": 163
+  },
+  {
+    "ytId": "QG579cx6DuI",
+    "name": "Santa Bring My Baby Back (To Me)",
+    "artist": "Elvis Presley",
+    "duration": 117
+  },
+  {
+    "ytId": "TIk_q3Gy_5M",
+    "name": "Ojalá Que Llueva Café - Cafecito Navideño",
+    "artist": "Diego Torres",
+    "duration": 198
+  },
+  {
+    "ytId": "y1isOzrc5qM",
+    "name": "Feliz Navidad",
+    "artist": "Thalia",
+    "duration": 226
+  },
+  {
+    "ytId": "0RD6hULOepE",
+    "name": "Shake Up Christmas",
+    "artist": "Train",
+    "duration": 233
+  },
+  {
+    "ytId": "5DvPc7lIH0Q",
+    "name": "Mi Santa (feat. Tomatito)",
+    "artist": "Romeo Santos, Tomatito",
+    "duration": 233
+  },
+  {
+    "ytId": "gRJIJBH0SjM",
+    "name": "Someday at Christmas - Live from the Eiffel Tower",
+    "artist": "Christina Aguilera",
+    "duration": 251
+  },
+  {
+    "ytId": "ivgpPTjfIxU",
+    "name": "No Te Pongas Triste",
+    "artist": "Carlos Vives",
+    "duration": 239
+  },
+  {
+    "ytId": "BrIAslgZMnM",
+    "name": "Hallelujah",
+    "artist": "Arthur Hanlon, Evaluna Montaner",
+    "duration": 213
+  },
+  {
+    "ytId": "qmYcSnUM97I",
+    "name": "El Burrito Sabanero",
+    "artist": "Thalia",
+    "duration": 128
+  },
+  {
+    "ytId": "_RDguzGtSi8",
+    "name": "Toxic Christmas",
+    "artist": "Abraham Mateo",
+    "duration": 198
+  },
+  {
+    "ytId": "efezC_LAPMM",
+    "name": "Blanca Navidad - feat. Pastora Soler",
+    "artist": "Edurne, Pastora Soler",
+    "duration": 178
+  },
+  {
+    "ytId": "5DrJ6mVh15Y",
+    "name": "Last Christmas",
+    "artist": "Reik",
+    "duration": 240
+  },
+  {
+    "ytId": "Xx7ArFM7JAY",
+    "name": "VILLA & ZIKO",
+    "artist": "Estopa",
     "duration": 166
   },
   {
-    "ytId": "ozaXZZJhtAg",
-    "name": "CCC",
-    "artist": "Michelle Maciel, Eden Muñoz",
-    "duration": 127
+    "ytId": "GYM42WFk9Lc",
+    "name": "Blanca Navidad - Spotify Singles Holiday",
+    "artist": "Kenia Os",
+    "duration": 156
   },
   {
-    "ytId": "03R83oGGf6o",
-    "name": "Yo Todo Lo Doy",
-    "artist": "Alfredo Olivas",
+    "ytId": "RGqVS6ONO4Y",
+    "name": "Carol of the Bells (From \"Home Alone\" Soundtrack)",
+    "artist": "John Williams",
+    "duration": 87
+  },
+  {
+    "ytId": "Q5wnRmXw1_4",
+    "name": "Mi Burrito Sabanero - Tuki Tuki Tuki Tuki",
+    "artist": "Los Villancicos",
+    "duration": 186
+  },
+  {
+    "ytId": "rp7Y0XumBN8",
+    "name": "Bring Me Love",
+    "artist": "John Legend",
+    "duration": 202
+  },
+  {
+    "ytId": "_JZ2EUSHZrI",
+    "name": "Tengo Lo Que Quiero",
+    "artist": "Thalia",
+    "duration": 139
+  },
+  {
+    "ytId": "7OkFt1SMPlU",
+    "name": "Cholito Jesús",
+    "artist": "Los Villancicos",
+    "duration": 230
+  },
+  {
+    "ytId": "ut8ZnXWYFXs",
+    "name": "Winter Wonderland",
+    "artist": "Laufey",
+    "duration": 133
+  },
+  {
+    "ytId": "m689kJwzdCo",
+    "name": "En la noche más fría",
+    "artist": "Guitarricadelafuente",
+    "duration": 190
+  },
+  {
+    "ytId": "XZTzai1H9DM",
+    "name": "Sleigh Ride",
+    "artist": "The Ronettes",
+    "duration": 183
+  },
+  {
+    "ytId": "Z6GIeN-ct3I",
+    "name": "Noche de Paz - Recorded at Electric Lady Studios NYC - Spotify Studios NYC",
+    "artist": "Reik",
+    "duration": 124
+  },
+  {
+    "ytId": "pVhcrAG7VWc",
+    "name": "Thank God It's Christmas... Again! - Radio Edit",
+    "artist": "Queen",
+    "duration": 249
+  },
+  {
+    "ytId": "fQZdZOagFZk",
+    "name": "Rodolfo el Reno",
+    "artist": "Los Villancicos",
+    "duration": 115
+  },
+  {
+    "ytId": "B3dKRVVvL2U",
+    "name": "Merry Christmas Everyone",
+    "artist": "Shakin' Stevens",
+    "duration": 220
+  },
+  {
+    "ytId": "RGwmqchL34w",
+    "name": "Esta Navidad",
+    "artist": "Arthur Hanlon, Janina",
+    "duration": 236
+  },
+  {
+    "ytId": "ko8LrwjGFrA",
+    "name": "El Baile de Santa Clos",
+    "artist": "Los Villancicos",
+    "duration": 145
+  },
+  {
+    "ytId": "XUyNvlglCl4",
+    "name": "I'll Be Home For Christmas",
+    "artist": "Camila Cabello",
+    "duration": 180
+  },
+  {
+    "ytId": "4VdWu9-ttzo",
+    "name": "Celebrar",
+    "artist": "Fonseca",
+    "duration": 198
+  },
+  {
+    "ytId": "fIJc4XZ8okc",
+    "name": "Mi Regalo Favorito",
+    "artist": "Prince Royce",
+    "duration": 237
+  },
+  {
+    "ytId": "SFCCCIcJayU",
+    "name": "Feliz Navidad",
+    "artist": "Il Volo",
+    "duration": 202
+  },
+  {
+    "ytId": "4yojcn37clg",
+    "name": "Last Christmas",
+    "artist": "Matisse",
+    "duration": 160
+  },
+  {
+    "ytId": "Y1Mpp85S1yY",
+    "name": "Regalo Perfecto",
+    "artist": "Thalia",
+    "duration": 177
+  },
+  {
+    "ytId": "IePKmWJgiDY",
+    "name": "Parranda de Navidad",
+    "artist": "Los Villancicos",
     "duration": 204
   },
   {
-    "ytId": "0UTVg0eCsfA",
-    "name": "La Ética",
-    "artist": "Los Tigrillos",
-    "duration": 167
+    "ytId": "0Rxhr5eZSQs",
+    "name": "Merry Christmas, Happy Holidays",
+    "artist": "*NSYNC",
+    "duration": 254
+  },
+  {
+    "ytId": "L_DyJMLXv3M",
+    "name": "Un Año Más",
+    "artist": "Chanel",
+    "duration": 172
+  },
+  {
+    "ytId": "4EvZOXEoJ84",
+    "name": "Christmas (Baby Please Come Home)",
+    "artist": "Darlene Love",
+    "duration": 165
+  },
+  {
+    "ytId": "HnASjn3VZUo",
+    "name": "NAVIDAD",
+    "artist": "Ignacio Ormazábal",
+    "duration": 178
+  },
+  {
+    "ytId": "lD1fa8KJHdY",
+    "name": "Winter Wonderland",
+    "artist": "Tony Bennett",
+    "duration": 136
+  },
+  {
+    "ytId": "_yCP01SsAfk",
+    "name": "Doy Gracias Por Ti",
+    "artist": "Gloria Estefan, Emily Estefan, Sasha Estefan-Coppola",
+    "duration": 251
+  },
+  {
+    "ytId": "oD-xFKckdUY",
+    "name": "SANTA - Tengo Un Crush Contigo",
+    "artist": "Thalia",
+    "duration": 213
+  },
+  {
+    "ytId": "tyOE_qwal_s",
+    "name": "Fuera Las Penas",
+    "artist": "La Juerga Flamenca, La Cuarta Cuerda",
+    "duration": 203
+  },
+  {
+    "ytId": "10BFqXmSgYs",
+    "name": "Rockin' Around the Christmas Tree - Live from the Eiffel Tower",
+    "artist": "Christina Aguilera",
+    "duration": 143
+  },
+  {
+    "ytId": "7Fjw5-BqN2Y",
+    "name": "Santa Claus llegó a la ciudad",
+    "artist": "Edurne",
+    "duration": 127
+  },
+  {
+    "ytId": "9l1JRnh5nBc",
+    "name": "Jingle Bell Rock",
+    "artist": "Los Villancicos, Los Acústicos, Alex Abati",
+    "duration": 134
+  },
+  {
+    "ytId": "swGYe9VgIEk",
+    "name": "Rodolfo El Reno",
+    "artist": "Américo",
+    "duration": 177
+  },
+  {
+    "ytId": "VLER8p6X6O8",
+    "name": "Snowman",
+    "artist": "Christmas Dream",
+    "duration": 160
+  },
+  {
+    "ytId": "1WHCadiFns8",
+    "name": "Navidad Sin Ti",
+    "artist": "George Rhoads, Sofi Saar, Eddy Valenzuela",
+    "duration": 176
+  },
+  {
+    "ytId": "D65UMPvY5jQ",
+    "name": "Santa Baby - Live at the BBC",
+    "artist": "Paloma Faith",
+    "duration": 145
+  },
+  {
+    "ytId": "UG20k1PBRaA",
+    "name": "Blanca Navidad",
+    "artist": "Edurne, Pastora Soler",
+    "duration": 180
+  },
+  {
+    "ytId": "9NgPVpmFu9I",
+    "name": "Llegó la Navidad",
+    "artist": "Melendi",
+    "duration": 248
+  },
+  {
+    "ytId": "hLoMCkiTzkc",
+    "name": "Ronda de Navidad",
+    "artist": "Los Villancicos",
+    "duration": 215
+  },
+  {
+    "ytId": "e-9bhbp-3Hg",
+    "name": "Volvernos a Encontrar",
+    "artist": "Ventino",
+    "duration": 190
+  },
+  {
+    "ytId": "uwiB2xrfNZI",
+    "name": "Regalo de Reyes",
+    "artist": "Javier Solís",
+    "duration": 168
+  },
+  {
+    "ytId": "cDcwfMH6YpA",
+    "name": "Barrio Bravo en Navidad",
+    "artist": "Thalia",
+    "duration": 185
+  },
+  {
+    "ytId": "E3U-8OGLAug",
+    "name": "Snowman",
+    "artist": "Twin Melody",
+    "duration": 166
+  },
+  {
+    "ytId": "ija_l-2mo2I",
+    "name": "Hoy Vi A Santa Claus Besar A Mama",
+    "artist": "Los Mier",
+    "duration": 232
+  },
+  {
+    "ytId": "KmddeUJJEuU",
+    "name": "It's Beginning to Look a Lot Like Christmas (with Mitchell Ayres & His Orchestra)",
+    "artist": "Perry Como, The Fontane Sisters, Mitchell Ayres & His Orchestra",
+    "duration": 157
+  },
+  {
+    "ytId": "x6j1tHUPN-M",
+    "name": "Nueva Navidad",
+    "artist": "Thalia",
+    "duration": 218
+  },
+  {
+    "ytId": "I7arrTG-4-0",
+    "name": "Navidad Rock",
+    "artist": "Los Villancicos",
+    "duration": 147
+  },
+  {
+    "ytId": "-AW21SW87Co",
+    "name": "Siempre Es Navidad Junto a Ti",
+    "artist": "Edurne",
+    "duration": 185
+  },
+  {
+    "ytId": "QJ5DOWPGxwg",
+    "name": "It's Beginning to Look a Lot like Christmas",
+    "artist": "Il Volo",
+    "duration": 208
+  },
+  {
+    "ytId": "GgYnPK2juRw",
+    "name": "Los Peces En El Rio",
+    "artist": "Pandora",
+    "duration": 190
+  },
+  {
+    "ytId": "Atpq11-ms9Y",
+    "name": "Jingle Bell Rock",
+    "artist": "Matisse",
+    "duration": 149
+  },
+  {
+    "ytId": "vf9XteF1hXY",
+    "name": "Llegó la Navidad",
+    "artist": "Ozuna, Generacion Escogida, Christian Nieves",
+    "duration": 232
+  },
+  {
+    "ytId": "3-byzRHydqs",
+    "name": "My Only Wish (This Year)",
+    "artist": "Britney Spears",
+    "duration": 256
+  },
+  {
+    "ytId": "r-4mcb9gm9M",
+    "name": "O Christmas Tree (O Tannaenbaum)",
+    "artist": "Popular, The Classical Covers Orchestra, Los Villancicos, Bruno Project, Iliana Sánchez, Yeray RFA, Albert Skuratov",
+    "duration": 223
+  },
+  {
+    "ytId": "MrW54Iwyzk0",
+    "name": "Amigos Del Mundo",
+    "artist": "La Juerga Flamenca, La Cuarta Cuerda",
+    "duration": 240
+  },
+  {
+    "ytId": "r3zENc55SdY",
+    "name": "last christmas - spanish version",
+    "artist": "Alex Ponce, NEON16",
+    "duration": 212
+  },
+  {
+    "ytId": "m9dknQ_mFNk",
+    "name": "5 pa las 12",
+    "artist": "Camilo",
+    "duration": 169
+  },
+  {
+    "ytId": "gMotH6XH2tQ",
+    "name": "HOLIDAY",
+    "artist": "Lil Nas X",
+    "duration": 156
+  },
+  {
+    "ytId": "M716zI83Wcs",
+    "name": "El Burrito Sabanero",
+    "artist": "Elvis Crespo",
+    "duration": 226
+  },
+  {
+    "ytId": "HSgGWDyFZKI",
+    "name": "This Christmas",
+    "artist": "Christina Aguilera",
+    "duration": 244
+  },
+  {
+    "ytId": "b2EnNi5ZF3w",
+    "name": "Llega Navidad",
+    "artist": "Destino San Javier",
+    "duration": 197
+  },
+  {
+    "ytId": "nPcBLdTkyhc",
+    "name": "Driving Home For Christmas",
+    "artist": "James Arthur",
+    "duration": 262
+  },
+  {
+    "ytId": "K0ZRtAlmqd4",
+    "name": "Mariposa Tecknicolor - Cafecito Navideño",
+    "artist": "Fonseca",
+    "duration": 210
+  },
+  {
+    "ytId": "7GAe0WVyuWw",
+    "name": "Claveles y Rosas",
+    "artist": "Los Villancicos",
+    "duration": 143
+  },
+  {
+    "ytId": "TA2S5VLxlVM",
+    "name": "Rockin' Around The Christmas Tree",
+    "artist": "Miley Cyrus",
+    "duration": 116
   }
 ]

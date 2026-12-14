@@ -2238,22 +2238,22 @@ const MAX_JINGLE_B64 = 3 * 1024 * 1024; // ~2.2MB of audio
 const AP_FILE = path.join(__dirname, '.autopilot.json');
 const PL_FILE = path.join(__dirname, '.playlist.json');
 
-// Playlist oficial exclusiva 24/7: Spotify "TERRAPESCA" (6m61HcaWahaq8Qrpo50955 — 85 pistas verificadas con duración exacta)
+// Playlist oficial exclusiva 24/7: Spotify "Navidad 2026 🎄⭐️ Las Mejores Canciones de Navidad" (6vc3oJAOSWlYLhTSiapiwe — 100 pistas verificadas con duración exacta)
 const DEFAULT_AUTOPILOT_PLAYLIST = [
-  { ytId: 'rbBm1Y8J1bE', name: 'La Vida Es Un Carnaval', artist: 'Celia Cruz', duration: 280 },
-  { ytId: 'JGLDHlZcTPs', name: 'La Cumbia del Río', artist: 'Los Pikadientes De Caborca', duration: 102 },
-  { ytId: 'Nl3Jq_joQdg', name: 'Cómo Te Voy A Olvidar', artist: 'Los Ángeles Azules', duration: 269 },
-  { ytId: 'FN_akxspWdk', name: 'La Colaless', artist: 'Su Majestad La Brissa', duration: 203 },
-  { ytId: 'lNSqaM2TF0o', name: 'Cumbia Sampuesana', artist: 'Celso Piña', duration: 181 },
-  { ytId: 'kMNPv_HXffQ', name: 'Vivir Mi Vida', artist: 'Marc Anthony', duration: 252 },
-  { ytId: 'qRj3CClj-s0', name: 'Bonito', artist: 'Jarabe De Palo', duration: 258 },
-  { ytId: '4m-_cqRsoqA', name: 'Happy - From "Despicable Me 2"', artist: 'Pharrell Williams', duration: 233 },
-  { ytId: 'n1eSiygZR4Q', name: 'Dancing Queen', artist: 'ABBA', duration: 231 },
-  { ytId: 'AFDOSq6Wxa0', name: "Don't Worry Be Happy", artist: 'Bobby McFerrin', duration: 295 },
-  { ytId: 'zokUHAyGh2Y', name: 'Si Antes Te Hubiera Conocido', artist: 'KAROL G', duration: 196 },
-  { ytId: 'O6woc3at63A', name: 'No Bailes De Caballito', artist: 'Mi Banda El Mexicano', duration: 243 },
-  { ytId: 'SPe-lxOsB3s', name: 'EL AMOR DE SU VIDA', artist: 'Grupo Frontera, Grupo Firme', duration: 166 },
-  { ytId: '0UTVg0eCsfA', name: 'La Ética', artist: 'Los Tigrillos', duration: 167 }
+  { ytId: 'j-ShrHapbYw', name: 'All I Want for Christmas Is You', artist: 'Mariah Carey', duration: 242 },
+  { ytId: 'ELG1faxK2D0', name: 'Last Christmas', artist: 'Wham!', duration: 268 },
+  { ytId: 'YfF10ow4YEo', name: 'Underneath the Tree', artist: 'Kelly Clarkson', duration: 231 },
+  { ytId: 'dOoD5UJ_a_Q', name: "Jingle Bell Rock - Daryl's Version", artist: 'Daryl Hall & John Oates', duration: 131 },
+  { ytId: 'N8NcQzMQN_U', name: 'Feliz Navidad', artist: 'José Feliciano', duration: 184 },
+  { ytId: 'AN_R4pR1hck', name: "It's the Most Wonderful Time of the Year", artist: 'Andy Williams', duration: 154 },
+  { ytId: 'OrEKkDwlXaM', name: 'El Año Viejo', artist: 'Tony Camargo', duration: 184 },
+  { ytId: '9SwSO46wx-A', name: '24 de Diciembre', artist: 'Juan Gabriel', duration: 208 },
+  { ytId: 'y1isOzrc5qM', name: 'Feliz Navidad', artist: 'Thalia', duration: 226 },
+  { ytId: '0RD6hULOepE', name: 'Shake Up Christmas', artist: 'Train', duration: 233 },
+  { ytId: 'Q5wnRmXw1_4', name: 'Mi Burrito Sabanero - Tuki Tuki Tuki Tuki', artist: 'Los Villancicos', duration: 186 },
+  { ytId: 'GgYnPK2juRw', name: 'Los Peces En El Rio', artist: 'Pandora', duration: 190 },
+  { ytId: 'm9dknQ_mFNk', name: '5 pa las 12', artist: 'Camilo', duration: 169 },
+  { ytId: 'TA2S5VLxlVM', name: "Rockin' Around The Christmas Tree", artist: 'Miley Cyrus', duration: 116 }
 ];
 
 function _isMp3TrackItem(x) {
@@ -2914,10 +2914,12 @@ function startAutopilot(list, startIdx, opts = {}) {
   autopilot.on = true;
   radioState.autopilotOn = true;
   autopilot.list = cleaned;
-  autopilot.idx = hasExplicitIdx ? startIdx : (cleaned.length > 1 ? crypto.randomInt(0, cleaned.length) : 0);
+  // Al haber barajado todo el mazo con _cryptoShuffle(cleaned), cleaned[0] YA es una canción inicial 100% aleatoria
+  // y arrancar en idx=0 garantiza que se reproduzcan las 100 canciones íntegras (0..N-1) antes de volver a barajar.
+  autopilot.idx = hasExplicitIdx ? startIdx : 0;
   _apHistory = [autopilot.list[autopilot.idx].ytId];
   _apSave();
-  console.log('[24/7 Aleatorio] playlist lista en pista #' + (autopilot.idx + 1) + '/' + autopilot.list.length + ':', autopilot.list[autopilot.idx].name);
+  console.log('[24/7 Aleatorio] playlist lista (' + autopilot.list.length + ' pistas barajadas), 1ra pista:', autopilot.list[autopilot.idx].name);
   broadcast({ type: 'AUTOPILOT', on: true });
 
   // Antes de reproducir la primera pista de la playlist, lanzar un spot comercial íntegro y enseguida arrancar la música desde 0:00
@@ -2946,9 +2948,10 @@ function stopAutopilot() {
 }
 function autopilotAdvance(dir) {
   if (!autopilot.on || !autopilot.list.length) return;
+  const isInOpeningSpot = !!(radioState.activeSpot && radioState.currentTrack && radioState.currentTrack.type === 'spot');
   if (dir === 'prev') {
     autopilot.idx = (autopilot.idx - 1 + autopilot.list.length) % autopilot.list.length;
-  } else {
+  } else if (!isInOpeningSpot) {
     _apPickNextTrack();
   }
   _apBroadcast();

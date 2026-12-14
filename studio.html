@@ -4392,7 +4392,7 @@ function _maybeAutoSuggest(){
 async function loadShared(){
   try{
     const db=await openDB();
-    const plMigrationKey='tp_only_playlist_6m61HcaWahaq8Qrpo50955_v2_84';
+    const plMigrationKey='tp_only_playlist_6vc3oJAOSWlYLhTSiapiwe_v1';
     const needsOfficialPlSync=!localStorage.getItem(plMigrationKey);
     const pl=needsOfficialPlSync ? null : await idbGet(db,'playlist','main');
     if(pl&&pl.items&&pl.items.length>2){
@@ -4401,7 +4401,7 @@ async function loadShared(){
         return {type:isMp3?'mp3':'yt',ytId:t.ytId,url:isMp3?(t.url||''):'',name:t.name||t.title||(isMp3?'Pista MP3':'YouTube'),artist:t.channelTitle||t.sub||'',duration:t.duration||0};
       });
     } else {
-      // Cargar la playlist exclusiva compartida del servidor (TERRAPESCA — 6m61HcaWahaq8Qrpo50955)
+      // Cargar la playlist exclusiva compartida del servidor (Navidad 2026 — 6vc3oJAOSWlYLhTSiapiwe)
       try {
         const r = await fetch('/api/playlist');
         const d = await r.json();
@@ -4413,7 +4413,7 @@ async function loadShared(){
           });
           const items = queue.map(q => ({ type: q.type || 'yt', ytId: q.ytId, url: q.url || '', name: q.name, channelTitle: q.artist, duration: q.duration || 0 }));
           db.transaction('playlist', 'readwrite').objectStore('playlist').put({ key: 'main', items });
-          plSave({ id: 'main', name: 'TERRAPESCA (24/7)', trackIds: queue.map(q => q.ytId), createdAt: Date.now() });
+          plSave({ id: 'main', name: 'Navidad 2026 🎄⭐️ (24/7)', trackIds: queue.map(q => q.ytId), createdAt: Date.now() });
           localStorage.setItem(plMigrationKey, '1');
           console.log('[studio] Cargada playlist exclusiva 24/7 con', queue.length, 'canciones');
         }
