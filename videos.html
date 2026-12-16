@@ -1487,29 +1487,34 @@
         _pausedForCommercialSpot = true;
         fadeOutYT(750, 0);
         const spotFullLabel = `${track.name || ''} ${track.url || ''}`;
-        const isGranVn2026 = /gran_venta_nocturna|gran\s*venta\s*nocturna|ruleta|pino|costa\s*kayak/i.test(spotFullLabel);
-        const isSantaOutlet = !isGranVn2026 && /santa|carretes|550/i.test(spotFullLabel);
-        const isOutlet = !isGranVn2026 && !isSantaOutlet && /outlet/i.test(spotFullLabel);
-        const isCanaco = !isGranVn2026 && !isSantaOutlet && !isOutlet && /canaco|aveo|sorteo/i.test(spotFullLabel);
+        const isFotoSanta = /foto_santa|foto\s*con\s*santa|regalo\s*sorpresa|navidad\s*en\s*familia/i.test(spotFullLabel);
+        const isGranVn2026 = !isFotoSanta && /gran_venta_nocturna|gran\s*venta\s*nocturna|ruleta|pino|costa\s*kayak/i.test(spotFullLabel);
+        const isSantaOutlet = !isFotoSanta && !isGranVn2026 && /santa_outlet|santa\s*se\s*volvi|carretes|550/i.test(spotFullLabel);
+        const isOutlet = !isFotoSanta && !isGranVn2026 && !isSantaOutlet && /outlet/i.test(spotFullLabel);
+        const isCanaco = !isFotoSanta && !isGranVn2026 && !isSantaOutlet && !isOutlet && /canaco|aveo|sorteo/i.test(spotFullLabel);
         if (badgeTextEl) {
-          badgeTextEl.textContent = isGranVn2026
-            ? '🎄🌙 GRAN VENTA NOCTURNA TERRAPESCA 2026 • VIERNES 18 DIC DESDE 5 PM'
-            : (isSantaOutlet
-              ? '🎅🎣 ¡SANTA SE VOLVIÓ LOCO! • INAUGURACIÓN ZONA OUTLET 18 DIC'
-              : (isOutlet
-                ? '🏷️🎣 ZONA OUTLET TERRAPESCA LOS MOCHIS • HASTA 50% OFF'
-                : (isCanaco ? '🎉🚗 GRAN SORTEO CANACO 2026 • EN VIVO' : '🌙🔥 VENTA NOCTURNA 18 DIC • 5 A 9 PM')));
+          badgeTextEl.textContent = isFotoSanta
+            ? '🎅📸 FOTO CON SANTA EN FAMILIA • VENTA NOCTURNA VIERNES 18 DIC'
+            : (isGranVn2026
+              ? '🎄🌙 GRAN VENTA NOCTURNA TERRAPESCA 2026 • VIERNES 18 DIC DESDE 5 PM'
+              : (isSantaOutlet
+                ? '🎅🎣 ¡SANTA SE VOLVIÓ LOCO! • INAUGURACIÓN ZONA OUTLET 18 DIC'
+                : (isOutlet
+                  ? '🏷️🎣 ZONA OUTLET TERRAPESCA LOS MOCHIS • HASTA 50% OFF'
+                  : (isCanaco ? '🎉🚗 GRAN SORTEO CANACO 2026 • EN VIVO' : '🌙🔥 VENTA NOCTURNA 18 DIC • 5 A 9 PM'))));
         }
         if (bannerEl) {
-          bannerEl.textContent = isGranVn2026
-            ? '🎄 CARRETES $550 · 30% COSTA KAYAK (8–9 PM) · ZONA OUTLET · RULETA EN COMPRAS $1,000+'
-            : (isSantaOutlet
-              ? '🎣 CARRETES SPINNING 4000 SHIMANO · OKUMA · MARINE • ¡$550 PESITOS C/U!'
-              : (isOutlet
-                ? '🎣 VARAS · CARRETES · LÍNEAS · ACCESORIOS • PÁGINA WEB Y SUCURSAL LOS MOCHIS'
-                : (isCanaco
-                  ? '🚗 ¡SOLICITA TU BOLETO EN CADA COMPRA! • SORTEO 18 FEB 2027'
-                  : '🌙 CAÑAS · KAYAKS · SEÑUELOS · PESCA COMERCIAL • ¡PIDE TU BOLETO CANACO!')));
+          bannerEl.textContent = isFotoSanta
+            ? '🎅 ¡TÓMATE LA FOTO CON SANTA EN FAMILIA Y LLÉVATE UN REGALO SORPRESA!'
+            : (isGranVn2026
+              ? '🎄 CARRETES $550 · 30% COSTA KAYAK (8–9 PM) · ZONA OUTLET · RULETA EN COMPRAS $1,000+'
+              : (isSantaOutlet
+                ? '🎣 CARRETES SPINNING 4000 SHIMANO · OKUMA · MARINE • ¡$550 PESITOS C/U!'
+                : (isOutlet
+                  ? '🎣 VARAS · CARRETES · LÍNEAS · ACCESORIOS • PÁGINA WEB Y SUCURSAL LOS MOCHIS'
+                  : (isCanaco
+                    ? '🚗 ¡SOLICITA TU BOLETO EN CADA COMPRA! • SORTEO 18 FEB 2027'
+                    : '🌙 CAÑAS · KAYAKS · SEÑUELOS · PESCA COMERCIAL • ¡PIDE TU BOLETO CANACO!'))));
           bannerEl.style.background = 'linear-gradient(90deg,rgba(255,190,26,0.28),rgba(16,185,129,0.22))';
           bannerEl.style.borderColor = 'rgba(255,190,26,0.9)';
           bannerEl.style.color = '#fef08a';
@@ -1517,15 +1522,17 @@
         }
         if (titleEl) titleEl.textContent = (track.name || 'Spot Oficial Terrapesca').replace(/^📢\s*/, '');
         if (artistEl) {
-          artistEl.textContent = isGranVn2026
-            ? 'Viernes 18 de Diciembre desde las 5:00 PM • Música, Baile, Premios, Ruleta y Grandes Ahorros'
-            : (isSantaOutlet
-              ? 'Este Viernes 18 de Diciembre • ¡Corre a Terrapesca Los Mochis! Pesca más y gasta menos'
-              : (isOutlet
-                ? '¡Pesca más, gasta menos! • Compra en web o en sucursal Terrapesca Los Mochis'
-                : (isCanaco
-                  ? '1er Premio: Automóvil Chevrolet Aveo 2026 + Más de 30 Premios • Equipa tu aventura'
-                  : 'Este 18 de Diciembre de 5:00 a 9:00 PM • Terrapesca: Equipa tu aventura')));
+          artistEl.textContent = isFotoSanta
+            ? 'Este Viernes 18 de Diciembre en la Venta Nocturna • Terrapesca: Una Navidad en Familia'
+            : (isGranVn2026
+              ? 'Viernes 18 de Diciembre desde las 5:00 PM • Música, Baile, Premios, Ruleta y Grandes Ahorros'
+              : (isSantaOutlet
+                ? 'Este Viernes 18 de Diciembre • ¡Corre a Terrapesca Los Mochis! Pesca más y gasta menos'
+                : (isOutlet
+                  ? '¡Pesca más, gasta menos! • Compra en web o en sucursal Terrapesca Los Mochis'
+                  : (isCanaco
+                    ? '1er Premio: Automóvil Chevrolet Aveo 2026 + Más de 30 Premios • Equipa tu aventura'
+                    : 'Este 18 de Diciembre de 5:00 a 9:00 PM • Terrapesca: Equipa tu aventura'))));
         }
         if (coverEl) coverEl.src = TP_FALLBACK_COVER;
         if (playerCard) {
@@ -2425,6 +2432,7 @@
     }
 
     const TV_EXPLOSIVE_SPOTS = [
+      { name: '🎅📸 Foto con Santa en Familia — Venta Nocturna 18 Dic (Regalo Sorpresa)', label: '🎅📸 Foto con Santa', url: '/spots/spot_foto_santa_familia.mp3', duration: 24 },
       { name: '🎄🌙 Gran Venta Nocturna Terrapesca 2026 — Viernes 18 Dic desde 5 PM', label: '🎄 Gran Venta Nocturna', url: '/spots/spot_gran_venta_nocturna_2026.mp3', duration: 57 },
       { name: '🎅🎣 ¡Santa se Volvió Loco! — Inauguración Zona Outlet (Carretes $550)', label: '🎅 Santa Outlet $550', url: '/spots/spot_santa_outlet_carretes.mp3', duration: 31 },
       { name: '🏷️🎣 Zona Outlet Terrapesca Los Mochis — ¡Hasta 50% de Descuento!', label: '🏷️ Zona Outlet 50%', url: '/spots/spot_zona_outlet_mochis.mp3', duration: 33 },

@@ -1,5 +1,15 @@
 [
   {
+    "id": "spot_foto_santa_familia",
+    "name": "🎅📸 Foto con Santa en Familia — Venta Nocturna 18 Dic (Regalo Sorpresa)",
+    "bed": "none",
+    "mime": "audio/mpeg",
+    "url": "/spots/spot_foto_santa_familia.mp3",
+    "b64": "",
+    "duration": 24,
+    "script": "Querido Santa, esta Navidad quiero una foto contigo y con toda mi familia. ¡Jo, jo, jo, jo! ¡Que no falte nadie! Este viernes 18 de diciembre los espero en la Venta Nocturna de Terrapesca. ¡Vengan con toda la familia, tómate la foto conmigo y llévate un regalo sorpresa! Terrapesca: una Navidad en familia."
+  },
+  {
     "id": "spot_gran_venta_nocturna_2026",
     "name": "🎄🌙 Gran Venta Nocturna Terrapesca 2026 — Viernes 18 Dic desde 5 PM",
     "bed": "none",

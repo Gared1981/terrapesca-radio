@@ -2558,6 +2558,12 @@ async function _synthesizeRodoExactTimeClip() {
 
 const OFFICIAL_CAMPAIGN_SPOTS = [
   {
+    id: 'spot_foto_santa_familia',
+    name: '🎅📸 Foto con Santa en Familia — Venta Nocturna 18 Dic (Regalo Sorpresa)',
+    url: '/spots/spot_foto_santa_familia.mp3',
+    duration: 24
+  },
+  {
     id: 'spot_gran_venta_nocturna_2026',
     name: '🎄🌙 Gran Venta Nocturna Terrapesca 2026 — Viernes 18 Dic desde 5 PM',
     url: '/spots/spot_gran_venta_nocturna_2026.mp3',
@@ -2764,7 +2770,7 @@ function _apAdvanceNextTrack(opts = {}) {
 }
 
 // Rotación tipo mazo completo para spots: garantiza que suenen TODOS los spots diferentes
-// en orden aleatorio variado sin repetir ninguno hasta completar los 6 spots activos.
+// en orden aleatorio variado sin repetir ninguno hasta completar los 7 spots activos.
 function _spotKey(s) {
   return (s && (s.id || s.url || s.name)) || '';
 }
@@ -2780,11 +2786,11 @@ function _pickRandomCampaignSpot(pool) {
     let bag = _cryptoShuffle(pool);
     if (_isFirstSpotBag) {
       _isFirstSpotBag = false;
-      // En el primer mazo tras arranque, estrenar el nuevo spot Gran Venta Nocturna 2026 seguido del resto barajado
-      const vnIdx = bag.findIndex(s => s && s.id === 'spot_gran_venta_nocturna_2026');
-      if (vnIdx > 0) {
-        const [vnSpot] = bag.splice(vnIdx, 1);
-        bag.unshift(vnSpot);
+      // En el primer mazo tras arranque, estrenar el nuevo spot Foto con Santa en Familia seguido del resto barajado
+      const santaIdx = bag.findIndex(s => s && s.id === 'spot_foto_santa_familia');
+      if (santaIdx > 0) {
+        const [santaSpot] = bag.splice(santaIdx, 1);
+        bag.unshift(santaSpot);
       }
     } else if (_lastSpotPlayedKey && bag.length > 1 && _spotKey(bag[0]) === _lastSpotPlayedKey) {
       const swapIdx = crypto.randomInt(1, bag.length);
@@ -2815,6 +2821,8 @@ function _apLaunchCommercialSpot(opts = {}) {
 
   const trackToPlay = {
     type: 'spot',
+    id: sp.id || '',
+    spot_id: (sp.id || '').replace(/^spot_/, ''),
     isRodo: false,
     advanceAfter: true,
     bed: 'none',
