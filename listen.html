@@ -1961,8 +1961,8 @@ function playSpotTrack(track) {
   }
   stopSpotAudio();
 
-  let url = track.url || '';
-  if (!url && track.b64) {
+  let url = '';
+  if (track.b64) {
     try {
       const bin = atob(track.b64);
       const u8 = new Uint8Array(bin.length);
@@ -1970,6 +1970,9 @@ function playSpotTrack(track) {
       const blob = new Blob([u8], { type: track.mime || 'audio/mpeg' });
       url = URL.createObjectURL(blob);
     } catch (_) {}
+  }
+  if (!url && track.url) {
+    url = track.url;
   }
   if (!url && track.b64) {
     url = 'data:' + (track.mime || 'audio/mpeg') + ';base64,' + track.b64;

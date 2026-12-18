@@ -1383,6 +1383,32 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // ── Estado en vivo de intervenciones programadas por horario exacto (Venta Nocturna 18 Dic) ──
+  if (req.url.startsWith('/api/spots/timed-schedule') && req.method === 'GET') {
+    const now = Date.now();
+    const mazNow = new Intl.DateTimeFormat('es-MX', {
+      timeZone: 'America/Mazatlan',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    }).format(new Date(now));
+    const items = TIMED_VN18_INTERVENTIONS.map(it => {
+      const pFile = path.join(__dirname, 'public', 'spots', it.file);
+      return {
+        id: it.id,
+        displayTime: it.displayTime,
+        name: it.name,
+        duration: it.duration,
+        fireAtMs: it.fireAtMs,
+        secondsRemaining: Math.round((it.fireAtMs - now) / 1000),
+        fired: _firedTimedInterventions.has(it.id),
+        fileExists: fs.existsSync(pFile)
+      };
+    });
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    res.end(JSON.stringify({ serverNowMs: now, sinaloaNow: mazNow, items }));
+    return;
+  }
+
   // ── Sincronización de spots de audio (purgado automático de Buen Fin / promociones vencidas) ──
   if (req.url.startsWith('/api/spots')) {
     const spFile = path.join(__dirname, '.spots_custom.json');
@@ -2744,6 +2770,11 @@ function _scheduleAutopilotTrackEnd(delayMs) {
   autopilot.timer = setTimeout(() => {
     if (!autopilot.on) return;
     _songsSinceIntervention++;
+    // Si está por entrar una intervención oficial con horario fijo en los próximos 75s, NO lanzar spot aleatorio para evitar choque
+    if (_isTimedInterventionImminent(Date.now())) {
+      _apAdvanceNextTrack();
+      return;
+    }
     // Intervalo aleatorio (cada 2 o 3 canciones) para que los spots entren de manera natural y aleatoria
     if (_songsSinceIntervention >= _nextInterventionSongsTarget) {
       _songsSinceIntervention = 0;
@@ -3454,9 +3485,181 @@ const _apGuardianInterval = setInterval(() => {
   }
 }, 5000);
 
+// ── PROGRAMADOR DE INTERVENCIONES POR HORA EXACTA (SINALOA UTC-7 · VENTA NOCTURNA 18 DIC 2026) ──
+const TIMED_VN18_FIRED_FILE = path.join(__dirname, '.timed_vn18_fired.json');
+const TIMED_VN18_INTERVENTIONS = [
+  {
+    id: 'vn18_1700_5pm_oficial',
+    displayTime: '5:00 PM',
+    fireAtMs: 1797638400000, // 2026-12-18 17:00:00 America/Mazatlan
+    file: 'vn18_1700_5pm_oficial.mp3',
+    url: '/spots/vn18_1700_5pm_oficial.mp3?v=1',
+    name: '🎙️🔥 5:00 PM — Arranca Gran Venta Nocturna Terrapesca 2026 y Estreno Zona Outlet',
+    duration: 105
+  },
+  {
+    id: 'vn18_1720_pino_carretes',
+    displayTime: '5:20 PM',
+    fireAtMs: 1797639600000, // 2026-12-18 17:20:00 America/Mazatlan
+    file: 'vn18_1720_pino_carretes.mp3',
+    url: '/spots/vn18_1720_pino_carretes.mp3?v=1',
+    name: '🎣🎄 5:20 PM — Pino de Carretes 4000 (Okuma · Marine · Shimano a $550)',
+    duration: 30
+  },
+  {
+    id: 'vn18_1730_entrevista_1',
+    displayTime: '5:30 PM',
+    fireAtMs: 1797640200000, // 2026-12-18 17:30:00 America/Mazatlan
+    file: 'vn18_1730_entrevista_1.mp3',
+    url: '/spots/vn18_1730_entrevista_1.mp3?v=1',
+    name: '🎙️🎣 5:30 PM — Recomendaciones en Piso: Combos 20%, Costa Tackle 30% y Zapatos 2x1',
+    duration: 50
+  },
+  {
+    id: 'vn18_1800_6pm_interaccion',
+    displayTime: '6:00 PM',
+    fireAtMs: 1797642000000, // 2026-12-18 18:00:00 America/Mazatlan
+    file: 'vn18_1800_6pm_interaccion.mp3',
+    url: '/spots/vn18_1800_6pm_interaccion.mp3?v=1',
+    name: '🎉🛒 6:00 PM — 1ra Hora Venta Nocturna (Los Mochis · Culiacán · Mazatlán)',
+    duration: 37
+  },
+  {
+    id: 'vn18_1830_entrevista_2',
+    displayTime: '6:30 PM',
+    fireAtMs: 1797643800000, // 2026-12-18 18:30:00 America/Mazatlan
+    file: 'vn18_1830_entrevista_2.mp3',
+    url: '/spots/vn18_1830_entrevista_2.mp3?v=1',
+    name: '🚣‍♂️🎙️ 6:30 PM — Guía de Modelos Costa Kayak rumbo a la Hora Estelar (30% OFF)',
+    duration: 63
+  },
+  {
+    id: 'vn18_1900_7pm_interaccion',
+    displayTime: '7:00 PM',
+    fireAtMs: 1797645600000, // 2026-12-18 19:00:00 America/Mazatlan
+    file: 'vn18_1900_7pm_interaccion.mp3',
+    url: '/spots/vn18_1900_7pm_interaccion.mp3?v=1',
+    name: '🔥🕖 7:00 PM — ¡Sigue la Venta Nocturna! Ropa, Lentes, Hieleras, Victorinox y Zapatos 2x1',
+    duration: 24
+  },
+  {
+    id: 'vn18_1930_aviso_hora_estelar',
+    displayTime: '7:30 PM',
+    fireAtMs: 1797647400000, // 2026-12-18 19:30:00 America/Mazatlan
+    file: 'vn18_1930_aviso_hora_estelar.mp3',
+    url: '/spots/vn18_1930_aviso_hora_estelar.mp3?v=1',
+    name: '⏰🚣‍♂️ 7:30 PM — ¡Faltan 30 Minutos para la Hora Estelar Costa Kayak (30% OFF)!',
+    duration: 37
+  },
+  {
+    id: 'vn18_2000_arranca_hora_estelar',
+    displayTime: '8:00 PM',
+    fireAtMs: 1797649200000, // 2026-12-18 20:00:00 America/Mazatlan
+    file: 'vn18_2000_arranca_hora_estelar.mp3',
+    url: '/spots/vn18_2000_arranca_hora_estelar.mp3?v=1',
+    name: '🚨🚣‍♂️ 8:00 PM — ¡ARRANCA LA HORA ESTELAR! 30% en Costa Kayaks (8 a 9 PM)',
+    duration: 27
+  }
+];
+
+const _firedTimedInterventions = new Set();
+try {
+  if (fs.existsSync(TIMED_VN18_FIRED_FILE)) {
+    const arr = JSON.parse(fs.readFileSync(TIMED_VN18_FIRED_FILE, 'utf8'));
+    if (Array.isArray(arr)) arr.forEach(x => _firedTimedInterventions.add(String(x)));
+  }
+} catch (_) {}
+
+function _saveFiredTimedInterventions() {
+  try {
+    fs.writeFileSync(TIMED_VN18_FIRED_FILE, JSON.stringify([..._firedTimedInterventions]));
+  } catch (_) {}
+}
+
+function _isTimedInterventionImminent(nowMs) {
+  const now = nowMs || Date.now();
+  if (radioState.activeSpot && radioState.activeSpot.isTimedOfficial) return true;
+  for (const it of TIMED_VN18_INTERVENTIONS) {
+    if (_firedTimedInterventions.has(it.id)) continue;
+    const diff = it.fireAtMs - now;
+    if (diff >= -5000 && diff <= 75000) return true;
+  }
+  return false;
+}
+
+function _fireScheduledTimedIntervention(item) {
+  _firedTimedInterventions.add(item.id);
+  _saveFiredTimedInterventions();
+
+  let b64 = '';
+  try {
+    const pFile = path.join(__dirname, 'public', 'spots', item.file);
+    if (fs.existsSync(pFile)) b64 = fs.readFileSync(pFile).toString('base64');
+  } catch (_) {}
+
+  clearTimeout(autopilot.rodoIntroTimer);
+  const spSecs = Math.max(15, Number(item.duration) || 40);
+  const trackToPlay = {
+    type: 'spot',
+    id: item.id,
+    spot_id: item.id,
+    isRodo: false,
+    isTimedOfficial: true,
+    advanceAfter: false,
+    bed: 'none',
+    name: item.name,
+    url: item.url,
+    b64,
+    mime: 'audio/mpeg',
+    duration: spSecs
+  };
+
+  radioState.activeSpot = trackToPlay;
+  radioState.activeSpotStartedAt = Date.now();
+  if (!radioState.currentTrack || (radioState.currentTrack.type !== 'yt' && radioState.currentTrack.type !== 'mp3')) {
+    radioState.isPlaying = true;
+  }
+
+  // Reiniciar contador de canciones para que tras la locutora programada suenen 2-3 canciones completas antes de un spot normal
+  _songsSinceIntervention = 0;
+  _nextInterventionSongsTarget = crypto.randomInt(2, 4);
+
+  if (autopilot.on) {
+    const extraMs = (spSecs + 3) * 1000;
+    const remMs = Math.max(10000, (autopilot.trackEndsAt || (Date.now() + 30000)) - Date.now()) + extraMs;
+    radioState.lastUpdate = (radioState.lastUpdate || Date.now()) + extraMs;
+    _scheduleAutopilotTrackEnd(remMs);
+  }
+
+  setTimeout(() => {
+    if (radioState.activeSpot === trackToPlay) radioState.activeSpot = null;
+  }, (spSecs + 2) * 1000);
+
+  console.log(`[Reloj Oficial Venta Nocturna ${item.displayTime}] 🎙️🔴 AL AIRE EXACTO: ${item.name} (${spSecs}s)`);
+  broadcast({ type: 'SPOT', track: trackToPlay });
+  if (streamClients.size > 0) startStreamTrack(trackToPlay);
+}
+
+const _timedVn18SchedulerInterval = setInterval(() => {
+  try {
+    const now = Date.now();
+    for (const it of TIMED_VN18_INTERVENTIONS) {
+      if (_firedTimedInterventions.has(it.id)) continue;
+      // Ventana exacta al llegar el segundo programado (con tolerancia de recuperación de hasta 120s si el servidor reiniciara justo en ese minuto)
+      if (now >= it.fireAtMs && now <= it.fireAtMs + 120000) {
+        _fireScheduledTimedIntervention(it);
+        break;
+      }
+    }
+  } catch (e) {
+    console.warn('[Reloj Oficial Venta Nocturna] Error no crítico:', e && e.message);
+  }
+}, 1000);
+
 wss.on('close', () => {
   clearInterval(_wsHeartbeat);
   clearInterval(_apGuardianInterval);
+  clearInterval(_timedVn18SchedulerInterval);
 });
 
 server.listen(PORT, () => {
