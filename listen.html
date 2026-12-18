@@ -1678,7 +1678,16 @@ function onDeckStateChange(deckId, state) {
     if (deckId === activeDeck && !_xfading && !spotAudio) {
       playing = false;
       setPlayUI(false);
-      if (_pendingListenReload) { _pendingListenReload = false; location.reload(true); }
+      if (_pendingListenReload) {
+        _pendingListenReload = false;
+        sendWS({ type: 'REQUEST_SYNC' });
+      } else if (started && !userPaused && _isRadioPlaying) {
+        setTimeout(() => {
+          if (started && !userPaused && _isRadioPlaying && !playing && !spotAudio) {
+            sendWS({ type: 'REQUEST_SYNC' });
+          }
+        }, 2000);
+      }
     }
   }
 }
@@ -1819,7 +1828,7 @@ function playRemote(track, pos) {
     mp3ListenAudio.onended = () => {
       playing = false;
       setPlayUI(false);
-      if (_pendingListenReload) { _pendingListenReload = false; location.reload(true); }
+      if (_pendingListenReload) { _pendingListenReload = false; sendWS({ type: 'REQUEST_SYNC' }); }
     };
     mp3ListenAudio.play().catch(() => {});
     return;
@@ -2031,8 +2040,26 @@ function playSpotTrack(track) {
           const p = _pendingPlayAfterSpot;
           _pendingPlayAfterSpot = null;
           playRemote(p.track, p.pos);
-        } else if (!shouldAdvance && currentTrack && currentTrack.ytId) {
-          fadeInYT(1200, curVol);
+        } else if (!shouldAdvance && currentTrack && (currentTrack.ytId || _isListenMp3Track(currentTrack))) {
+          const curD = decks[activeDeck];
+          const st = (curD && curD.player && curD.player.getPlayerState) ? curD.player.getPlayerState() : -1;
+          if (_isListenMp3Track(currentTrack) || !curD || curD.ytId !== currentTrack.ytId || st === -1 || st === YT.PlayerState.ENDED || st === YT.PlayerState.CUED) {
+            playRemote(currentTrack, _liveNow());
+          } else {
+            fadeInYT(1200, curVol);
+          }
+          // Verificación anti-silencio post-spot a los 2.3s
+          setTimeout(() => {
+            if (started && !userPaused && _isRadioPlaying && !spotAudio && !playing && currentTrack) {
+              playRemote(currentTrack, _liveNow());
+            }
+          }, 2300);
+        } else if (shouldAdvance) {
+          setTimeout(() => {
+            if (started && !userPaused && _isRadioPlaying && !spotAudio && !playing) {
+              sendWS({ type: 'REQUEST_SYNC' });
+            }
+          }, 1600);
         }
         setStatus('● EN VIVO', 'live');
       }, 700);
@@ -2629,15 +2656,93 @@ function _checkServerVersion(ver) {
     return;
   }
   if (_currentServerVersion !== ver) {
-    console.log('[Listen] Nueva versión detectada en el servidor (' + ver + '). Diferida hasta fin de pista/spot para no cortar audio…');
+    console.log('[Listen] Nueva versión detectada en el servidor (' + ver + ') — sincronizando en caliente sin cortar audio…');
     _currentServerVersion = ver;
-    if (playing || spotAudio) {
-      _pendingListenReload = true;
+    if (started) {
+      sendWS({ type: 'REQUEST_SYNC' });
     } else {
       setTimeout(() => { location.reload(true); }, 1200);
     }
   }
 }
+
+// ── GUARDIÁN CONTINUO ANTI-SILENCIO EN /LISTEN (revisa cada 4 segundos) ──
+let _listenEndedTicks = 0;
+let _listenBufTicks = 0;
+let _listenLastBufT = -1;
+setInterval(() => {
+  try {
+    if (!ws || ws.readyState === WebSocket.CLOSED) connectWS();
+    if (!started || userPaused || !_isRadioPlaying || spotAudio || _xfading) {
+      _listenEndedTicks = 0;
+      _listenBufTicks = 0;
+      return;
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (_) {}
+    }
+    if (_activeListenIsMp3 && mp3ListenAudio) {
+      if (mp3ListenAudio.paused && !mp3ListenAudio.ended) {
+        mp3ListenAudio.play().catch(() => {});
+      }
+      if (!_ytFadeTimer && _curVolMaster > 0 && mp3ListenAudio.volume < 0.02) {
+        mp3ListenAudio.volume = Math.min(1, _curVolMaster / 100);
+      }
+      return;
+    }
+    const curD = decks[activeDeck];
+    if (!curD || !curD.ready || !curD.player || !currentTrack || !currentTrack.ytId) {
+      sendWS({ type: 'REQUEST_SYNC' });
+      return;
+    }
+    const st = curD.player.getPlayerState ? curD.player.getPlayerState() : -1;
+    if (st === YT.PlayerState.PLAYING) {
+      _listenEndedTicks = 0;
+      _listenBufTicks = 0;
+      playing = true;
+      curD.playing = true;
+      if (!_ytFadeTimer && !_duckTimer && _curVolMaster > 0) {
+        if (curD.player.isMuted && curD.player.isMuted()) curD.player.unMute();
+        const v = curD.player.getVolume ? curD.player.getVolume() : _curVolMaster;
+        if (v === 0) curD.player.setVolume(_curVolMaster);
+      }
+    } else if (st === YT.PlayerState.PAUSED || st === YT.PlayerState.CUED) {
+      _listenEndedTicks = 0;
+      _listenBufTicks = 0;
+      curD.player.unMute();
+      curD.player.setVolume(_curVolMaster);
+      curD.player.playVideo();
+    } else if (st === -1) {
+      _listenEndedTicks++;
+      if (_listenEndedTicks >= 2) {
+        _listenEndedTicks = 0;
+        playRemote(currentTrack, _liveNow());
+      }
+    } else if (st === YT.PlayerState.ENDED) {
+      _listenEndedTicks++;
+      if (_listenEndedTicks === 1) {
+        sendWS({ type: 'REQUEST_SYNC' });
+      } else if (_listenEndedTicks >= 2) {
+        _listenEndedTicks = 0;
+        sendWS({ type: 'NEXT_TRACK' });
+      }
+    } else if (st === YT.PlayerState.BUFFERING) {
+      const curT = curD.player.getCurrentTime ? (curD.player.getCurrentTime() || 0) : 0;
+      if (Math.abs(curT - _listenLastBufT) < 0.2) {
+        _listenBufTicks++;
+        if (_listenBufTicks === 4) {
+          curD.player.loadVideoById({ videoId: currentTrack.ytId, startSeconds: _liveNow() });
+        } else if (_listenBufTicks >= 7) {
+          _listenBufTicks = 0;
+          sendWS({ type: 'VIDEO_ERROR', ytId: currentTrack.ytId, name: currentTrack.name || '', artist: currentTrack.channelTitle || '' });
+        }
+      } else {
+        _listenBufTicks = 0;
+        _listenLastBufT = curT;
+      }
+    }
+  } catch (_) {}
+}, 4000);
 
 // Sondeo periódico cada 20s para capturar cualquier despliegue nuevo
 setInterval(() => {

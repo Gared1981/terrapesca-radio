@@ -2889,6 +2889,7 @@ function _apLaunchCommercialSpot(opts = {}) {
 
   clearTimeout(autopilot.rodoIntroTimer);
   radioState.activeSpot = trackToPlay;
+  radioState.activeSpotStartedAt = Date.now();
   if (playCurrentIdxAfter) {
     // Spot de apertura previo a la playlist: fijar currentTrack al spot para que clientes en SYNC escuchen primero el spot íntegro
     radioState.currentTrack = trackToPlay;
@@ -2989,13 +2990,7 @@ function startAutopilot(list, startIdx, opts = {}) {
   const leadWithSpot = (opts && typeof opts.leadWithSpot === 'boolean') ? opts.leadWithSpot : !hasExplicitIdx;
   if (leadWithSpot) {
     _apUpdatePreview();
-    const onceCostaSpot = _consumeOneTimeCostaKayakSpot();
-    if (onceCostaSpot) {
-      console.log('[24/7 Audio Único 1:12] 🚣‍♂️🔥 Reproduciendo UNA SOLA VEZ especial Costa Kayak antes de arrancar playlist Radio de La Húngara');
-      _apLaunchCommercialSpot({ playCurrentIdxAfter: true, forcedSpot: onceCostaSpot, extraReconnectBufferSecs: 3.2 });
-    } else {
-      _apLaunchCommercialSpot({ playCurrentIdxAfter: true });
-    }
+    _apLaunchCommercialSpot({ playCurrentIdxAfter: true });
   } else {
     _apBroadcast();
   }
@@ -3174,12 +3169,13 @@ wss.on('connection', (ws, req) => {
           spTrack.isRodo = isRodoManual;
           spTrack.advanceAfter = false;
           radioState.activeSpot = spTrack;
+          radioState.activeSpotStartedAt = Date.now();
           if (!radioState.currentTrack || radioState.currentTrack.type !== 'yt') {
             radioState.isPlaying = true;
           }
           // Si Radio 24/7 está activa y se lanza un Spot comercial manual (que pausa la canción en TV/Listen),
-          // extender el reloj del 24/7 por la duración del spot para que al terminar reanude la MISMA canción sin brincar.
-          const spSecs = Math.max(8, Math.min(60, Number(spTrack.duration) || 22));
+          // extender el reloj del 24/7 por la duración REAL completa del spot (hasta 300s) para que jamás desfase ni trunque la música.
+          const spSecs = Math.max(8, Math.min(300, Number(spTrack.duration) || 35));
           if (autopilot.on && !isRodoManual) {
             const extraMs = (spSecs + 3) * 1000;
             const remMs = Math.max(8000, (autopilot.trackEndsAt || (Date.now() + 30000)) - Date.now()) + extraMs;
@@ -3188,7 +3184,7 @@ wss.on('connection', (ws, req) => {
           }
           setTimeout(() => {
             if (radioState.activeSpot === spTrack) radioState.activeSpot = null;
-          }, spSecs * 1000);
+          }, (spSecs + 2) * 1000);
           broadcast({ type: 'SPOT', track: spTrack }, ws);
           if (streamClients.size > 0 && !isRodoManual) startStreamTrack(spTrack);
           break;
@@ -3397,7 +3393,71 @@ const _wsHeartbeat = setInterval(() => {
     try { ws.ping(); } catch(_) {}
   });
 }, 30000);
-wss.on('close', () => clearInterval(_wsHeartbeat));
+
+// ── GUARDIÁN ANTI-SILENCIO 24/7 (ejecuta cada 5s en el servidor) ──
+// Garantiza que el piloto automático 24/7 jamás quede detenido, vencido o con un spot colgado.
+let _offAirWithoutStudioTicks = 0;
+const _apGuardianInterval = setInterval(() => {
+  try {
+    const now = Date.now();
+    // 1. Limpiar cualquier activeSpot que haya excedido su duración máxima + margen
+    if (radioState.activeSpot) {
+      const startedAt = radioState.activeSpotStartedAt || now;
+      const maxSpotMs = ((Number(radioState.activeSpot.duration) || 45) + 12) * 1000;
+      if (now - startedAt > maxSpotMs) {
+        console.warn('[Guardián 24/7] Limpiando activeSpot expirado:', radioState.activeSpot.name);
+        radioState.activeSpot = null;
+      }
+    }
+
+    if (autopilot.on) {
+      _offAirWithoutStudioTicks = 0;
+      // 2. Si autopilot está encendido pero isPlaying cayó a false o no hay pista, reactivar de inmediato
+      if (!radioState.isPlaying || !radioState.currentTrack) {
+        console.warn('[Guardián 24/7] Detectado estado pausado dentro de 24/7 — reactivando reproducción');
+        _apBroadcast();
+        return;
+      }
+      // 3. Si el temporizador de avance se retrasó más de 6s respecto a trackEndsAt, avanzar automáticamente
+      if (autopilot.trackEndsAt > 0 && now > autopilot.trackEndsAt + 6000) {
+        console.warn('[Guardián 24/7] Temporizador vencido detectado (+6s) — avanzando a siguiente pista');
+        radioState.activeSpot = null;
+        _apAdvanceNextTrack();
+        return;
+      }
+    } else if (!radioState.isPlaying) {
+      // 4. Si alguien o algo dejó la radio apagada y NO hay ninguna cabina autenticada conectada, auto-rescatar 24/7 en 15s
+      let hasActiveController = false;
+      wss.clients.forEach(c => {
+        if (c.readyState === 1 && c._isAuthed && CONTROLLER_ROLES.includes(c._role)) {
+          hasActiveController = true;
+        }
+      });
+      if (!hasActiveController) {
+        _offAirWithoutStudioTicks++;
+        if (_offAirWithoutStudioTicks >= 3) {
+          _offAirWithoutStudioTicks = 0;
+          console.warn('[Guardián 24/7] Radio fuera del aire sin cabina activa — auto-reactivando Radio 24/7');
+          const rescueList = (Array.isArray(radioState.playlist) && radioState.playlist.length)
+            ? radioState.playlist
+            : DEFAULT_AUTOPILOT_PLAYLIST;
+          startAutopilot(rescueList, undefined, { leadWithSpot: false });
+        }
+      } else {
+        _offAirWithoutStudioTicks = 0;
+      }
+    } else {
+      _offAirWithoutStudioTicks = 0;
+    }
+  } catch (e) {
+    console.warn('[Guardián 24/7] Error no crítico:', e && e.message);
+  }
+}, 5000);
+
+wss.on('close', () => {
+  clearInterval(_wsHeartbeat);
+  clearInterval(_apGuardianInterval);
+});
 
 server.listen(PORT, () => {
   console.log(`Terrapesca Radio corriendo en puerto ${PORT}`);
@@ -3417,14 +3477,14 @@ server.listen(PORT, () => {
     }
   } catch (_) {}
 
-  // Reanudar Radio 24/7 barajando aleatoriamente para que NUNCA arranque con la misma canción
+  // Reanudar Radio 24/7 barajando aleatoriamente y arrancando con música inmediata sin huecos
   let resumed = false;
   try {
     const saved = JSON.parse(fs.readFileSync(AP_FILE, 'utf8'));
     if (saved && saved.on && Array.isArray(saved.list) && saved.list.length) {
-      console.log('[24/7] reanudando desde el disco con arranque aleatorio…');
+      console.log('[24/7] reanudando desde el disco con arranque musical inmediato…');
       const startList = (loadedPl && loadedPl.length) ? loadedPl : saved.list;
-      startAutopilot(startList); // Sin startIdx fijo → baraja criptográfica + canción inicial aleatoria
+      startAutopilot(startList, undefined, { leadWithSpot: false });
       resumed = true;
     }
   } catch (_) {}
@@ -3432,7 +3492,7 @@ server.listen(PORT, () => {
   if (!resumed) {
     console.log('[24/7] arrancando autopilot autónomo con rotación aleatoria...');
     const startList = (loadedPl && loadedPl.length) ? loadedPl : DEFAULT_AUTOPILOT_PLAYLIST;
-    startAutopilot(startList);
+    startAutopilot(startList, undefined, { leadWithSpot: false });
   }
   // NOTA: No ejecutar _sanitizePlaylistInBackground en arranque porque las IPs cloud (Railway) reciben
   // LOGIN_REQUIRED antibot de YouTube aunque todas las pistas ya estén 100% verificadas para navegadores web en MX.

@@ -1736,14 +1736,34 @@
                 }
               }
             } else if (e.data === YT.PlayerState.PAUSED) {
-              // Si se pausó sola por cambio de pestaña en PC (y NO estamos en un spot comercial), reactivar
-              if (!isInSpot && !_pausedForCommercialSpot && _radioIsLive && document.hidden) {
-                try { ytPlayer.playVideo(); } catch (_) {}
+              // Si YouTube se pausó solo por inactividad, cambio de pestaña o microcorte (y NO estamos en un spot comercial), reactivar siempre
+              if (!isInSpot && !_pausedForCommercialSpot && _radioIsLive) {
+                setTimeout(() => {
+                  if (!isInSpot && !_pausedForCommercialSpot && _radioIsLive && ytPlayer && ytReady) {
+                    try {
+                      const curSt = ytPlayer.getPlayerState && ytPlayer.getPlayerState();
+                      if (curSt === YT.PlayerState.PAUSED || curSt === YT.PlayerState.CUED) {
+                        ytPlayer.unMute();
+                        ytPlayer.playVideo();
+                      }
+                    } catch (_) {}
+                  }
+                }, 350);
               }
             } else if (e.data === YT.PlayerState.ENDED) {
               checkDeferredReload();
               if (mode === 'radio_spots' && spotIntervalSecs === 0 && !isInSpot && !_isRemoteSpotPlaying) {
                 launchNextSpotSequence();
+              } else if (_radioIsLive && !isInSpot && !_pausedForCommercialSpot) {
+                // Respaldo inmediato al terminar pista: pedir sincronización (y si sigue en la misma pista terminada tras 3.5s, avanzar)
+                setTimeout(() => {
+                  if (_radioIsLive && !isInSpot && !_pausedForCommercialSpot && ytPlayer && ytReady) {
+                    const st = ytPlayer.getPlayerState && ytPlayer.getPlayerState();
+                    if (st === YT.PlayerState.ENDED && ws && ws.readyState === WebSocket.OPEN) {
+                      try { ws.send(JSON.stringify({ type: 'REQUEST_SYNC' })); } catch (_) {}
+                    }
+                  }
+                }, 2000);
               }
             }
           },
@@ -2156,13 +2176,51 @@
 
     function resumeRadioPlayback(crossfade = true) {
       if (!_radioIsLive || !currentYtTrack) return;
-      if (!crossfade) {
-        if (ytPlayer && ytReady) {
-          try {
+      if (_isMp3MusicTrack(currentYtTrack)) {
+        if (!mp3MusicAudio || mp3MusicAudio._trackId !== (currentYtTrack.ytId || currentYtTrack.url)) {
+          syncYtTrack(currentYtTrack, _getTvLivePos(currentYtTrack.ytId, currentYtPos));
+          return;
+        }
+        fadeInYT(crossfade ? 1200 : 80, _tvMasterVol);
+        return;
+      }
+      if (ytPlayer && ytReady && currentYtTrack.ytId) {
+        try {
+          const st = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
+          // Si el spot entró justo cuando el video estaba sin iniciar (-1), terminado (0) o en CUE (5), playVideo() no basta: recargar con loadVideoById
+          if (_lastLoadedYtId !== currentYtTrack.ytId || st === -1 || st === YT.PlayerState.ENDED || st === YT.PlayerState.CUED) {
+            const livePos = _getTvLivePos(currentYtTrack.ytId, currentYtPos);
+            _lastLoadedYtId = currentYtTrack.ytId;
+            ytPlayer.unMute();
+            ytPlayer.setVolume(0);
+            ytPlayer.loadVideoById({ videoId: currentYtTrack.ytId, startSeconds: livePos > 0.5 ? livePos : 0 });
+            fadeInYT(crossfade ? 1000 : 80, _tvMasterVol);
+          } else if (!crossfade) {
+            ytPlayer.unMute();
             ytPlayer.setVolume(_tvMasterVol);
             ytPlayer.playVideo();
+          } else {
+            fadeInYT(1200, _tvMasterVol);
+          }
+        } catch (_) {}
+
+        // Verificación post-spot a los 2.3s: si por cualquier motivo YouTube no arrancó, forzar recarga y SYNC
+        setTimeout(() => {
+          if (!_radioIsLive || isInSpot || _pausedForCommercialSpot || !ytPlayer || !ytReady || !currentYtTrack || !currentYtTrack.ytId) return;
+          try {
+            const st2 = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
+            if (st2 !== YT.PlayerState.PLAYING && st2 !== YT.PlayerState.BUFFERING) {
+              console.warn('[TV Guardián] Rescatando pista tras spot (estado=' + st2 + '):', currentYtTrack.name);
+              const livePos2 = _getTvLivePos(currentYtTrack.ytId, 0);
+              ytPlayer.unMute();
+              ytPlayer.loadVideoById({ videoId: currentYtTrack.ytId, startSeconds: livePos2 > 0.5 ? livePos2 : 0 });
+              ytPlayer.setVolume(_tvMasterVol);
+              if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'REQUEST_SYNC' }));
+              }
+            }
           } catch (_) {}
-        }
+        }, 2300);
         return;
       }
       fadeInYT(1200, _tvMasterVol);
@@ -2192,12 +2250,14 @@
       }
       if (_currentServerVer !== ver) {
         _currentServerVer = ver;
-        const ytActivelyPlaying = !!(ytPlayer && ytReady && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING);
-        // JAMÁS recargar a mitad de una canción o de un spot; esperar al final natural de la pista o spot
-        if (isInSpot || _isRemoteSpotPlaying || ytActivelyPlaying) {
-          _pendingReloadVer = true;
-        } else {
-          setTimeout(() => location.reload(true), 900);
+        // Sincronizar en caliente sin location.reload() para JAMÁS perder el desbloqueo de audio de Chrome
+        console.log('[TV] Nueva versión del servidor detectada (' + ver + ') — sincronizando en caliente sin cortar audio');
+        fetch('/api/spots/custom')
+          .then(r => r.json())
+          .then(list => { if (Array.isArray(list) && list.length) { CUSTOM_SPOTS = list; renderNav(); } })
+          .catch(() => {});
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          try { ws.send(JSON.stringify({ type: 'REQUEST_SYNC' })); } catch (_) {}
         }
       }
     }
@@ -2205,9 +2265,114 @@
     function checkDeferredReload() {
       if (_pendingReloadVer && !isInSpot && !_isRemoteSpotPlaying) {
         _pendingReloadVer = false;
-        setTimeout(() => location.reload(true), 800);
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          try { ws.send(JSON.stringify({ type: 'REQUEST_SYNC' })); } catch (_) {}
+        }
       }
     }
+
+    // ── GUARDIÁN CONTINUO ANTI-SILENCIO EN /TV (revisa cada 4 segundos) ──
+    let _tvEndedStuckTicks = 0;
+    let _tvBufStuckTicks = 0;
+    let _tvLastBufTime = -1;
+    setInterval(() => {
+      try {
+        // 1. Mantener WebSocket siempre vivo
+        if (!ws || ws.readyState === WebSocket.CLOSED) {
+          initWS();
+        }
+        if (!_radioIsLive || isInSpot || _pausedForCommercialSpot) {
+          _tvEndedStuckTicks = 0;
+          _tvBufStuckTicks = 0;
+          return;
+        }
+        if (_tvAudioCtx && _tvAudioCtx.state === 'suspended') {
+          try { _tvAudioCtx.resume(); } catch (_) {}
+        }
+
+        // 2. Pista MP3 activa
+        if (_activeMusicIsMp3 && mp3MusicAudio) {
+          if (mp3MusicAudio.paused && !mp3MusicAudio.ended) {
+            mp3MusicAudio.play().catch(() => {});
+          }
+          const targetVol = _isRemoteRodoActive ? Math.max(12, Math.round(_tvMasterVol * 0.18)) : _tvMasterVol;
+          if (!_ytFadeTimer && _tvMasterVol > 0 && mp3MusicAudio.volume < 0.02) {
+            mp3MusicAudio.volume = Math.min(1, targetVol / 100);
+          }
+          return;
+        }
+
+        // 3. Pista YouTube activa
+        if (!ytPlayer || !ytReady || !currentYtTrack || !currentYtTrack.ytId) {
+          if (ws && ws.readyState === WebSocket.OPEN) {
+            try { ws.send(JSON.stringify({ type: 'REQUEST_SYNC' })); } catch (_) {}
+          }
+          return;
+        }
+
+        const st = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
+        const targetVol = _isRemoteRodoActive ? Math.max(12, Math.round(_tvMasterVol * 0.18)) : _tvMasterVol;
+
+        if (st === YT.PlayerState.PLAYING) {
+          _tvEndedStuckTicks = 0;
+          _tvBufStuckTicks = 0;
+          // Blindaje de volumen: evitar que un fade interrumpido deje el audio mudo o en volumen 0
+          if (!_ytFadeTimer && _tvMasterVol > 0) {
+            if (ytPlayer.isMuted && ytPlayer.isMuted()) ytPlayer.unMute();
+            const curV = ytPlayer.getVolume ? ytPlayer.getVolume() : targetVol;
+            if (curV === 0) ytPlayer.setVolume(targetVol);
+          }
+        } else if (st === YT.PlayerState.PAUSED || st === YT.PlayerState.CUED) {
+          _tvEndedStuckTicks = 0;
+          _tvBufStuckTicks = 0;
+          console.warn('[TV Guardián] Reactivando YouTube desde estado pausado/cued');
+          ytPlayer.unMute();
+          ytPlayer.setVolume(targetVol);
+          ytPlayer.playVideo();
+        } else if (st === -1) {
+          // UNSTARTED: forzar loadVideoById en la posición en vivo
+          _tvEndedStuckTicks++;
+          if (_tvEndedStuckTicks >= 2) {
+            _tvEndedStuckTicks = 0;
+            const lp = _getTvLivePos(currentYtTrack.ytId, 0);
+            console.warn('[TV Guardián] Rescatando reproductor UNSTARTED (-1) con loadVideoById');
+            ytPlayer.unMute();
+            ytPlayer.loadVideoById({ videoId: currentYtTrack.ytId, startSeconds: lp > 0.5 ? lp : 0 });
+            ytPlayer.setVolume(targetVol);
+          }
+        } else if (st === YT.PlayerState.ENDED) {
+          _tvEndedStuckTicks++;
+          if (_tvEndedStuckTicks === 1 && ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'REQUEST_SYNC' }));
+          } else if (_tvEndedStuckTicks >= 2) {
+            _tvEndedStuckTicks = 0;
+            console.warn('[TV Guardián] Pista terminada sin relevo — solicitando siguiente pista al servidor');
+            if (ws && ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ type: 'NEXT_TRACK' }));
+            }
+          }
+        } else if (st === YT.PlayerState.BUFFERING) {
+          const curT = ytPlayer.getCurrentTime ? (ytPlayer.getCurrentTime() || 0) : 0;
+          if (Math.abs(curT - _tvLastBufTime) < 0.2) {
+            _tvBufStuckTicks++;
+            if (_tvBufStuckTicks === 4) {
+              const lp = _getTvLivePos(currentYtTrack.ytId, curT);
+              console.warn('[TV Guardián] Buffering estancado 16s — recargando stream');
+              ytPlayer.loadVideoById({ videoId: currentYtTrack.ytId, startSeconds: lp > 0.5 ? lp : 0 });
+            } else if (_tvBufStuckTicks >= 7) {
+              _tvBufStuckTicks = 0;
+              console.warn('[TV Guardián] Stream bloqueado tras 28s — reportando VIDEO_ERROR para auto-curación');
+              if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'VIDEO_ERROR', ytId: currentYtTrack.ytId, name: currentYtTrack.name || '', artist: currentYtTrack.channelTitle || '' }));
+              }
+            }
+          } else {
+            _tvBufStuckTicks = 0;
+            _tvLastBufTime = curT;
+          }
+        }
+      } catch (_) {}
+    }, 4000);
 
     setInterval(() => {
       fetch('/api/version')
