@@ -2238,22 +2238,58 @@ const MAX_JINGLE_B64 = 3 * 1024 * 1024; // ~2.2MB of audio
 const AP_FILE = path.join(__dirname, '.autopilot.json');
 const PL_FILE = path.join(__dirname, '.playlist.json');
 
-// Playlist oficial exclusiva 24/7: Spotify "Navidad 2026 🎄⭐️ Las Mejores Canciones de Navidad" (6vc3oJAOSWlYLhTSiapiwe — 100 pistas verificadas con duración exacta)
+// Playlist oficial exclusiva 24/7: Spotify "Radio de La Hungara" (37i9dQZF1E8KH2fYGODwns — 50 pistas verificadas con duración exacta)
 const DEFAULT_AUTOPILOT_PLAYLIST = [
-  { ytId: 'j-ShrHapbYw', name: 'All I Want for Christmas Is You', artist: 'Mariah Carey', duration: 242 },
-  { ytId: 'ELG1faxK2D0', name: 'Last Christmas', artist: 'Wham!', duration: 268 },
-  { ytId: 'YfF10ow4YEo', name: 'Underneath the Tree', artist: 'Kelly Clarkson', duration: 231 },
-  { ytId: 'dOoD5UJ_a_Q', name: "Jingle Bell Rock - Daryl's Version", artist: 'Daryl Hall & John Oates', duration: 131 },
-  { ytId: 'N8NcQzMQN_U', name: 'Feliz Navidad', artist: 'José Feliciano', duration: 184 },
-  { ytId: 'AN_R4pR1hck', name: "It's the Most Wonderful Time of the Year", artist: 'Andy Williams', duration: 154 },
-  { ytId: 'OrEKkDwlXaM', name: 'El Año Viejo', artist: 'Tony Camargo', duration: 184 },
-  { ytId: '9SwSO46wx-A', name: '24 de Diciembre', artist: 'Juan Gabriel', duration: 208 },
-  { ytId: 'y1isOzrc5qM', name: 'Feliz Navidad', artist: 'Thalia', duration: 226 },
-  { ytId: '0RD6hULOepE', name: 'Shake Up Christmas', artist: 'Train', duration: 233 },
-  { ytId: 'Q5wnRmXw1_4', name: 'Mi Burrito Sabanero - Tuki Tuki Tuki Tuki', artist: 'Los Villancicos', duration: 186 },
-  { ytId: 'GgYnPK2juRw', name: 'Los Peces En El Rio', artist: 'Pandora', duration: 190 },
-  { ytId: 'm9dknQ_mFNk', name: '5 pa las 12', artist: 'Camilo', duration: 169 },
-  { ytId: 'TA2S5VLxlVM', name: "Rockin' Around The Christmas Tree", artist: 'Miley Cyrus', duration: 116 }
+  { ytId: "x_VmzCcDkqs", name: "La Hungara", artist: "Juan Ortega y Su Grupo", duration: 158 },
+  { ytId: "kbOSYYuij5o", name: "La Pergola", artist: "Grupo PautAzul", duration: 210 },
+  { ytId: "WafwCJLR9_U", name: "El Berem Bem Bem", artist: "Grupo Bacanora", duration: 184 },
+  { ytId: "UvNtMDWd32M", name: "Carmen Miranda", artist: "Expresso Musical", duration: 162 },
+  { ytId: "nfrsYBsRgNk", name: "Baila Mi Cumbia", artist: "La Brazza Norteña", duration: 216 },
+  { ytId: "YRyunXSxMiY", name: "La Tarara", artist: "Juan Ortega y Su Grupo", duration: 169 },
+  { ytId: "O5R5-3c26Io", name: "Las Arañas", artist: "La Cumbre", duration: 203 },
+  { ytId: "ZEakPUe3nGA", name: "El Kisquiriski", artist: "Grupo La Bendicion", duration: 200 },
+  { ytId: "Tq_c80XAVTI", name: "Tu Pum Pum / Rica y Apretadita", artist: "Grupo La Vibra", duration: 205 },
+  { ytId: "dEUFEENMJkw", name: "La Marejada Y El Mazo", artist: "Kecura Norteña", duration: 190 },
+  { ytId: "_CKpj4dSxzQ", name: "La Chuchis - En Vivo", artist: "Juan Ortega y Su Grupo", duration: 137 },
+  { ytId: "CLGHFKAQjTk", name: "Bailame", artist: "Grupo La Kinta", duration: 201 },
+  { ytId: "aJ8o1hMsBxI", name: "La Repetidora", artist: "Grupo PautAzul", duration: 186 },
+  { ytId: "PXeBhn7yzZI", name: "La Cumbia Del Ajo", artist: "Grupo Bacanora", duration: 207 },
+  { ytId: "SPM3NO8ZV7Q", name: "La Vibora", artist: "Remolinos De Fabian Gomez", duration: 183 },
+  { ytId: "Xg4aKKRttd0", name: "Cuando Yo Diga A", artist: "Juan Ortega y Su Grupo", duration: 203 },
+  { ytId: "CDBNX8JNnRw", name: "El Último Rodeo", artist: "La Brazza Norteña", duration: 159 },
+  { ytId: "yA_3reIg7D8", name: "La Jalada", artist: "Juan Leyva", duration: 154 },
+  { ytId: "eUv4n-dtgDk", name: "Muñequita", artist: "Expresso Musical", duration: 155 },
+  { ytId: "0tPIzcwQpRU", name: "La Vivora Venenosa (Norteño)", artist: "Fabian Gomez", duration: 182 },
+  { ytId: "5mm3O06b9L8", name: "El Tongoneaito", artist: "Juan Ortega y Su Grupo", duration: 167 },
+  { ytId: "pLDJKog8Tc0", name: "90-60-90", artist: "Grupo La Bendicion", duration: 176 },
+  { ytId: "jlFbOOgAcG4", name: "El Sonorense", artist: "Hermanos Vega De Ramon Vega", duration: 146 },
+  { ytId: "_CsoDfguB3U", name: "La Calambrina", artist: "Grupo PautAzul", duration: 176 },
+  { ytId: "6ih1Jfhhw5A", name: "Encontré La Cadenita", artist: "Grupo Bacanora", duration: 200 },
+  { ytId: "-WYjVBLVwNg", name: "Violin Borracho", artist: "Juan Ortega y Su Grupo", duration: 134 },
+  { ytId: "aV5pIREuw-A", name: "La Picare", artist: "Remolinos De Fabian Gomez", duration: 157 },
+  { ytId: "SDn496CSlws", name: "La Danza del Coyote", artist: "La Brazza Norteña", duration: 191 },
+  { ytId: "kNYD6jdCigk", name: "Los Vampiros", artist: "Los Sheles", duration: 207 },
+  { ytId: "_nWw3HuXIFY", name: "Bota La Bata", artist: "La Brissa", duration: 187 },
+  { ytId: "SCfltiqBhls", name: "La Gozadera - En Vivo", artist: "Juan Ortega y Su Grupo", duration: 155 },
+  { ytId: "wBJVQfYxBi8", name: "El Paraguayo", artist: "Shacales De Sonora", duration: 184 },
+  { ytId: "e_tHkCHvxJk", name: "Cuarenta Grados", artist: "Tropocalisimo Apache Nueva Imagen", duration: 180 },
+  { ytId: "VSS3Wb_SY6U", name: "El Bote De Cerveza", artist: "Grupo La Bendicion", duration: 204 },
+  { ytId: "yb-HJbcPyYE", name: "Mi Chamaca", artist: "Grupo PautAzul", duration: 169 },
+  { ytId: "qKw1lJ2DvEQ", name: "El Chin Chin - En Vivo", artist: "Juan Ortega y Su Grupo", duration: 145 },
+  { ytId: "IN6JYd0HWNc", name: "El Dum Dum", artist: "Grupo Bacanora", duration: 152 },
+  { ytId: "oAqJ7NXuM4g", name: "Canchame", artist: "Grupo La Kaña", duration: 212 },
+  { ytId: "915bVjByStc", name: "La Luna De Maracaibo", artist: "Grupo La Propuesta de Cd. Obregón", duration: 162 },
+  { ytId: "4sxXl45wXsI", name: "El Botecito", artist: "Los Sheles", duration: 263 },
+  { ytId: "Q8Wuf55yGYs", name: "El Carnavalito - En Vivo", artist: "Juan Ortega y Su Grupo", duration: 155 },
+  { ytId: "SXQmUhneAhc", name: "Las Chiquitas", artist: "La Brissa", duration: 204 },
+  { ytId: "vJXTMha-SoY", name: "La Picare ( Banda)", artist: "Fabian Gomez", duration: 129 },
+  { ytId: "hahHOIOQ-70", name: "La Cachonda", artist: "Tropocalisimo Apache Nueva Imagen", duration: 182 },
+  { ytId: "hD1m5tUVJW4", name: "El Caballito Relinchon", artist: "Hermanos Vega De Ramon Vega", duration: 206 },
+  { ytId: "Nf4Y2gGTISA", name: "El Disco Rayado", artist: "Juan Ortega y Su Grupo", duration: 227 },
+  { ytId: "w3dCpji8lAs", name: "La Peligrosa", artist: "Grupo PautAzul", duration: 160 },
+  { ytId: "KM5u1x5_2Ec", name: "Se Me Hace Así", artist: "Grupo Bacanora", duration: 169 },
+  { ytId: "e0eNDBJUw_8", name: "El Son de la Negra y Juan Colorado", artist: "La Brazza Norteña", duration: 227 },
+  { ytId: "CH2jWZNa5bE", name: "Bonita Y Mentirosa", artist: "Expresso Musical", duration: 158 }
 ];
 
 function _isMp3TrackItem(x) {
@@ -2784,15 +2820,7 @@ function _pickRandomCampaignSpot(pool) {
 
   if (!_spotBagQueue.length) {
     let bag = _cryptoShuffle(pool);
-    if (_isFirstSpotBag) {
-      _isFirstSpotBag = false;
-      // En el primer mazo tras arranque, estrenar el nuevo spot Foto con Santa en Familia seguido del resto barajado
-      const santaIdx = bag.findIndex(s => s && s.id === 'spot_foto_santa_familia');
-      if (santaIdx > 0) {
-        const [santaSpot] = bag.splice(santaIdx, 1);
-        bag.unshift(santaSpot);
-      }
-    } else if (_lastSpotPlayedKey && bag.length > 1 && _spotKey(bag[0]) === _lastSpotPlayedKey) {
+    if (_lastSpotPlayedKey && bag.length > 1 && _spotKey(bag[0]) === _lastSpotPlayedKey) {
       const swapIdx = crypto.randomInt(1, bag.length);
       const tmp = bag[0];
       bag[0] = bag[swapIdx];
@@ -2807,14 +2835,40 @@ function _pickRandomCampaignSpot(pool) {
   return chosen;
 }
 
+const ONCE_COSTA_KAYAK_MARKER_FILE = path.join(__dirname, '.once_costa_kayak_18dic_played');
+const ONE_TIME_COSTA_KAYAK_EXPIRES_AT = 1797627300000; // Ventana única de este despliegue para jamás repetirse en reinicios futuros
+let _oneTimeCostaKayakPlayed = false;
+const ONE_TIME_OPENING_SPOT_COSTA_KAYAK = {
+  id: 'especial_costa_kayak_once',
+  name: '🚣‍♂️🔥 Especial Costa Kayak — 30% de Descuento de 8 a 9 PM',
+  url: '/spots/especial_costa_kayak_once.mp3?v=1',
+  mime: 'audio/mpeg',
+  duration: 74
+};
+
+function _consumeOneTimeCostaKayakSpot() {
+  if (_oneTimeCostaKayakPlayed) return null;
+  if (Date.now() > ONE_TIME_COSTA_KAYAK_EXPIRES_AT) return null;
+  try {
+    if (fs.existsSync(ONCE_COSTA_KAYAK_MARKER_FILE)) {
+      _oneTimeCostaKayakPlayed = true;
+      return null;
+    }
+    fs.writeFileSync(ONCE_COSTA_KAYAK_MARKER_FILE, String(Date.now()));
+  } catch (_) {}
+  _oneTimeCostaKayakPlayed = true;
+  return ONE_TIME_OPENING_SPOT_COSTA_KAYAK;
+}
+
 function _apLaunchCommercialSpot(opts = {}) {
   const playCurrentIdxAfter = !!opts.playCurrentIdxAfter;
   const activePool = (customSpots && customSpots.length > 0) ? customSpots : OFFICIAL_CAMPAIGN_SPOTS;
-  const sp = _pickRandomCampaignSpot(activePool);
+  const sp = opts.forcedSpot || _pickRandomCampaignSpot(activePool);
   let b64 = sp.b64 || '';
   if (!b64 && sp.url && sp.url.startsWith('/')) {
     try {
-      const pFile = path.join(__dirname, 'public', sp.url);
+      const cleanRelUrl = sp.url.split('?')[0];
+      const pFile = path.join(__dirname, 'public', cleanRelUrl);
       if (fs.existsSync(pFile)) b64 = fs.readFileSync(pFile).toString('base64');
     } catch (_) {}
   }
@@ -2846,7 +2900,8 @@ function _apLaunchCommercialSpot(opts = {}) {
   if (streamClients.size > 0) startStreamTrack(trackToPlay);
 
   // Esperar duración completa del spot + 1.6s (fade-out previo + respiro limpio) para que ni el spot ni la canción entrante se corten
-  const totalSpotWaitMs = Math.round((clipSecs + 1.6) * 1000);
+  const extraBuf = Number(opts.extraReconnectBufferSecs) || 0;
+  const totalSpotWaitMs = Math.round((clipSecs + 1.6 + extraBuf) * 1000);
   clearTimeout(autopilot.timer);
   autopilot.trackEndsAt = Date.now() + totalSpotWaitMs;
   autopilot.timer = setTimeout(() => {
@@ -2934,7 +2989,13 @@ function startAutopilot(list, startIdx, opts = {}) {
   const leadWithSpot = (opts && typeof opts.leadWithSpot === 'boolean') ? opts.leadWithSpot : !hasExplicitIdx;
   if (leadWithSpot) {
     _apUpdatePreview();
-    _apLaunchCommercialSpot({ playCurrentIdxAfter: true });
+    const onceCostaSpot = _consumeOneTimeCostaKayakSpot();
+    if (onceCostaSpot) {
+      console.log('[24/7 Audio Único 1:12] 🚣‍♂️🔥 Reproduciendo UNA SOLA VEZ especial Costa Kayak antes de arrancar playlist Radio de La Húngara');
+      _apLaunchCommercialSpot({ playCurrentIdxAfter: true, forcedSpot: onceCostaSpot, extraReconnectBufferSecs: 3.2 });
+    } else {
+      _apLaunchCommercialSpot({ playCurrentIdxAfter: true });
+    }
   } else {
     _apBroadcast();
   }
