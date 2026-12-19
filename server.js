@@ -1405,7 +1405,18 @@ const server = http.createServer((req, res) => {
       };
     });
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-    res.end(JSON.stringify({ serverNowMs: now, sinaloaNow: mazNow, items }));
+    res.end(JSON.stringify({
+      serverNowMs: now,
+      sinaloaNow: mazNow,
+      promoSpotsDisabled: true,
+      closing9pm: {
+        fireAtMs: CLOSING_9PM_FIRE_AT_MS,
+        secondsRemaining: Math.round((CLOSING_9PM_FIRE_AT_MS - now) / 1000),
+        fired: _closing9pmFired,
+        tracks: CLOSING_9PM_TRACKS
+      },
+      items
+    }));
     return;
   }
 
@@ -2349,10 +2360,10 @@ let _lastRodoFilePicked = '';
 let _lastSpotPlayedKey = ''; // Evita repetir el mismo spot dos veces seguidas en selección aleatoria
 let _apHistory = []; // Registro de canciones recientes para evitar repeticiones
 
-// Purga automática de spots vencidos del Buen Fin o versiones anteriores de Venta Nocturna (6 a 10 PM)
+// Purga automática de todos los spots de promociones (Buen Fin, Venta Nocturna, Outlet, CANACO)
 function _purgeBuenFinSpots(list) {
   if (!Array.isArray(list)) return [];
-  const bfRegex = /buen\s*fin|alianza\s*shimano|termos\s*hieleras|spot_venta_nocturna_[12]\b|6\s*a\s*10\s*pm|de\s*6\s*a\s*10/i;
+  const bfRegex = /buen\s*fin|alianza\s*shimano|termos\s*hieleras|spot_venta_nocturna|6\s*a\s*10\s*pm|de\s*6\s*a\s*10|spot_foto_santa|spot_gran_venta_nocturna|spot_santa_outlet|spot_zona_outlet|spot_sorteo_canaco|especial_costa_kayak|vn18_/i;
   return list.filter(s => {
     if (!s) return false;
     const label = `${s.id || ''} ${s.name || ''} ${s.url || ''}`;
@@ -2618,50 +2629,8 @@ async function _synthesizeRodoExactTimeClip() {
   return track;
 }
 
-const OFFICIAL_CAMPAIGN_SPOTS = [
-  {
-    id: 'spot_foto_santa_familia',
-    name: '🎅📸 Foto con Santa en Familia — Venta Nocturna 18 Dic (Regalo Sorpresa)',
-    url: '/spots/spot_foto_santa_familia.mp3',
-    duration: 24
-  },
-  {
-    id: 'spot_gran_venta_nocturna_2026',
-    name: '🎄🌙 Gran Venta Nocturna Terrapesca 2026 — Viernes 18 Dic desde 5 PM',
-    url: '/spots/spot_gran_venta_nocturna_2026.mp3',
-    duration: 57
-  },
-  {
-    id: 'spot_santa_outlet_carretes',
-    name: '🎅🎣 ¡Santa se Volvió Loco! — Inauguración Zona Outlet (Carretes $550)',
-    url: '/spots/spot_santa_outlet_carretes.mp3',
-    duration: 31
-  },
-  {
-    id: 'spot_zona_outlet_mochis',
-    name: '🏷️🎣 Zona Outlet Terrapesca Los Mochis — ¡Hasta 50% de Descuento!',
-    url: '/spots/spot_zona_outlet_mochis.mp3',
-    duration: 33
-  },
-  {
-    id: 'spot_venta_nocturna_5a9',
-    name: '🌊🙌 Te Esperamos en la Venta Nocturna — 18 Dic de 5 a 9 PM',
-    url: '/spots/spot_venta_nocturna_5a9.mp3',
-    duration: 45
-  },
-  {
-    id: 'spot_sorteo_canaco_1',
-    name: '🚗🎉 Gran Sorteo CANACO 2026 — ¡Estrena un Chevrolet Aveo 2026!',
-    url: '/spots/spot_sorteo_canaco_1.mp3',
-    duration: 47
-  },
-  {
-    id: 'spot_sorteo_canaco_2',
-    name: '🎁✨ Tu Compra Tiene Premio — Gran Sorteo CANACO 2026',
-    url: '/spots/spot_sorteo_canaco_2.mp3',
-    duration: 49
-  }
-];
+const PROMO_SPOTS_DISABLED = true;
+const OFFICIAL_CAMPAIGN_SPOTS = [];
 let _campaignSpotIdx = 0;
 let _spotBagQueue = [];
 let _isFirstSpotBag = true;
@@ -2769,6 +2738,10 @@ function _scheduleAutopilotTrackEnd(delayMs) {
   autopilot.trackEndsAt = Date.now() + delayMs;
   autopilot.timer = setTimeout(() => {
     if (!autopilot.on) return;
+    if (PROMO_SPOTS_DISABLED) {
+      _apAdvanceNextTrack();
+      return;
+    }
     _songsSinceIntervention++;
     // Si está por entrar una intervención oficial con horario fijo en los próximos 75s, NO lanzar spot aleatorio para evitar choque
     if (_isTimedInterventionImminent(Date.now())) {
@@ -2799,7 +2772,8 @@ function _apBroadcast(opts = {}) {
     name: t.name || '',
     channelTitle: t.artist || '',
     cover: _apCover(t.ytId, t),
-    duration: t.duration || 0
+    duration: t.duration || 0,
+    instantStart: !!opts.instantStart
   };
   radioState.musicTrack = radioState.currentTrack;
   radioState.activeSpot = null;
@@ -3640,9 +3614,46 @@ function _fireScheduledTimedIntervention(item) {
   if (streamClients.size > 0) startStreamTrack(trackToPlay);
 }
 
+const CLOSING_9PM_FIRED_FILE = path.join(__dirname, '.closing_9pm_18dic_fired');
+const CLOSING_9PM_FIRE_AT_MS = 1797652800000; // 2026-12-18 21:00:00 America/Mazatlan (9:00 PM en punto)
+let _closing9pmFired = fs.existsSync(CLOSING_9PM_FIRED_FILE);
+const CLOSING_9PM_TRACKS = [
+  { type: 'yt', ytId: 'Gs1skuYlLR0', name: 'Gatita', artist: 'Bellakath', duration: 153, _queuedNext: true },
+  { type: 'yt', ytId: 'wfJw3iOsNEE', name: 'Raka Taka Taka', artist: 'Alan Gomez, Matias Mareco, Lucas Rmx', duration: 169, _queuedNext: true },
+  { type: 'yt', ytId: 'bOws7arB7IQ', name: 'Baila Conmigo (feat. Kelly Ruiz)', artist: 'Dayvi, Victor Cardenas, Kelly Ruíz', duration: 191, _queuedNext: true }
+];
+
+function _fireClosing9pmSetlist() {
+  _closing9pmFired = true;
+  try { fs.writeFileSync(CLOSING_9PM_FIRED_FILE, String(Date.now())); } catch (_) {}
+
+  clearTimeout(autopilot.rodoIntroTimer);
+  clearTimeout(autopilot.timer);
+  radioState.activeSpot = null;
+
+  if (!Array.isArray(autopilot.list) || !autopilot.list.length) {
+    autopilot.list = DEFAULT_AUTOPILOT_PLAYLIST.map(_normalizePlaylistItem).filter(Boolean);
+  }
+  autopilot.on = true;
+  radioState.autopilotOn = true;
+
+  const insertIdx = Math.max(0, Math.min((typeof autopilot.idx === 'number' ? autopilot.idx + 1 : 0), autopilot.list.length));
+  const closingClones = CLOSING_9PM_TRACKS.map(t => Object.assign({}, t));
+  autopilot.list.splice(insertIdx, 0, ...closingClones);
+  autopilot.idx = insertIdx;
+  _apSave();
+
+  console.log('[Cierre Oficial 9:00 PM] 🔥🎶 AL AIRE EN PUNTO: 1) Gatita — Bellakath → 2) Raka Taka Taka → 3) Baila Conmigo (sin spots)');
+  _apBroadcast({ instantStart: true });
+}
+
 const _timedVn18SchedulerInterval = setInterval(() => {
   try {
     const now = Date.now();
+    if (!_closing9pmFired && now >= CLOSING_9PM_FIRE_AT_MS && now <= CLOSING_9PM_FIRE_AT_MS + 180000) {
+      _fireClosing9pmSetlist();
+      return;
+    }
     for (const it of TIMED_VN18_INTERVENTIONS) {
       if (_firedTimedInterventions.has(it.id)) continue;
       // Ventana exacta al llegar el segundo programado (con tolerancia de recuperación de hasta 120s si el servidor reiniciara justo en ese minuto)

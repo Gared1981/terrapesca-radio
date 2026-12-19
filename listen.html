@@ -1858,8 +1858,11 @@ function playRemote(track, pos) {
     return;
   }
 
-  // Si aún no está sonando nada o el otro deck no está listo: arranque directo
-  if (!curDeck.playing || !nxtDeck.ready) {
+  // Si aún no está sonando nada, se pidió entrada exacta (cierre 9 PM) o el otro deck no está listo: arranque directo inmediato
+  if (track.instantStart || !curDeck.playing || !nxtDeck.ready) {
+    _xfading = false;
+    clearTimeout(_xfadeWatchdogTimer);
+    try { nxtDeck.player.setVolume(0); nxtDeck.player.pauseVideo(); nxtDeck.playing = false; } catch (_) {}
     _lastYtId = track.ytId;
     curDeck.ytId = track.ytId;
     try {
