@@ -2275,58 +2275,123 @@ const MAX_JINGLE_B64 = 3 * 1024 * 1024; // ~2.2MB of audio
 const AP_FILE = path.join(__dirname, '.autopilot.json');
 const PL_FILE = path.join(__dirname, '.playlist.json');
 
-// Playlist oficial exclusiva 24/7: Spotify "Radio de La Hungara" (37i9dQZF1E8KH2fYGODwns — 50 pistas verificadas con duración exacta)
+// Playlist oficial exclusiva 24/7: Spotify "Mix diario 1" (37i9dQZF1E388cx5so5eef) + "Zumba® Beats" (37i9dQZF1DX7cmFV9rWM0u) — 115 pistas verificadas con duración exacta
 const DEFAULT_AUTOPILOT_PLAYLIST = [
-  { ytId: "x_VmzCcDkqs", name: "La Hungara", artist: "Juan Ortega y Su Grupo", duration: 158 },
-  { ytId: "kbOSYYuij5o", name: "La Pergola", artist: "Grupo PautAzul", duration: 210 },
-  { ytId: "WafwCJLR9_U", name: "El Berem Bem Bem", artist: "Grupo Bacanora", duration: 184 },
-  { ytId: "UvNtMDWd32M", name: "Carmen Miranda", artist: "Expresso Musical", duration: 162 },
-  { ytId: "nfrsYBsRgNk", name: "Baila Mi Cumbia", artist: "La Brazza Norteña", duration: 216 },
-  { ytId: "YRyunXSxMiY", name: "La Tarara", artist: "Juan Ortega y Su Grupo", duration: 169 },
-  { ytId: "O5R5-3c26Io", name: "Las Arañas", artist: "La Cumbre", duration: 203 },
-  { ytId: "ZEakPUe3nGA", name: "El Kisquiriski", artist: "Grupo La Bendicion", duration: 200 },
-  { ytId: "Tq_c80XAVTI", name: "Tu Pum Pum / Rica y Apretadita", artist: "Grupo La Vibra", duration: 205 },
-  { ytId: "dEUFEENMJkw", name: "La Marejada Y El Mazo", artist: "Kecura Norteña", duration: 190 },
-  { ytId: "_CKpj4dSxzQ", name: "La Chuchis - En Vivo", artist: "Juan Ortega y Su Grupo", duration: 137 },
-  { ytId: "CLGHFKAQjTk", name: "Bailame", artist: "Grupo La Kinta", duration: 201 },
-  { ytId: "aJ8o1hMsBxI", name: "La Repetidora", artist: "Grupo PautAzul", duration: 186 },
-  { ytId: "PXeBhn7yzZI", name: "La Cumbia Del Ajo", artist: "Grupo Bacanora", duration: 207 },
-  { ytId: "SPM3NO8ZV7Q", name: "La Vibora", artist: "Remolinos De Fabian Gomez", duration: 183 },
-  { ytId: "Xg4aKKRttd0", name: "Cuando Yo Diga A", artist: "Juan Ortega y Su Grupo", duration: 203 },
-  { ytId: "CDBNX8JNnRw", name: "El Último Rodeo", artist: "La Brazza Norteña", duration: 159 },
-  { ytId: "yA_3reIg7D8", name: "La Jalada", artist: "Juan Leyva", duration: 154 },
-  { ytId: "eUv4n-dtgDk", name: "Muñequita", artist: "Expresso Musical", duration: 155 },
-  { ytId: "0tPIzcwQpRU", name: "La Vivora Venenosa (Norteño)", artist: "Fabian Gomez", duration: 182 },
-  { ytId: "5mm3O06b9L8", name: "El Tongoneaito", artist: "Juan Ortega y Su Grupo", duration: 167 },
-  { ytId: "pLDJKog8Tc0", name: "90-60-90", artist: "Grupo La Bendicion", duration: 176 },
-  { ytId: "jlFbOOgAcG4", name: "El Sonorense", artist: "Hermanos Vega De Ramon Vega", duration: 146 },
-  { ytId: "_CsoDfguB3U", name: "La Calambrina", artist: "Grupo PautAzul", duration: 176 },
-  { ytId: "6ih1Jfhhw5A", name: "Encontré La Cadenita", artist: "Grupo Bacanora", duration: 200 },
-  { ytId: "-WYjVBLVwNg", name: "Violin Borracho", artist: "Juan Ortega y Su Grupo", duration: 134 },
-  { ytId: "aV5pIREuw-A", name: "La Picare", artist: "Remolinos De Fabian Gomez", duration: 157 },
-  { ytId: "SDn496CSlws", name: "La Danza del Coyote", artist: "La Brazza Norteña", duration: 191 },
-  { ytId: "kNYD6jdCigk", name: "Los Vampiros", artist: "Los Sheles", duration: 207 },
-  { ytId: "_nWw3HuXIFY", name: "Bota La Bata", artist: "La Brissa", duration: 187 },
-  { ytId: "SCfltiqBhls", name: "La Gozadera - En Vivo", artist: "Juan Ortega y Su Grupo", duration: 155 },
-  { ytId: "wBJVQfYxBi8", name: "El Paraguayo", artist: "Shacales De Sonora", duration: 184 },
-  { ytId: "e_tHkCHvxJk", name: "Cuarenta Grados", artist: "Tropocalisimo Apache Nueva Imagen", duration: 180 },
-  { ytId: "VSS3Wb_SY6U", name: "El Bote De Cerveza", artist: "Grupo La Bendicion", duration: 204 },
-  { ytId: "yb-HJbcPyYE", name: "Mi Chamaca", artist: "Grupo PautAzul", duration: 169 },
-  { ytId: "qKw1lJ2DvEQ", name: "El Chin Chin - En Vivo", artist: "Juan Ortega y Su Grupo", duration: 145 },
-  { ytId: "IN6JYd0HWNc", name: "El Dum Dum", artist: "Grupo Bacanora", duration: 152 },
-  { ytId: "oAqJ7NXuM4g", name: "Canchame", artist: "Grupo La Kaña", duration: 212 },
-  { ytId: "915bVjByStc", name: "La Luna De Maracaibo", artist: "Grupo La Propuesta de Cd. Obregón", duration: 162 },
-  { ytId: "4sxXl45wXsI", name: "El Botecito", artist: "Los Sheles", duration: 263 },
-  { ytId: "Q8Wuf55yGYs", name: "El Carnavalito - En Vivo", artist: "Juan Ortega y Su Grupo", duration: 155 },
-  { ytId: "SXQmUhneAhc", name: "Las Chiquitas", artist: "La Brissa", duration: 204 },
-  { ytId: "vJXTMha-SoY", name: "La Picare ( Banda)", artist: "Fabian Gomez", duration: 129 },
-  { ytId: "hahHOIOQ-70", name: "La Cachonda", artist: "Tropocalisimo Apache Nueva Imagen", duration: 182 },
-  { ytId: "hD1m5tUVJW4", name: "El Caballito Relinchon", artist: "Hermanos Vega De Ramon Vega", duration: 206 },
-  { ytId: "Nf4Y2gGTISA", name: "El Disco Rayado", artist: "Juan Ortega y Su Grupo", duration: 227 },
-  { ytId: "w3dCpji8lAs", name: "La Peligrosa", artist: "Grupo PautAzul", duration: 160 },
-  { ytId: "KM5u1x5_2Ec", name: "Se Me Hace Así", artist: "Grupo Bacanora", duration: 169 },
-  { ytId: "e0eNDBJUw_8", name: "El Son de la Negra y Juan Colorado", artist: "La Brazza Norteña", duration: 227 },
-  { ytId: "CH2jWZNa5bE", name: "Bonita Y Mentirosa", artist: "Expresso Musical", duration: 158 }
+  { ytId: "0NiOG80GCZs", name: "BbY WOW", artist: "KAROL G, Judeline, rusowsky", duration: 226 },
+  { ytId: "4bXlmgV8CIU", name: "Perdóname", artist: "La Factoria, Eddy Lover", duration: 243 },
+  { ytId: "F5KKgASCL4g", name: "Te Amo Tanto", artist: "Nigga", duration: 207 },
+  { ytId: "26soitzDQ5E", name: "CARITA FELIZ", artist: "Myke Towers", duration: 194 },
+  { ytId: "7EAhE8B9s4s", name: "Malas Ideas", artist: "Ozuna, De La Rose", duration: 217 },
+  { ytId: "E39QLhqhoGk", name: "Desesperados", artist: "Rauw Alejandro, Chencho Corleone", duration: 225 },
+  { ytId: "_4zpMdVwyQM", name: "Adicto (with Anuel AA & Ozuna)", artist: "Tainy, Anuel AA, Ozuna", duration: 266 },
+  { ytId: "IIWwkDUtDZM", name: "Dichavate", artist: "Ya Ice Dilan, Rey Tony, Helabusador, JipMusic Global, Dj Honda", duration: 245 },
+  { ytId: "AyPgAkWbsL8", name: "La Bebe - Remix", artist: "Yng Lvcas, Peso Pluma", duration: 230 },
+  { ytId: "vKj2eGzpDMU", name: "De Lejitos - Remix", artist: "Jay Wheeler, Omar Courtz", duration: 279 },
+  { ytId: "OvSBr-7AROg", name: "No Me Conoce - Remix", artist: "JHAYCO, J Balvin, Bad Bunny", duration: 306 },
+  { ytId: "VU4yxYq-i44", name: "LA FALDA", artist: "Myke Towers", duration: 175 },
+  { ytId: "nIkMh8xyOYw", name: "LUNA", artist: "Feid, ATL Jacob", duration: 194 },
+  { ytId: "ohp8cXhIHXc", name: "Ella Y Yo - Featuring Don Omar", artist: "Aventura, Don Omar", duration: 269 },
+  { ytId: "YwJAHTXQJjQ", name: "TQG", artist: "KAROL G, Shakira", duration: 197 },
+  { ytId: "fR0AIpJMxsU", name: "DILUVIO", artist: "Rauw Alejandro", duration: 197 },
+  { ytId: "7FM0I7dmOiQ", name: "La Curiosidad", artist: "Jay Wheeler, DJ Nelson, Myke Towers", duration: 219 },
+  { ytId: "LeUpMWeigdA", name: "Uh Lala", artist: "Trapical, Lalo Ebratt, Yera, Happy Bebé, SANTU", duration: 185 },
+  { ytId: "4Ez-zAxa658", name: "Miénteme", artist: "TINI, Maria Becerra", duration: 165 },
+  { ytId: "GiC2y2sdmes", name: "UWAIE", artist: "Kapo", duration: 176 },
+  { ytId: "OTAvQI0n_no", name: "La player (Bandolera)", artist: "Zion & Lennox", duration: 250 },
+  { ytId: "qai8ILeVji8", name: "VeLDÁ", artist: "Bad Bunny, Omar Courtz, Dei V", duration: 235 },
+  { ytId: "ya4SOLNN83k", name: "Hasta Que Dios Diga", artist: "Anuel AA, Bad Bunny", duration: 246 },
+  { ytId: "hZ8v1wHIA0s", name: "Hey Mor", artist: "Ozuna, Feid", duration: 197 },
+  { ytId: "4pdMhRFaj-U", name: "Si Tú La Ves (feat. Wisin)", artist: "Nicky Jam, Wisin", duration: 222 },
+  { ytId: "j1ZSYSVXD0g", name: "Déjala Que Vuelva", artist: "Piso 21, Manuel Turizo", duration: 216 },
+  { ytId: "ItnBVmNLAYk", name: "la culpa (track 11)", artist: "Alleh, Yorghaki", duration: 164 },
+  { ytId: "ET3cyMpFAOM", name: "Pierdo la Cabeza - Remix", artist: "Zion & Lennox, Farruko, Yandel", duration: 287 },
+  { ytId: "aCQC6YqRH4M", name: "Callaita", artist: "Bad Bunny, Tainy", duration: 251 },
+  { ytId: "eU_p5JwGGZQ", name: "BOTZ", artist: "Daddy Yankee", duration: 179 },
+  { ytId: "caBqk21yius", name: "Síguelo Bailando", artist: "Ozuna", duration: 227 },
+  { ytId: "FrNoz-Kcv7s", name: "El Perdón (with Enrique Iglesias)", artist: "Nicky Jam, Enrique Iglesias", duration: 209 },
+  { ytId: "4oeAB64si04", name: "Quiéreme Mientras Se Pueda", artist: "Manuel Turizo", duration: 192 },
+  { ytId: "8g3YJsOYIJI", name: "Tutu", artist: "Camilo, Pedro Capó", duration: 179 },
+  { ytId: "tTez58ePZlY", name: "Choca", artist: "Plan B", duration: 221 },
+  { ytId: "jxMlfPCbqV8", name: "Arranca (feat. Omega)", artist: "Becky G, Omega", duration: 169 },
+  { ytId: "ipO4Vz4axf4", name: "Dura - Remix", artist: "Daddy Yankee, NATTI NATASHA, Becky G, Bad Bunny", duration: 242 },
+  { ytId: "T2eguXvbV7s", name: "Ginza - Remix", artist: "J Balvin, Yandel, Farruko, Nicky Jam, De La Ghetto, Daddy Yankee, Zion, Arcángel, Sky Rompiendo, Alejandro \"Mosty\" Patiño", duration: 171 },
+  { ytId: "TIsMl5SFWIk", name: "En La Cama (feat. Daddy Yankee)", artist: "Nicky Jam, Daddy Yankee", duration: 157 },
+  { ytId: "iWyusw-Vh5c", name: "Na De Na", artist: "Angel Y Khriz, Gocho \"El Lápiz De Platino\", John Eric", duration: 203 },
+  { ytId: "W5Sbslo7h_g", name: "AMARGURA", artist: "KAROL G", duration: 168 },
+  { ytId: "Tk_l7LW-GE4", name: "Te Boté - Remix", artist: "Nio Garcia, Casper Magico, Bad Bunny, Darell, Ozuna, Nicky Jam", duration: 417 },
+  { ytId: "kQKGI24aydk", name: "Dembow", artist: "Danny Ocean", duration: 214 },
+  { ytId: "wOxgZCoXRiQ", name: "Limbo", artist: "Daddy Yankee", duration: 225 },
+  { ytId: "jrtl-6KEyVE", name: "Sí o No", artist: "Wisin, Farruko", duration: 218 },
+  { ytId: "5ogxNPnbVd4", name: "Lo Peor", artist: "Nicky Jam, Chris Lebron", duration: 156 },
+  { ytId: "jL6NU_NSYQs", name: "Me Enamoré", artist: "Shakira", duration: 226 },
+  { ytId: "MaTvNg4nvJ4", name: "Verano Rosa", artist: "KAROL G, Feid", duration: 210 },
+  { ytId: "ooCRvaHmgko", name: "YOYO", artist: "Manuel Turizo, Zaider, Hamilton", duration: 241 },
+  { ytId: "8aqIlxphyaY", name: "ALMAS GEMELAS", artist: "Myke Towers", duration: 238 },
+  { ytId: "WjoIvrXc420", name: "POKITO", artist: "Daddy Yankee, Diljit Dosanjh", duration: 182 },
+  { ytId: "_zOZls5NIr8", name: "NUEVAYoL", artist: "Bad Bunny", duration: 184 },
+  { ytId: "oedH5_rIPYA", name: "Qué Pasaría...", artist: "Rauw Alejandro, Bad Bunny", duration: 191 },
+  { ytId: "04QdIjPJF3E", name: "Columbia", artist: "Quevedo", duration: 186 },
+  { ytId: "FllVQiDJl6c", name: "CHULA", artist: "Becky G", duration: 128 },
+  { ytId: "qT7t3yAxQiM", name: "Si Antes Te Hubiera Conocido", artist: "KAROL G", duration: 195 },
+  { ytId: "l4TORgwm0lw", name: "COMO FUERA", artist: "Manuel Turizo, J Balvin", duration: 168 },
+  { ytId: "tJWWJiVYiUA", name: "Quevedo: Bzrp Music Sessions, Vol. 52/66", artist: "Bizarrap, Quevedo", duration: 199 },
+  { ytId: "7RfFDG-mnlc", name: "BODYPAINTING", artist: "Emilia", duration: 153 },
+  { ytId: "DFb1i0d1hTE", name: "LALA", artist: "Myke Towers", duration: 194 },
+  { ytId: "UAQG9rzAvU8", name: "Rompe", artist: "Daddy Yankee", duration: 189 },
+  { ytId: "BUKwaRCV1do", name: "NEL", artist: "Fuerza Regida", duration: 149 },
+  { ytId: "tyEL9D8W_Ys", name: "GIRL LIKE ME", artist: "Black Eyed Peas, Shakira", duration: 222 },
+  { ytId: "kcYS_cUwr-8", name: "Pepas", artist: "Farruko", duration: 288 },
+  { ytId: "wqLgrO9lI4M", name: "Soltera", artist: "Shakira", duration: 216 },
+  { ytId: "YAHVUUUrDU4", name: "Shakira: Bzrp Music Sessions, Vol. 53/66", artist: "Bizarrap, Shakira", duration: 213 },
+  { ytId: "dQrgw8qo944", name: "Papasito", artist: "KAROL G", duration: 167 },
+  { ytId: "rDodf0J62ls", name: "LA NOCHE DE ANOCHE", artist: "Bad Bunny, ROSALÍA", duration: 204 },
+  { ytId: "Nqqq1dXS7pY", name: "Después De La 1", artist: "Cris MJ, FloyyMenor, LOUKI", duration: 178 },
+  { ytId: "CnEZteulvm4", name: "Todo De Ti", artist: "Rauw Alejandro", duration: 203 },
+  { ytId: "feBz1UhWZ14", name: "Daddy Yankee: Bzrp Music Sessions, Vol. 0/66", artist: "Bizarrap, Daddy Yankee", duration: 148 },
+  { ytId: "QDkSplKV5PA", name: "EL MAKINON", artist: "KAROL G, Mariah Angeliq", duration: 209 },
+  { ytId: "A9mUt5mMO-Q", name: "Después de la Playa", artist: "Bad Bunny", duration: 235 },
+  { ytId: "zeaVQhoFB1o", name: "FRESITA", artist: "Fuerza Regida, Bellakath", duration: 143 },
+  { ytId: "nYBB0Jfd8UM", name: "Yandel 150", artist: "Yandel, Feid", duration: 213 },
+  { ytId: "6uvwZ8FdNpQ", name: "Te hacen falta dos", artist: "Manuel Turizo", duration: 160 },
+  { ytId: "CiRdGAjEJ8E", name: "HAY LUPITA", artist: "Lomiiel", duration: 106 },
+  { ytId: "p-8_m3zdFTI", name: "TOMMY & PAMELA", artist: "Peso Pluma, Kenia Os", duration: 209 },
+  { ytId: "lDG-hZDx0Kw", name: "Monotonía", artist: "Shakira, Ozuna", duration: 157 },
+  { ytId: "1f1fBRiYMog", name: "Sexy And I Know It", artist: "LMFAO", duration: 203 },
+  { ytId: "D2x3acsGSIM", name: "KESI - Remix", artist: "Camilo, Shawn Mendes", duration: 178 },
+  { ytId: "bvzLFaJGNeE", name: "OJOS FERRARI", artist: "KAROL G, Justin Quiles, Angel Dior", duration: 180 },
+  { ytId: "SxR_-ormiYY", name: "SG (with Ozuna, Megan Thee Stallion & LISA of BLACKPINK)", artist: "DJ Snake, Ozuna, Megan Thee Stallion, LISA", duration: 226 },
+  { ytId: "3TKAWVYOTR4", name: "Revolú", artist: "Rauw Alejandro, Feid", duration: 216 },
+  { ytId: "fZ32674QeXg", name: "Qué Más Pues?", artist: "J Balvin, Maria Becerra", duration: 218 },
+  { ytId: "jQQUgqC_cxQ", name: "Balenciaga", artist: "El Malilla, Luis R Conriquez", duration: 152 },
+  { ytId: "kjqXAIAHF2c", name: "Onana", artist: "Jey One", duration: 128 },
+  { ytId: "4cujO3AL_6w", name: "Don't Go Yet", artist: "Camila Cabello", duration: 165 },
+  { ytId: "Z9lTFMuqIOQ", name: "BABY HELLO", artist: "Rauw Alejandro, Bizarrap", duration: 225 },
+  { ytId: "kGegyUDR1mA", name: "La Nota", artist: "Manuel Turizo, Rauw Alejandro, Myke Towers", duration: 217 },
+  { ytId: "GSG7xkHFQ1E", name: "1, 2, 3 (feat. Jason Derulo & De La Ghetto)", artist: "Sofía Reyes, Jason Derulo, De La Ghetto", duration: 197 },
+  { ytId: "5OteI7et-PE", name: "MERCHO", artist: "LiL CaKe, Migrantes, Nico Valdi", duration: 162 },
+  { ytId: "srD0KpsrSdg", name: "Brisa", artist: "Zion & Lennox, Danny Ocean", duration: 259 },
+  { ytId: "m2Ad7NlXsP0", name: "Loco", artist: "Justin Quiles, Chimbala, Zion & Lennox", duration: 232 },
+  { ytId: "NtbqnMXdJFg", name: "MAL DE AMORES", artist: "Myke Towers, Junior H, The Rudeboyz", duration: 210 },
+  { ytId: "DCT0pthFr6g", name: "FERXXO 30", artist: "Feid", duration: 173 },
+  { ytId: "7aPzYlc2RY4", name: "In Da Getto", artist: "J Balvin, Skrillex", duration: 131 },
+  { ytId: "chPhGluwC5o", name: "Sal y Perrea", artist: "Sech", duration: 217 },
+  { ytId: "dWzizyKnO7A", name: "Muévelo", artist: "Nicky Jam, Daddy Yankee", duration: 195 },
+  { ytId: "96q07G62aNg", name: "RUMBATÓN", artist: "Daddy Yankee", duration: 249 },
+  { ytId: "XGU-jJzZyB8", name: "Travesuras - Remix", artist: "Nio Garcia, Casper Magico, Ozuna, Wisin & Yandel, Myke Towers, Flow La Movie", duration: 325 },
+  { ytId: "n9qfULWBPrA", name: "Canción Bonita", artist: "Carlos Vives, Ricky Martin", duration: 170 },
+  { ytId: "YNms4pHKZgg", name: "Bellakita", artist: "Natanael Cano, Victor Mendivil", duration: 219 },
+  { ytId: "DkKh1794k1A", name: "Una Noche Más", artist: "TINI", duration: 160 },
+  { ytId: "s_X7NNznPBQ", name: "COCO LOCO", artist: "Maluma", duration: 167 },
+  { ytId: "0_9pZzBLTVc", name: "Chica Ideal", artist: "Sebastian Yatra, Guaynaa", duration: 181 },
+  { ytId: "sw-YBp87kyU", name: "La_Playlist.mpeg", artist: "Emilia", duration: 152 },
+  { ytId: "eDN7z1MxnMk", name: "Berlin", artist: "Zion & Lennox, Maria Becerra", duration: 246 },
+  { ytId: "xSwlPo2pfck", name: "Djadja (feat. Maluma) - Remix", artist: "Aya Nakamura, Maluma", duration: 165 },
+  { ytId: "xDLkGoxP8dM", name: "Ram Pam Pam", artist: "NATTI NATASHA, Becky G", duration: 201 },
+  { ytId: "WK0MpK4Jjro", name: "PANTIES Y BRASIERES", artist: "Rauw Alejandro, Daddy Yankee", duration: 197 },
+  { ytId: "WuoILCEN3vA", name: "BRONCEADOR", artist: "Maluma", duration: 149 },
+  { ytId: "uqf-BTkofuM", name: "TODO O NADA", artist: "Lunay, Anitta", duration: 207 },
+  { ytId: "r4rSxa2O1ts", name: "Choka Choka", artist: "Anitta, Shakira", duration: 138 },
+  { ytId: "IpBb61iKVRg", name: "Maradona (Tatara)", artist: "Kevin AMF, Tiagz", duration: 150 }
 ];
 
 function _isMp3TrackItem(x) {
@@ -2797,11 +2862,11 @@ function _apBroadcast(opts = {}) {
     }, 4500);
   }
 
-  // Programar el avance al finalizar la canción COMPLETA (+3.5s de colchón real para buffer del navegador y caída natural de la última nota, garantizando que NUNCA se corte una canción antes de terminar)
+  // Programar el avance al finalizar la canción COMPLETA (+3.0s de colchón real para buffer del navegador y caída natural de la última nota, garantizando que NUNCA se corte una canción antes de terminar)
   const secs = (t.duration && t.duration > 0) ? t.duration : 210;
-  _scheduleAutopilotTrackEnd(Math.round((secs + 3.5) * 1000));
+  _scheduleAutopilotTrackEnd(Math.round((secs + 3.0) * 1000));
   _apSave();
-  console.log('[24/7 Aleatorio] ▶', t.name || t.ytId, '(' + secs + 's +3.5s margen) [' + (autopilot.idx + 1) + '/' + autopilot.list.length + ']');
+  console.log('[24/7 Aleatorio] ▶', t.name || t.ytId, '(' + secs + 's +3.0s margen) [' + (autopilot.idx + 1) + '/' + autopilot.list.length + ']');
 }
 
 function _apAdvanceNextTrack(opts = {}) {
@@ -3647,30 +3712,9 @@ function _fireClosing9pmSetlist() {
   _apBroadcast({ instantStart: true });
 }
 
-const _timedVn18SchedulerInterval = setInterval(() => {
-  try {
-    const now = Date.now();
-    if (!_closing9pmFired && now >= CLOSING_9PM_FIRE_AT_MS && now <= CLOSING_9PM_FIRE_AT_MS + 180000) {
-      _fireClosing9pmSetlist();
-      return;
-    }
-    for (const it of TIMED_VN18_INTERVENTIONS) {
-      if (_firedTimedInterventions.has(it.id)) continue;
-      // Ventana exacta al llegar el segundo programado (con tolerancia de recuperación de hasta 120s si el servidor reiniciara justo en ese minuto)
-      if (now >= it.fireAtMs && now <= it.fireAtMs + 120000) {
-        _fireScheduledTimedIntervention(it);
-        break;
-      }
-    }
-  } catch (e) {
-    console.warn('[Reloj Oficial Venta Nocturna] Error no crítico:', e && e.message);
-  }
-}, 1000);
-
 wss.on('close', () => {
   clearInterval(_wsHeartbeat);
   clearInterval(_apGuardianInterval);
-  clearInterval(_timedVn18SchedulerInterval);
 });
 
 server.listen(PORT, () => {

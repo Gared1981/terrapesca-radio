@@ -1730,12 +1730,12 @@
                   }
                 } catch (_) {}
                 if (_tvLiveAnchor.ytId === currentYtTrack.ytId && _tvLiveAnchor.playing) {
-                  // Garantía absoluta de sincronización: si YouTube arrancó en 0:00 o desfasado >3.5s, saltar de inmediato al segundo exacto en vivo
+                  // Sincronización sin cortes de intro: solo adelantar cuando se sintoniza una canción ya avanzada (>10s), jamás cortar los primeros segundos al arrancar una pista nueva
                   try {
                     const expectedPos = _getTvLivePos(currentYtTrack.ytId);
                     const actualPos = ytPlayer.getCurrentTime ? (ytPlayer.getCurrentTime() || 0) : 0;
                     const dur = (ytPlayer.getDuration && ytPlayer.getDuration()) || currentYtTrack.duration || 0;
-                    if (expectedPos > 1.5 && (!dur || expectedPos < dur - 2) && Math.abs(actualPos - expectedPos) > 3.5) {
+                    if (expectedPos > 10 && (!dur || expectedPos < dur - 4) && Math.abs(actualPos - expectedPos) > 6) {
                       console.log(`[TV Sync] Ajustando segundo exacto en vivo: ${actualPos.toFixed(1)}s → ${expectedPos.toFixed(1)}s`);
                       ytPlayer.seekTo(expectedPos, true);
                     }
@@ -1761,16 +1761,6 @@
               checkDeferredReload();
               if (mode === 'radio_spots' && spotIntervalSecs === 0 && !isInSpot && !_isRemoteSpotPlaying) {
                 launchNextSpotSequence();
-              } else if (_radioIsLive && !isInSpot && !_pausedForCommercialSpot) {
-                // Respaldo inmediato al terminar pista: pedir sincronización (y si sigue en la misma pista terminada tras 3.5s, avanzar)
-                setTimeout(() => {
-                  if (_radioIsLive && !isInSpot && !_pausedForCommercialSpot && ytPlayer && ytReady) {
-                    const st = ytPlayer.getPlayerState && ytPlayer.getPlayerState();
-                    if (st === YT.PlayerState.ENDED && ws && ws.readyState === WebSocket.OPEN) {
-                      try { ws.send(JSON.stringify({ type: 'REQUEST_SYNC' })); } catch (_) {}
-                    }
-                  }
-                }, 2000);
               }
             }
           },
@@ -1989,7 +1979,7 @@
             videoId: track.ytId,
             startSeconds: pos > 0.5 ? pos : 0
           });
-          fadeInYT(1100, targetVol);
+          fadeInYT(pos > 2 ? 900 : 280, targetVol);
         }
 
         setTimeout(() => {
@@ -2349,11 +2339,11 @@
           }
         } else if (st === YT.PlayerState.ENDED) {
           _tvEndedStuckTicks++;
-          if (_tvEndedStuckTicks === 1 && ws && ws.readyState === WebSocket.OPEN) {
+          if (_tvEndedStuckTicks === 2 && ws && ws.readyState === WebSocket.OPEN) {
             ws.send(JSON.stringify({ type: 'REQUEST_SYNC' }));
-          } else if (_tvEndedStuckTicks >= 2) {
+          } else if (_tvEndedStuckTicks >= 3) {
             _tvEndedStuckTicks = 0;
-            console.warn('[TV Guardián] Pista terminada sin relevo — solicitando siguiente pista al servidor');
+            console.warn('[TV Guardián] Pista terminada sin relevo (>12s) — solicitando siguiente pista al servidor');
             if (ws && ws.readyState === WebSocket.OPEN) {
               ws.send(JSON.stringify({ type: 'NEXT_TRACK' }));
             }
@@ -2441,7 +2431,11 @@
                   : (Number(msg.state.position) || 0);
                 _setTvLiveAnchor(ct.ytId, srvElapsed, !!msg.state.isPlaying);
                 if (msg.state.isPlaying) {
-                  syncYtTrack(ct, srvElapsed);
+                  const curSt = (ytPlayer && ytReady && ytPlayer.getPlayerState) ? ytPlayer.getPlayerState() : -1;
+                  const alreadyFinishedSameTrack = (ct.ytId && ct.ytId === _lastLoadedYtId && curSt === YT.PlayerState.ENDED && srvElapsed >= ((Number(ct.duration) || 180) - 5));
+                  if (!alreadyFinishedSameTrack) {
+                    syncYtTrack(ct, srvElapsed);
+                  }
                 } else {
                   currentYtTrack = ct;
                   updateStandbyCard(ct);

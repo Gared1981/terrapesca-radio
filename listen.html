@@ -1648,13 +1648,13 @@ function onDeckStateChange(deckId, state) {
         }
       } catch (_) {}
     }
-    // Garantía absoluta de sincronización: si YouTube inició en 0:00 o desfasado >3.5s respecto a la señal en vivo, saltar al segundo exacto
+    // Sincronización sin cortes de intro: solo adelantar cuando se sintoniza una canción ya avanzada (>10s), jamás cortar los primeros segundos al iniciar una canción nueva
     if (deckId === activeDeck && !_xfading && !spotAudio && _livePos.playing) {
       try {
         const expected = _liveNow();
         const actual = d.player.getCurrentTime ? (d.player.getCurrentTime() || 0) : 0;
         const dur = (d.player.getDuration && d.player.getDuration()) || (currentTrack && currentTrack.duration) || 0;
-        if (expected > 1.5 && (!dur || expected < dur - 2) && Math.abs(actual - expected) > 3.5) {
+        if (expected > 10 && (!dur || expected < dur - 4) && Math.abs(actual - expected) > 6) {
           console.log(`[Listen Sync] Ajustando segundo exacto en vivo: ${actual.toFixed(1)}s → ${expected.toFixed(1)}s`);
           d.player.seekTo(expected, true);
         }
@@ -1681,12 +1681,6 @@ function onDeckStateChange(deckId, state) {
       if (_pendingListenReload) {
         _pendingListenReload = false;
         sendWS({ type: 'REQUEST_SYNC' });
-      } else if (started && !userPaused && _isRadioPlaying) {
-        setTimeout(() => {
-          if (started && !userPaused && _isRadioPlaying && !playing && !spotAudio) {
-            sendWS({ type: 'REQUEST_SYNC' });
-          }
-        }, 2000);
       }
     }
   }
@@ -1887,12 +1881,12 @@ function playRemote(track, pos) {
     return;
   }
 
-  // ================= CROSSFADE PROFESIONAL DE 12 SEGUNDOS ENTRE CANCIONES =================
+  // ================= TRANSICIÓN SUAVE DE 2.4 SEGUNDOS ENTRE CANCIONES (SIN CORTAR FINAL NI INTRO) =================
   _lastYtId = track.ytId;
   nxtDeck.ytId = track.ytId;
   _xfading = true;
   _xfadeStep = 0;
-  _xfadeMaxSteps = 60; // 60 pasos * 200ms = 12 segundos
+  _xfadeMaxSteps = 12; // 12 pasos * 200ms = 2.4 segundos
 
   try {
     nxtDeck.player.unMute();
@@ -2561,7 +2555,12 @@ function connectWS() {
               if (st.currentTrack.type === 'spot' || st.currentTrack.spot_id) {
                 playSpotTrack(st.currentTrack);
               } else if (st.currentTrack.ytId || _isListenMp3Track(st.currentTrack)) {
-                playRemote(st.currentTrack, _liveNow());
+                const curD = decks[activeDeck];
+                const curSt = (curD && curD.player && curD.player.getPlayerState) ? curD.player.getPlayerState() : -1;
+                const alreadyFinishedSame = (st.currentTrack.ytId && st.currentTrack.ytId === _lastYtId && curSt === YT.PlayerState.ENDED && srvPos >= ((Number(st.currentTrack.duration) || 180) - 5));
+                if (!alreadyFinishedSame) {
+                  playRemote(st.currentTrack, _liveNow());
+                }
               }
             } else if (started && !st.isPlaying) {
               _xfading = false;
@@ -2726,9 +2725,9 @@ setInterval(() => {
       }
     } else if (st === YT.PlayerState.ENDED) {
       _listenEndedTicks++;
-      if (_listenEndedTicks === 1) {
+      if (_listenEndedTicks === 2) {
         sendWS({ type: 'REQUEST_SYNC' });
-      } else if (_listenEndedTicks >= 2) {
+      } else if (_listenEndedTicks >= 3) {
         _listenEndedTicks = 0;
         sendWS({ type: 'NEXT_TRACK' });
       }
