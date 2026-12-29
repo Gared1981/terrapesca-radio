@@ -1494,44 +1494,49 @@
         _pausedForCommercialSpot = true;
         fadeOutYT(750, 0);
         const spotFullLabel = `${track.name || ''} ${track.url || ''}`;
-        const isVn18Locutora = /vn18_\d{4}_/i.test(spotFullLabel);
-        const isCostaKayakOnce = !isVn18Locutora && /especial_costa_kayak|especial\s*costa\s*kayak/i.test(spotFullLabel);
-        const isFotoSanta = !isVn18Locutora && !isCostaKayakOnce && /foto_santa|foto\s*con\s*santa|regalo\s*sorpresa|navidad\s*en\s*familia/i.test(spotFullLabel);
-        const isGranVn2026 = !isVn18Locutora && !isCostaKayakOnce && !isFotoSanta && /gran_venta_nocturna|gran\s*venta\s*nocturna|ruleta|pino|costa\s*kayak/i.test(spotFullLabel);
-        const isSantaOutlet = !isVn18Locutora && !isCostaKayakOnce && !isFotoSanta && !isGranVn2026 && /santa_outlet|santa\s*se\s*volvi|carretes|550/i.test(spotFullLabel);
-        const isOutlet = !isVn18Locutora && !isCostaKayakOnce && !isFotoSanta && !isGranVn2026 && !isSantaOutlet && /outlet/i.test(spotFullLabel);
-        const isCanaco = !isVn18Locutora && !isCostaKayakOnce && !isFotoSanta && !isGranVn2026 && !isSantaOutlet && !isOutlet && /canaco|aveo|sorteo/i.test(spotFullLabel);
+        const isDiaReyes = /dia_reyes|d[ií]a\s*de\s*reyes|combos\s*infantiles|m[aá]s\s*peque[ñn]os/i.test(spotFullLabel);
+        const isVn18Locutora = !isDiaReyes && /vn18_\d{4}_/i.test(spotFullLabel);
+        const isCostaKayakOnce = !isDiaReyes && !isVn18Locutora && /especial_costa_kayak|especial\s*costa\s*kayak/i.test(spotFullLabel);
+        const isFotoSanta = !isDiaReyes && !isVn18Locutora && !isCostaKayakOnce && /foto_santa|foto\s*con\s*santa|regalo\s*sorpresa|navidad\s*en\s*familia/i.test(spotFullLabel);
+        const isGranVn2026 = !isDiaReyes && !isVn18Locutora && !isCostaKayakOnce && !isFotoSanta && /gran_venta_nocturna|gran\s*venta\s*nocturna|ruleta|pino|costa\s*kayak/i.test(spotFullLabel);
+        const isSantaOutlet = !isDiaReyes && !isVn18Locutora && !isCostaKayakOnce && !isFotoSanta && !isGranVn2026 && /santa_outlet|santa\s*se\s*volvi|carretes|550/i.test(spotFullLabel);
+        const isOutlet = !isDiaReyes && !isVn18Locutora && !isCostaKayakOnce && !isFotoSanta && !isGranVn2026 && !isSantaOutlet && /outlet/i.test(spotFullLabel);
+        const isCanaco = !isDiaReyes && !isVn18Locutora && !isCostaKayakOnce && !isFotoSanta && !isGranVn2026 && !isSantaOutlet && !isOutlet && /canaco|aveo|sorteo/i.test(spotFullLabel);
         if (badgeTextEl) {
-          badgeTextEl.textContent = isVn18Locutora
-            ? '🎙️🔴 TRANSMISIÓN ESPECIAL EN VIVO • VENTA NOCTURNA TERRAPESCA 2026'
-            : (isCostaKayakOnce
-              ? '🚣‍♂️🔥 ESPECIAL COSTA KAYAK • 30% DE DESCUENTO DE 8 A 9 PM'
-              : (isFotoSanta
-                ? '🎅📸 FOTO CON SANTA EN FAMILIA • VENTA NOCTURNA VIERNES 18 DIC'
-                : (isGranVn2026
-                  ? '🎄🌙 GRAN VENTA NOCTURNA TERRAPESCA 2026 • VIERNES 18 DIC DESDE 5 PM'
-                  : (isSantaOutlet
-                    ? '🎅🎣 ¡SANTA SE VOLVIÓ LOCO! • INAUGURACIÓN ZONA OUTLET 18 DIC'
-                    : (isOutlet
-                      ? '🏷️🎣 ZONA OUTLET TERRAPESCA LOS MOCHIS • HASTA 50% OFF'
-                      : (isCanaco ? '🎉🚗 GRAN SORTEO CANACO 2026 • EN VIVO' : '🌙🔥 VENTA NOCTURNA 18 DIC • 5 A 9 PM'))))));
+          badgeTextEl.textContent = isDiaReyes
+            ? '👑🎣 DÍA DE REYES EN TERRAPESCA • DEL 2 AL 6 DE ENERO (15% Y 20% OFF)'
+            : (isVn18Locutora
+              ? '🎙️🔴 TRANSMISIÓN ESPECIAL EN VIVO • VENTA NOCTURNA TERRAPESCA 2026'
+              : (isCostaKayakOnce
+                ? '🚣‍♂️🔥 ESPECIAL COSTA KAYAK • 30% DE DESCUENTO DE 8 A 9 PM'
+                : (isFotoSanta
+                  ? '🎅📸 FOTO CON SANTA EN FAMILIA • VENTA NOCTURNA VIERNES 18 DIC'
+                  : (isGranVn2026
+                    ? '🎄🌙 GRAN VENTA NOCTURNA TERRAPESCA 2026 • VIERNES 18 DIC DESDE 5 PM'
+                    : (isSantaOutlet
+                      ? '🎅🎣 ¡SANTA SE VOLVIÓ LOCO! • INAUGURACIÓN ZONA OUTLET 18 DIC'
+                      : (isOutlet
+                        ? '🏷️🎣 ZONA OUTLET TERRAPESCA LOS MOCHIS • HASTA 50% OFF'
+                        : (isCanaco ? '🎉🚗 GRAN SORTEO CANACO 2026 • EN VIVO' : '📻🌊 SPOT OFICIAL TERRAPESCA • EN VIVO')))))));
         }
         if (bannerEl) {
-          bannerEl.textContent = isVn18Locutora
-            ? '🔥 LOS MOCHIS · CULIACÁN · MAZATLÁN • ESTRENO ZONA OUTLET · PINO $550 · HORA ESTELAR KAYAKS 8–9 PM'
-            : (isCostaKayakOnce
-              ? '🚣‍♂️ TILAPIA · PARGO · DELFÍN · LOBINA · ORCA · RÓBALO · MARLIN CON PEDALES • ¡30% OFF!'
-              : (isFotoSanta
-                ? '🎅 ¡TÓMATE LA FOTO CON SANTA EN FAMILIA Y LLÉVATE UN REGALO SORPRESA!'
-                : (isGranVn2026
-                  ? '🎄 CARRETES $550 · 30% COSTA KAYAK (8–9 PM) · ZONA OUTLET · RULETA EN COMPRAS $1,000+'
-                  : (isSantaOutlet
-                    ? '🎣 CARRETES SPINNING 4000 SHIMANO · OKUMA · MARINE • ¡$550 PESITOS C/U!'
-                    : (isOutlet
-                      ? '🎣 VARAS · CARRETES · LÍNEAS · ACCESORIOS • PÁGINA WEB Y SUCURSAL LOS MOCHIS'
-                      : (isCanaco
-                        ? '🚗 ¡SOLICITA TU BOLETO EN CADA COMPRA! • SORTEO 18 FEB 2027'
-                        : '🌙 CAÑAS · KAYAKS · SEÑUELOS · PESCA COMERCIAL • ¡PIDE TU BOLETO CANACO!'))))));
+          bannerEl.textContent = isDiaReyes
+            ? '👑 COMBOS INFANTILES DESDE $399 · JUVENILES DESDE $459 · CAJAS DESDE $199 · CHALECOS Y REMOS INFANTILES'
+            : (isVn18Locutora
+              ? '🔥 LOS MOCHIS · CULIACÁN · MAZATLÁN • ESTRENO ZONA OUTLET · PINO $550 · HORA ESTELAR KAYAKS 8–9 PM'
+              : (isCostaKayakOnce
+                ? '🚣‍♂️ TILAPIA · PARGO · DELFÍN · LOBINA · ORCA · RÓBALO · MARLIN CON PEDALES • ¡30% OFF!'
+                : (isFotoSanta
+                  ? '🎅 ¡TÓMATE LA FOTO CON SANTA EN FAMILIA Y LLÉVATE UN REGALO SORPRESA!'
+                  : (isGranVn2026
+                    ? '🎄 CARRETES $550 · 30% COSTA KAYAK (8–9 PM) · ZONA OUTLET · RULETA EN COMPRAS $1,000+'
+                    : (isSantaOutlet
+                      ? '🎣 CARRETES SPINNING 4000 SHIMANO · OKUMA · MARINE • ¡$550 PESITOS C/U!'
+                      : (isOutlet
+                        ? '🎣 VARAS · CARRETES · LÍNEAS · ACCESORIOS • PÁGINA WEB Y SUCURSAL LOS MOCHIS'
+                        : (isCanaco
+                          ? '🚗 ¡SOLICITA TU BOLETO EN CADA COMPRA! • SORTEO 18 FEB 2027'
+                          : '🌊 CAÑAS · KAYAKS · SEÑUELOS · PESCA COMERCIAL • ¡PIDE TU BOLETO CANACO!')))))));
           bannerEl.style.background = 'linear-gradient(90deg,rgba(255,190,26,0.28),rgba(16,185,129,0.22))';
           bannerEl.style.borderColor = 'rgba(255,190,26,0.9)';
           bannerEl.style.color = '#fef08a';
@@ -1539,21 +1544,23 @@
         }
         if (titleEl) titleEl.textContent = (track.name || 'Spot Oficial Terrapesca').replace(/^📢\s*/, '');
         if (artistEl) {
-          artistEl.textContent = isVn18Locutora
-            ? 'En Vivo Venta Nocturna Terrapesca 2026 • Los Mochis · Culiacán · Mazatlán · terrapesca.com'
-            : (isCostaKayakOnce
-              ? 'De 8:00 a 9:00 PM en Terrapesca • Si tu modelo no está en tienda, apártalo hoy con 30% OFF y entrega en Enero'
-              : (isFotoSanta
-                ? 'Este Viernes 18 de Diciembre en la Venta Nocturna • Terrapesca: Una Navidad en Familia'
-                : (isGranVn2026
-                  ? 'Viernes 18 de Diciembre desde las 5:00 PM • Música, Baile, Premios, Ruleta y Grandes Ahorros'
-                  : (isSantaOutlet
-                    ? 'Este Viernes 18 de Diciembre • ¡Corre a Terrapesca Los Mochis! Pesca más y gasta menos'
-                    : (isOutlet
-                      ? '¡Pesca más, gasta menos! • Compra en web o en sucursal Terrapesca Los Mochis'
-                      : (isCanaco
-                        ? '1er Premio: Automóvil Chevrolet Aveo 2026 + Más de 30 Premios • Equipa tu aventura'
-                        : 'Este 18 de Diciembre de 5:00 a 9:00 PM • Terrapesca: Equipa tu aventura'))))));
+          artistEl.textContent = isDiaReyes
+            ? 'Del 2 al 6 de Enero • Te entregamos su primera caña armada y lista para pescar juntos • Ahora le toca a los más pequeños'
+            : (isVn18Locutora
+              ? 'En Vivo Venta Nocturna Terrapesca 2026 • Los Mochis · Culiacán · Mazatlán · terrapesca.com'
+              : (isCostaKayakOnce
+                ? 'De 8:00 a 9:00 PM en Terrapesca • Si tu modelo no está en tienda, apártalo hoy con 30% OFF y entrega en Enero'
+                : (isFotoSanta
+                  ? 'Este Viernes 18 de Diciembre en la Venta Nocturna • Terrapesca: Una Navidad en Familia'
+                  : (isGranVn2026
+                    ? 'Viernes 18 de Diciembre desde las 5:00 PM • Música, Baile, Premios, Ruleta y Grandes Ahorros'
+                    : (isSantaOutlet
+                      ? 'Este Viernes 18 de Diciembre • ¡Corre a Terrapesca Los Mochis! Pesca más y gasta menos'
+                      : (isOutlet
+                        ? '¡Pesca más, gasta menos! • Compra en web o en sucursal Terrapesca Los Mochis'
+                        : (isCanaco
+                          ? '1er Premio: Automóvil Chevrolet Aveo 2026 + Más de 30 Premios • Equipa tu aventura'
+                          : 'Terrapesca • La pasión nos une • Equipa tu aventura')))))));
         }
         if (coverEl) coverEl.src = TP_FALLBACK_COVER;
         if (playerCard) {
@@ -2620,7 +2627,13 @@
       try {
         setTvVolume(_tvMasterVol);
         SPOTS = [];
-        CUSTOM_SPOTS = TV_EXPLOSIVE_SPOTS;
+        try {
+          const spResp = await fetch('/api/spots');
+          const spList = await spResp.json();
+          CUSTOM_SPOTS = (Array.isArray(spList) && spList.length) ? spList : TV_EXPLOSIVE_SPOTS;
+        } catch (_) {
+          CUSTOM_SPOTS = TV_EXPLOSIVE_SPOTS;
+        }
         renderNav();
 
         // Conectar WebSocket con Radio Terrapesca

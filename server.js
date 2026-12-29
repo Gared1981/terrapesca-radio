@@ -1383,17 +1383,34 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // ── Estado en vivo de DJ Rodo (Hora Exacta + Clima en Tiempo Real + Spots CANACO 2026) ──
+  // ── Estado en vivo de DJ Rodo (Hora Exacta + Clima en Tiempo Real + Spots Activos y Programados) ──
   if (req.url.startsWith('/api/rodo/live-status') && req.method === 'GET') {
     _fetchLiveSinaloaWeather().then(wx => {
-      const info = _horaExactaSinaloa(new Date());
+      const now = Date.now();
+      const info = _horaExactaSinaloa(new Date(now));
+      const allSpots = (customSpots && customSpots.length ? customSpots : OFFICIAL_CAMPAIGN_SPOTS);
+      const activeNow = _getActiveCampaignSpotsPool(now);
+      const scheduledPending = allSpots.filter(s => s && s.startAtMs && now < s.startAtMs).map(s => ({
+        id: s.id,
+        name: s.name,
+        duration: s.duration,
+        startAtMs: s.startAtMs,
+        startAtSinaloa: new Intl.DateTimeFormat('es-MX', {
+          timeZone: 'America/Mazatlan',
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+        }).format(new Date(s.startAtMs)),
+        secondsUntilActivation: Math.round((s.startAtMs - now) / 1000),
+        fileExists: fs.existsSync(path.join(__dirname, 'public', String(s.url || '').split('?')[0]))
+      }));
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
       res.end(JSON.stringify({
         ok: true,
         promoSpotsDisabled: PROMO_SPOTS_DISABLED,
         sinaloaTime: info,
         weather: wx,
-        activeCampaignSpots: (customSpots && customSpots.length ? customSpots : OFFICIAL_CAMPAIGN_SPOTS).map(s => ({ id: s.id, name: s.name, duration: s.duration })),
+        activeCampaignSpots: activeNow.map(s => ({ id: s.id, name: s.name, duration: s.duration })),
+        scheduledPendingSpots: scheduledPending,
         rodoCapsulesCount: _getNonTimeRodoCapsules().length
       }));
     }).catch(err => {
@@ -1412,6 +1429,9 @@ const server = http.createServer((req, res) => {
         if (fs.existsSync(spFile)) list = JSON.parse(fs.readFileSync(spFile, 'utf8')) || [];
       } catch (_) {}
       list = _ensureOfficialSpots(_purgeBuenFinSpots(list));
+      if (!req.url.includes('includeScheduled=1')) {
+        list = _filterActiveSpotsBySchedule(list, Date.now());
+      }
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
       res.end(JSON.stringify(list));
       return;
@@ -2799,7 +2819,15 @@ function _pickRandomRodoPrerecordedTrack() {
 }
 
 const PROMO_SPOTS_DISABLED = false;
+const DIA_REYES_START_AT_MS = 1798561800000; // Martes 29/12/2026 09:30:00 AM America/Mazatlan (Sinaloa)
 const OFFICIAL_CAMPAIGN_SPOTS = [
+  {
+    id: 'spot_dia_reyes_2027',
+    name: '👑🎣 Día de Reyes en Terrapesca — Combos Infantiles y Juveniles (15% y 20% OFF)',
+    url: '/spots/spot_dia_reyes_2027.mp3',
+    duration: 48,
+    startAtMs: DIA_REYES_START_AT_MS
+  },
   {
     id: 'spot_sorteo_canaco_1',
     name: '🚗🎉 Gran Sorteo CANACO 2026 — ¡Estrena un Chevrolet Aveo 2026!',
@@ -2817,12 +2845,27 @@ let _campaignSpotIdx = 0;
 let _spotBagQueue = [];
 let _isFirstSpotBag = true;
 
+function _filterActiveSpotsBySchedule(list, nowMs) {
+  const now = nowMs || Date.now();
+  return (Array.isArray(list) ? list : []).filter(s => {
+    if (!s) return false;
+    if (s.startAtMs && now < Number(s.startAtMs)) return false;
+    if (s.endAtMs && now > Number(s.endAtMs)) return false;
+    return true;
+  });
+}
+
+function _getActiveCampaignSpotsPool(nowMs) {
+  const base = (customSpots && customSpots.length > 0) ? customSpots : OFFICIAL_CAMPAIGN_SPOTS;
+  return _filterActiveSpotsBySchedule(base, nowMs);
+}
+
 function _ensureOfficialSpots(list) {
   const base = Array.isArray(list) ? list.slice() : [];
   for (let i = OFFICIAL_CAMPAIGN_SPOTS.length - 1; i >= 0; i--) {
     const off = OFFICIAL_CAMPAIGN_SPOTS[i];
-    const exists = base.some(s => s && (s.id === off.id || s.url === off.url));
-    if (!exists) {
+    const existing = base.find(s => s && (s.id === off.id || s.url === off.url));
+    if (!existing) {
       base.unshift({
         id: off.id,
         name: off.name,
@@ -2830,8 +2873,11 @@ function _ensureOfficialSpots(list) {
         mime: 'audio/mpeg',
         url: off.url,
         b64: '',
-        duration: off.duration
+        duration: off.duration,
+        startAtMs: off.startAtMs || undefined
       });
+    } else if (off.startAtMs && !existing.startAtMs) {
+      existing.startAtMs = off.startAtMs;
     }
   }
   return base;
@@ -3019,22 +3065,34 @@ function _spotKey(s) {
 }
 
 function _pickRandomCampaignSpot(pool) {
-  if (!Array.isArray(pool) || !pool.length) return OFFICIAL_CAMPAIGN_SPOTS[0];
+  if (!Array.isArray(pool) || !pool.length) return OFFICIAL_CAMPAIGN_SPOTS[1] || OFFICIAL_CAMPAIGN_SPOTS[0];
   if (pool.length === 1) return pool[0];
 
   const validKeys = new Set(pool.map(_spotKey));
   _spotBagQueue = _spotBagQueue.filter(s => validKeys.has(_spotKey(s)));
 
   if (!_spotBagQueue.length) {
-    let bag = _cryptoShuffle(pool);
-    if (_lastSpotPlayedKey && bag.length > 1 && _spotKey(bag[0]) === _lastSpotPlayedKey) {
-      const swapIdx = crypto.randomInt(1, bag.length);
-      const tmp = bag[0];
-      bag[0] = bag[swapIdx];
-      bag[swapIdx] = tmp;
+    const reyesSpot = pool.find(s => s && s.id === 'spot_dia_reyes_2027');
+    const otherSpots = pool.filter(s => s && s.id !== 'spot_dia_reyes_2027');
+    let bag;
+    if (reyesSpot && otherSpots.length >= 2) {
+      // Intercalar Día de Reyes con los spots existentes (50%/50% de presencia durante todo el día sin repetirse seguido)
+      const shOthers = _cryptoShuffle(otherSpots);
+      bag = [reyesSpot, shOthers[0], reyesSpot, ...shOthers.slice(1)];
+      if (_lastSpotPlayedKey && _spotKey(bag[0]) === _lastSpotPlayedKey) {
+        bag.push(bag.shift());
+      }
+    } else {
+      bag = _cryptoShuffle(pool);
+      if (_lastSpotPlayedKey && bag.length > 1 && _spotKey(bag[0]) === _lastSpotPlayedKey) {
+        const swapIdx = crypto.randomInt(1, bag.length);
+        const tmp = bag[0];
+        bag[0] = bag[swapIdx];
+        bag[swapIdx] = tmp;
+      }
     }
     _spotBagQueue = bag;
-    console.log('[24/7 Mazo de Spots] Nuevo orden aleatorio de ' + bag.length + ' spots diferentes:', bag.map(s => s.id || s.name).join(' → '));
+    console.log('[24/7 Mazo de Spots] Nuevo ciclo mezclado (' + bag.length + ' turnos):', bag.map(s => s.id || s.name).join(' → '));
   }
 
   const chosen = _spotBagQueue.shift();
@@ -3069,7 +3127,11 @@ function _consumeOneTimeCostaKayakSpot() {
 
 function _apLaunchCommercialSpot(opts = {}) {
   const playCurrentIdxAfter = !!opts.playCurrentIdxAfter;
-  const activePool = (customSpots && customSpots.length > 0) ? customSpots : OFFICIAL_CAMPAIGN_SPOTS;
+  const activePool = _getActiveCampaignSpotsPool(Date.now());
+  if (!opts.forcedSpot && !activePool.length) {
+    _apAdvanceNextTrack({ rodoOverIntro: true });
+    return;
+  }
   const sp = opts.forcedSpot || _pickRandomCampaignSpot(activePool);
   let b64 = sp.b64 || '';
   if (!b64 && sp.url && sp.url.startsWith('/')) {
@@ -3127,11 +3189,11 @@ function _apLaunchCommercialSpot(opts = {}) {
 
 function _apPlayInterventionThenAdvance() {
   _rodoRotationStep++;
-  // Alternancia dinámica estilo radio FM:
-  // ~65% Intervención en vivo de Rodo sobre la intro (Hora Exacta en tiempo real / Clima en vivo / Consejos de Pesca / ID Estación, sin pausar ni cortar música)
-  // ~35% Spot Oficial del Gran Sorteo CANACO 2026 entre canciones
-  const activeSpots = (customSpots && customSpots.length > 0) ? customSpots : OFFICIAL_CAMPAIGN_SPOTS;
-  if (!activeSpots.length || (_rodoRotationStep % 3 !== 0 && crypto.randomInt(0, 100) < 65)) {
+  // Alternancia balanceada 50/50 durante todo el día:
+  // ~50% Spot Oficial (Día de Reyes mezclado con Gran Sorteo CANACO 2026) entre canciones para que dé vueltas varias veces al día
+  // ~50% Intervención en vivo de Rodo sobre la intro (Hora Exacta en tiempo real / Clima en vivo / Consejos de Pesca)
+  const activeSpots = _getActiveCampaignSpotsPool(Date.now());
+  if (!activeSpots.length || (_rodoRotationStep % 2 === 1 && crypto.randomInt(0, 100) < 85)) {
     _apAdvanceNextTrack({ rodoOverIntro: true });
     return;
   }
@@ -3852,9 +3914,66 @@ function _fireClosing9pmSetlist() {
   _apBroadcast({ instantStart: true });
 }
 
+// ── ACTIVADOR PUNTUAL DE CAMPAÑA DÍA DE REYES (MARTES 29 DIC 2026 · 9:30:00 AM SINALOA) ──
+const REYES_930_DEBUT_FILE = path.join(__dirname, '.reyes_930am_29dic_fired');
+let _reyes930DebutFired = fs.existsSync(REYES_930_DEBUT_FILE);
+
+const _reyesScheduleInterval = setInterval(() => {
+  try {
+    const now = Date.now();
+    if (!_reyes930DebutFired && now >= DIA_REYES_START_AT_MS) {
+      _reyes930DebutFired = true;
+      try { fs.writeFileSync(REYES_930_DEBUT_FILE, String(now)); } catch (_) {}
+      _spotBagQueue = []; // Forzar reconstrucción del mazo incluyendo Día de Reyes desde este instante
+      const activeList = _getActiveCampaignSpotsPool(now);
+      broadcast({ type: 'SPOTS_LIBRARY_UPDATE', spots: activeList });
+
+      // Si estamos cerca de las 9:30 AM (ventana de estreno de 10 minutos), lanzar de inmediato la 1ra vuelta de estreno al aire
+      if (now <= DIA_REYES_START_AT_MS + 10 * 60 * 1000) {
+        const reyesDef = activeList.find(s => s && s.id === 'spot_dia_reyes_2027') || OFFICIAL_CAMPAIGN_SPOTS[0];
+        let b64 = '';
+        try {
+          const pFile = path.join(__dirname, 'public', 'spots', 'spot_dia_reyes_2027.mp3');
+          if (fs.existsSync(pFile)) b64 = fs.readFileSync(pFile).toString('base64');
+        } catch (_) {}
+        const debutTrack = {
+          type: 'spot',
+          id: 'spot_dia_reyes_2027',
+          spot_id: 'dia_reyes_2027',
+          isRodo: false,
+          advanceAfter: false,
+          bed: 'none',
+          name: reyesDef.name,
+          url: '/spots/spot_dia_reyes_2027.mp3?v=1',
+          b64,
+          mime: 'audio/mpeg',
+          duration: 48
+        };
+        clearTimeout(autopilot.rodoIntroTimer);
+        radioState.activeSpot = debutTrack;
+        radioState.activeSpotStartedAt = now;
+        _lastSpotPlayedKey = _spotKey(reyesDef);
+        if (autopilot.on) {
+          const extraMs = 51 * 1000;
+          const remMs = Math.max(10000, (autopilot.trackEndsAt || (now + 30000)) - now) + extraMs;
+          radioState.lastUpdate = (radioState.lastUpdate || now) + extraMs;
+          _scheduleAutopilotTrackEnd(remMs);
+        }
+        setTimeout(() => {
+          if (radioState.activeSpot === debutTrack) radioState.activeSpot = null;
+        }, 50000);
+        console.log('[Campaña Día de Reyes 9:30 AM] 👑🎣 ESTRENO PUNTUAL AL AIRE Y ENTRADA A ROTACIÓN CONTINUA');
+        broadcast({ type: 'SPOT', track: debutTrack });
+        if (streamClients.size > 0) startStreamTrack(debutTrack);
+      }
+    }
+  } catch (_) {}
+}, 1000);
+
 wss.on('close', () => {
   clearInterval(_wsHeartbeat);
   clearInterval(_apGuardianInterval);
+  clearInterval(_reyesScheduleInterval);
 });
 
 server.listen(PORT, () => {
