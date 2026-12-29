@@ -1466,12 +1466,19 @@
       const coverEl = document.getElementById('stTrackCover');
 
       if (rodo) {
-        // ⚡ LOCUCIÓN EN VIVO (HORA EXACTA): DUCKING FM SUAVE (La canción actual NUNCA se detiene ni se brinca; baja al 18% de cama musical)
+        // ⚡ LOCUCIÓN EN VIVO (HORA EXACTA / CLIMA EN VIVO / CONSEJOS DE PESCA): DUCKING FM SUAVE (La canción actual NUNCA se detiene ni se brinca; baja al 18% de cama musical)
         duckYT(700, Math.max(12, Math.round(_tvMasterVol * 0.18)));
-        if (badgeTextEl) badgeTextEl.textContent = '⚡ HORA EXACTA • RADIO TERRAPESCA';
+        const rName = String(track.name || '');
+        const isClima = /clima|temperatura|°c|grados/i.test(rName);
+        const isConsejo = /consejo|mantenimiento|seguridad|señuelo|nudo|altamar/i.test(rName);
+        if (badgeTextEl) {
+          badgeTextEl.textContent = isClima
+            ? '🌤️🌡️ CLIMA Y CONDICIONES EN VIVO • RADIO TERRAPESCA'
+            : (isConsejo ? '🎣🎙️ CONSEJO DE PESCA • RADIO TERRAPESCA' : '⚡🕒 HORA EXACTA EN TIEMPO REAL • RADIO TERRAPESCA');
+        }
         if (bannerEl) {
-          const cleanLabel = String(track.name || 'Radio Terrapesca en vivo').replace(/dj\s*rodo|rodo/ig, 'Radio Terrapesca');
-          bannerEl.textContent = cleanLabel.includes('⚡') ? cleanLabel : ('⚡ ' + cleanLabel);
+          const cleanLabel = rName.replace(/dj\s*rodo|rodo/ig, 'Radio Terrapesca') || 'Radio Terrapesca en vivo';
+          bannerEl.textContent = cleanLabel;
           bannerEl.style.background = 'linear-gradient(90deg,rgba(255,190,26,0.26),rgba(249,115,22,0.18))';
           bannerEl.style.borderColor = 'rgba(255,190,26,0.85)';
           bannerEl.style.color = '#fde047';
@@ -2558,7 +2565,7 @@
     function updateNextSpotNotice() {
       const noticeEl = document.getElementById('stNextSpotNotice');
       if (!noticeEl) return;
-      noticeEl.innerHTML = `📡 En vivo: <strong>Cañas · Kayaks · Señuelos · Pesca Comercial · 🚗 Sorteo CANACO 2026 · 🌙 Venta Nocturna 18 Dic</strong>`;
+      noticeEl.innerHTML = `📡 En vivo: <strong>Cañas · Kayaks · Señuelos · Pesca Comercial · 🚗 Gran Sorteo CANACO 2026 · 🌤️ Clima y Hora en Tiempo Real</strong>`;
     }
 
     function toggleInterval() {
@@ -2604,7 +2611,10 @@
       });
     }
 
-    const TV_EXPLOSIVE_SPOTS = [];
+    const TV_EXPLOSIVE_SPOTS = [
+      { name: '🚗🎉 Gran Sorteo CANACO 2026 — ¡Estrena un Chevrolet Aveo 2026!', label: '🚗 Sorteo CANACO #1', url: '/spots/spot_sorteo_canaco_1.mp3', duration: 47 },
+      { name: '🎁✨ Tu Compra Tiene Premio — Gran Sorteo CANACO 2026', label: '🎁 Sorteo CANACO #2', url: '/spots/spot_sorteo_canaco_2.mp3', duration: 49 }
+    ];
 
     async function loadSpots() {
       try {

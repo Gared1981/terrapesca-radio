@@ -1383,40 +1383,23 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // ── Estado en vivo de intervenciones programadas por horario exacto (Venta Nocturna 18 Dic) ──
-  if (req.url.startsWith('/api/spots/timed-schedule') && req.method === 'GET') {
-    const now = Date.now();
-    const mazNow = new Intl.DateTimeFormat('es-MX', {
-      timeZone: 'America/Mazatlan',
-      year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-    }).format(new Date(now));
-    const items = TIMED_VN18_INTERVENTIONS.map(it => {
-      const pFile = path.join(__dirname, 'public', 'spots', it.file);
-      return {
-        id: it.id,
-        displayTime: it.displayTime,
-        name: it.name,
-        duration: it.duration,
-        fireAtMs: it.fireAtMs,
-        secondsRemaining: Math.round((it.fireAtMs - now) / 1000),
-        fired: _firedTimedInterventions.has(it.id),
-        fileExists: fs.existsSync(pFile)
-      };
+  // ── Estado en vivo de DJ Rodo (Hora Exacta + Clima en Tiempo Real + Spots CANACO 2026) ──
+  if (req.url.startsWith('/api/rodo/live-status') && req.method === 'GET') {
+    _fetchLiveSinaloaWeather().then(wx => {
+      const info = _horaExactaSinaloa(new Date());
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+      res.end(JSON.stringify({
+        ok: true,
+        promoSpotsDisabled: PROMO_SPOTS_DISABLED,
+        sinaloaTime: info,
+        weather: wx,
+        activeCampaignSpots: (customSpots && customSpots.length ? customSpots : OFFICIAL_CAMPAIGN_SPOTS).map(s => ({ id: s.id, name: s.name, duration: s.duration })),
+        rodoCapsulesCount: _getNonTimeRodoCapsules().length
+      }));
+    }).catch(err => {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err && err.message }));
     });
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-    res.end(JSON.stringify({
-      serverNowMs: now,
-      sinaloaNow: mazNow,
-      promoSpotsDisabled: true,
-      closing9pm: {
-        fireAtMs: CLOSING_9PM_FIRE_AT_MS,
-        secondsRemaining: Math.round((CLOSING_9PM_FIRE_AT_MS - now) / 1000),
-        fired: _closing9pmFired,
-        tracks: CLOSING_9PM_TRACKS
-      },
-      items
-    }));
     return;
   }
 
@@ -2425,10 +2408,10 @@ let _lastRodoFilePicked = '';
 let _lastSpotPlayedKey = ''; // Evita repetir el mismo spot dos veces seguidas en selección aleatoria
 let _apHistory = []; // Registro de canciones recientes para evitar repeticiones
 
-// Purga automática de todos los spots de promociones (Buen Fin, Venta Nocturna, Outlet, CANACO)
+// Purga automática de spots vencidos (Buen Fin, Venta Nocturna 18 Dic, Santa 18 Dic), conservando Gran Sorteo CANACO 2026
 function _purgeBuenFinSpots(list) {
   if (!Array.isArray(list)) return [];
-  const bfRegex = /buen\s*fin|alianza\s*shimano|termos\s*hieleras|spot_venta_nocturna|6\s*a\s*10\s*pm|de\s*6\s*a\s*10|spot_foto_santa|spot_gran_venta_nocturna|spot_santa_outlet|spot_zona_outlet|spot_sorteo_canaco|especial_costa_kayak|vn18_/i;
+  const bfRegex = /buen\s*fin|alianza\s*shimano|termos\s*hieleras|spot_venta_nocturna|6\s*a\s*10\s*pm|de\s*6\s*a\s*10|spot_foto_santa|spot_gran_venta_nocturna|spot_santa_outlet|especial_costa_kayak|vn18_/i;
   return list.filter(s => {
     if (!s) return false;
     const label = `${s.id || ''} ${s.name || ''} ${s.url || ''}`;
@@ -2649,22 +2632,96 @@ function _horaExactaSinaloa(dateObj) {
   };
 }
 
-let _rodoExactTimeCache = { hhmm: '', track: null };
-let _rodoTimeTemplateIdx = 0;
+// ── CLIMA EN TIEMPO REAL SINALOA (Los Mochis · Culiacán · Mazatlán vía Open-Meteo, caché 20 min) ──
+let _liveWeatherCache = { ts: 0, data: null };
 
-async function _synthesizeRodoExactTimeClip() {
+function _wmoCodeToSpanish(code) {
+  const c = Number(code) || 0;
+  if (c === 0) return 'cielo despejado';
+  if (c === 1) return 'cielo mayormente despejado';
+  if (c === 2) return 'cielo parcialmente nublado';
+  if (c === 3) return 'cielo nublado';
+  if (c === 45 || c === 48) return 'neblina costera';
+  if (c >= 51 && c <= 57) return 'llovizna ligera';
+  if (c >= 61 && c <= 67) return 'lluvia';
+  if (c >= 80 && c <= 82) return 'chubascos aislados';
+  if (c >= 95) return 'actividad eléctrica';
+  return 'buen clima';
+}
+
+async function _fetchLiveSinaloaWeather() {
+  if (_liveWeatherCache.data && (Date.now() - _liveWeatherCache.ts) < 20 * 60 * 1000) {
+    return _liveWeatherCache.data;
+  }
+  try {
+    const r = await _httpsReqText(
+      'https://api.open-meteo.com/v1/forecast?latitude=25.79,24.80,23.24&longitude=-108.99,-107.39,-106.41&current=temperature_2m,wind_speed_10m,weather_code&timezone=America%2FMazatlan',
+      { timeout: 6500 }
+    );
+    const arr = JSON.parse(r.body);
+    if (Array.isArray(arr) && arr.length >= 3) {
+      const parseCity = (obj, name, coast) => ({
+        city: name,
+        coast,
+        tempC: Math.round(Number(obj?.current?.temperature_2m) || 25),
+        windKmh: Math.round(Number(obj?.current?.wind_speed_10m) || 10),
+        sky: _wmoCodeToSpanish(obj?.current?.weather_code)
+      });
+      const out = {
+        mochis: parseCity(arr[0], 'Los Mochis', 'Topolobampo'),
+        culiacan: parseCity(arr[1], 'Culiacán', 'Altata'),
+        mazatlan: parseCity(arr[2], 'Mazatlán', 'Mazatlán'),
+        fetchedAt: Date.now()
+      };
+      _liveWeatherCache = { ts: Date.now(), data: out };
+      return out;
+    }
+  } catch (e) {
+    console.warn('[Clima En Vivo] Fallback caché:', e && e.message);
+  }
+  return _liveWeatherCache.data;
+}
+
+let _rodoExactTimeCache = { key: '', track: null };
+let _rodoTimeTemplateIdx = 0;
+let _rodoWeatherTemplateIdx = 0;
+let _rodoCategoryBag = [];
+let _lastRodoCategory = '';
+let _rodoCapsuleBag = [];
+let _lastRodoCapsuleFile = '';
+
+async function _synthesizeRodoLiveCapsule(mode) {
   const info = _horaExactaSinaloa(new Date(Date.now() + 4000));
-  if (_rodoExactTimeCache.hhmm === info.hhmm && _rodoExactTimeCache.track) {
+  const wx = (mode === 'clima_vivo' || mode === 'hora_y_clima') ? await _fetchLiveSinaloaWeather() : null;
+  const cacheKey = `${mode}:${info.hhmm}`;
+  if (_rodoExactTimeCache.key === cacheKey && _rodoExactTimeCache.track) {
     return _rodoExactTimeCache.track;
   }
 
-  // Locución comercial enérgica SIN mencionar "Rodo": Hora exacta + Cañas, Kayaks, Señuelos, Pesca Comercial + Boleto Sorteo CANACO 2026 + Expectativa Venta Nocturna 18 Dic (5 a 9 PM)
-  const templates = [
-    `¡Costa Kayaks presenta la hora exacta en Radio Terrapesca: son ${info.phrase}! ¡Equípate en cañas, kayaks, señuelos y pesca comercial, y recuerda solicitar tu boleto en cada compra para el Gran Sorteo CANACO dos mil veintiséis por un Chevrolet Aveo dos mil veintiséis! ¡Terrapesca: equipa tu aventura!`,
-    `¡Marcamos la hora exacta en Radio Terrapesca: son ${info.phrase}! ¡Aparta la fecha para este dieciocho de diciembre, de cinco de la tarde a nueve de la noche, en nuestra espectacular Venta Nocturna, y pide siempre tu boleto en cada compra para el Gran Sorteo CANACO dos mil veintiséis! ¡Equipa tu aventura!`,
-    `¡La hora exacta con Costa Kayaks en Radio Terrapesca: son ${info.phrase}! ¡Ven por lo mejor en cañas, kayaks, señuelos y pesca comercial! ¡Participa en el Gran Sorteo CANACO dos mil veintiséis este dieciocho de febrero y prepárate para la Venta Nocturna este dieciocho de diciembre de cinco a nueve de la noche!`
-  ];
-  const script = templates[(_rodoTimeTemplateIdx++) % templates.length];
+  let script = '';
+  let titleName = '';
+
+  if (mode === 'clima_vivo' && wx) {
+    const m = wx.mochis, c = wx.culiacan, z = wx.mazatlan;
+    const wxTemplates = [
+      `¡Reporte del clima y pesca en vivo en Radio Terrapesca! Siendo ${info.phrase}, en Los Mochis y Topolobampo tenemos ${m.tempC} grados con ${m.sky} y viento de ${m.windKmh} kilómetros por hora; en Culiacán y Altata ${c.tempC} grados con ${c.sky}; y en el puerto de Mazatlán ${z.tempC} grados con ${z.sky}. ¡Excelente jornada para equipar tus cañas, kayaks y señuelos en Terrapesca!`,
+      `¡Condiciones del tiempo en vivo para tu próxima salida al agua! En Los Mochis marcamos ${m.tempC} grados con ${m.sky}; Culiacán registra ${c.tempC} grados; y Mazatlán disfruta de ${z.tempC} grados con vientos de ${z.windKmh} kilómetros por hora. ¡Recuerda solicitar tu boleto en cada compra para el Gran Sorteo CANACO dos mil veintiséis por un Chevrolet Aveo dos mil veintiséis!`
+    ];
+    script = wxTemplates[(_rodoWeatherTemplateIdx++) % wxTemplates.length];
+    titleName = `🌤️ Radio Terrapesca — Clima en Vivo (Mochis ${m.tempC}°C · Culiacán ${c.tempC}°C · Mazatlán ${z.tempC}°C)`;
+  } else if (mode === 'hora_y_clima' && wx) {
+    const m = wx.mochis, c = wx.culiacan, z = wx.mazatlan;
+    script = `¡Costa Kayaks presenta la hora exacta y el clima en Radio Terrapesca: son ${info.phrase}! Tenemos ${m.tempC} grados en Los Mochis, ${c.tempC} grados en Culiacán y ${z.tempC} grados en Mazatlán. ¡Pasa por tus cañas, kayaks, señuelos y pesca comercial, y pide tu boleto del Gran Sorteo CANACO dos mil veintiséis este dieciocho de febrero! ¡Equipa tu aventura!`;
+    titleName = `⚡🌤️ Hora Exacta (${info.display}) y Clima en Vivo (${m.tempC}°C / ${c.tempC}°C / ${z.tempC}°C)`;
+  } else {
+    const templates = [
+      `¡Costa Kayaks presenta la hora exacta en Radio Terrapesca: son ${info.phrase}! ¡Equípate en cañas, kayaks, señuelos y pesca comercial, y recuerda solicitar tu boleto en cada compra para el Gran Sorteo CANACO dos mil veintiséis por un Chevrolet Aveo dos mil veintiséis! ¡Terrapesca: equipa tu aventura!`,
+      `¡Marcamos la hora en tiempo real en Radio Terrapesca: son exactamente ${info.phrase}! ¡Te acompañamos con la mejor música en Los Mochis, Culiacán y Mazatlán! ¡Recuerda que en cada compra participas en el Gran Sorteo CANACO dos mil veintiséis este dieciocho de febrero por un automóvil Chevrolet Aveo dos mil veintiséis y más de treinta premios!`,
+      `¡La hora exacta con Costa Kayaks en Radio Terrapesca: son ${info.phrase}! ¡Ven por lo mejor en cañas, kayaks, señuelos y pesca comercial en tienda o en terrapesca punto com, y no olvides pedir tu boleto para el Gran Sorteo CANACO dos mil veintiséis! ¡La pasión nos une!`
+    ];
+    script = templates[(_rodoTimeTemplateIdx++) % templates.length];
+    titleName = `⚡ Radio Terrapesca — Hora Exacta (${info.display})`;
+  }
 
   const buf = await _synthesizeNeuralMp3(script);
   if (!buf || buf.length < 2000) return null;
@@ -2677,25 +2734,85 @@ async function _synthesizeRodoExactTimeClip() {
     liveUrl = `/rodo/rodo_hora_live.mp3?t=${Date.now()}`;
   } catch (_) {}
 
-  const estSecs = Math.max(12, Math.min(22, Math.round(script.split(/\s+/).length / 2.7)));
+  const estSecs = Math.max(12, Math.min(28, Math.round(script.split(/\s+/).length / 2.65)));
   const track = {
     type: 'spot',
     isRodo: true,
     overMusic: true,
-    name: `⚡ Radio Terrapesca — Hora Exacta (${info.display})`,
+    name: titleName,
     script,
     url: liveUrl,
     b64: buf.toString('base64'),
     mime: 'audio/mpeg',
     duration: estSecs
   };
-  _rodoExactTimeCache = { hhmm: info.hhmm, track };
-  console.log(`[Hora Exacta En Vivo] Generada: ${info.display} ("${info.phrase}", ~${estSecs}s)`);
+  _rodoExactTimeCache = { key: cacheKey, track };
+  console.log(`[DJ Rodo En Vivo - ${mode}] Generada: ${titleName} (~${estSecs}s)`);
   return track;
 }
 
-const PROMO_SPOTS_DISABLED = true;
-const OFFICIAL_CAMPAIGN_SPOTS = [];
+function _getNonTimeRodoCapsules() {
+  const rodoDir = path.join(__dirname, 'public', 'rodo');
+  const candidates = [
+    { file: 'rodo_consejo_mar.mp3', name: '🎣🎙️ Consejo de Pesca — Navegación y Altamar', duration: 20 },
+    { file: 'rodo_tip_carretes.mp3', name: '🎣🎙️ Consejo Terrapesca — Mantenimiento de Carretes', duration: 25 },
+    { file: 'rodo_tip_kayak.mp3', name: '🚣‍♂️🎙️ Consejo Costa Kayaks — Seguridad en Kayak', duration: 21 },
+    { file: 'rodo_tip_lineas.mp3', name: '🎣🎙️ Consejo de Pesca — Líneas y Nudos', duration: 22 },
+    { file: 'rodo_tip_senuelos.mp3', name: '🎣🎙️ Consejo de Pesca — Selección de Señuelos', duration: 24 },
+    { file: 'rodo_id_estacion_1.mp3', name: '📻🌊 Radio Terrapesca 24/7 — Señal Oficial', duration: 18 },
+    { file: 'rodo_id_estacion_2.mp3', name: '📻🌊 Radio Terrapesca 24/7 — Equipa tu Aventura', duration: 17 }
+  ];
+  return candidates.filter(c => {
+    try { return fs.existsSync(path.join(rodoDir, c.file)); } catch (_) { return false; }
+  });
+}
+
+function _pickRandomRodoPrerecordedTrack() {
+  const pool = _getNonTimeRodoCapsules();
+  if (!pool.length) return null;
+  if (!_rodoCapsuleBag.length) {
+    let bag = _cryptoShuffle(pool);
+    if (_lastRodoCapsuleFile && bag.length > 1 && bag[0].file === _lastRodoCapsuleFile) {
+      const sw = crypto.randomInt(1, bag.length);
+      const tmp = bag[0]; bag[0] = bag[sw]; bag[sw] = tmp;
+    }
+    _rodoCapsuleBag = bag;
+  }
+  const picked = _rodoCapsuleBag.shift();
+  _lastRodoCapsuleFile = picked.file;
+  let b64 = '';
+  try {
+    const pFile = path.join(__dirname, 'public', 'rodo', picked.file);
+    if (fs.existsSync(pFile)) b64 = fs.readFileSync(pFile).toString('base64');
+  } catch (_) {}
+  if (!b64) return null;
+  return {
+    type: 'spot',
+    isRodo: true,
+    overMusic: true,
+    name: picked.name,
+    url: `/rodo/${picked.file}?v=1`,
+    b64,
+    mime: 'audio/mpeg',
+    duration: picked.duration
+  };
+}
+
+const PROMO_SPOTS_DISABLED = false;
+const OFFICIAL_CAMPAIGN_SPOTS = [
+  {
+    id: 'spot_sorteo_canaco_1',
+    name: '🚗🎉 Gran Sorteo CANACO 2026 — ¡Estrena un Chevrolet Aveo 2026!',
+    url: '/spots/spot_sorteo_canaco_1.mp3',
+    duration: 47
+  },
+  {
+    id: 'spot_sorteo_canaco_2',
+    name: '🎁✨ Tu Compra Tiene Premio — Gran Sorteo CANACO 2026',
+    url: '/spots/spot_sorteo_canaco_2.mp3',
+    duration: 49
+  }
+];
 let _campaignSpotIdx = 0;
 let _spotBagQueue = [];
 let _isFirstSpotBag = true;
@@ -2721,9 +2838,29 @@ function _ensureOfficialSpots(list) {
 }
 customSpots = _ensureOfficialSpots(customSpots);
 
-async function _buildRodoInterventionTrack() {
+async function _buildRodoInterventionTrack(forcedMode) {
   try {
-    return await _synthesizeRodoExactTimeClip();
+    let mode = forcedMode;
+    if (!mode) {
+      if (!_rodoCategoryBag.length) {
+        let bag = _cryptoShuffle(['hora_exacta', 'clima_vivo', 'capsula_rodo', 'hora_y_clima']);
+        if (_lastRodoCategory && bag.length > 1 && bag[0] === _lastRodoCategory) {
+          const sw = crypto.randomInt(1, bag.length);
+          const tmp = bag[0]; bag[0] = bag[sw]; bag[sw] = tmp;
+        }
+        _rodoCategoryBag = bag;
+      }
+      mode = _rodoCategoryBag.shift();
+      _lastRodoCategory = mode;
+    }
+    if (mode === 'capsula_rodo') {
+      const cap = _pickRandomRodoPrerecordedTrack();
+      if (cap) return cap;
+      mode = 'hora_exacta';
+    }
+    const liveTrack = await _synthesizeRodoLiveCapsule(mode);
+    if (liveTrack) return liveTrack;
+    return _pickRandomRodoPrerecordedTrack();
   } catch (_) {}
   return null;
 }
@@ -2990,8 +3127,11 @@ function _apLaunchCommercialSpot(opts = {}) {
 
 function _apPlayInterventionThenAdvance() {
   _rodoRotationStep++;
-  // Decisión aleatoria (~25% Hora Exacta sobre intro, ~75% Spot Comercial Oficial elegido al azar)
-  if (_rodoRotationStep > 1 && crypto.randomInt(0, 4) === 0) {
+  // Alternancia dinámica estilo radio FM:
+  // ~65% Intervención en vivo de Rodo sobre la intro (Hora Exacta en tiempo real / Clima en vivo / Consejos de Pesca / ID Estación, sin pausar ni cortar música)
+  // ~35% Spot Oficial del Gran Sorteo CANACO 2026 entre canciones
+  const activeSpots = (customSpots && customSpots.length > 0) ? customSpots : OFFICIAL_CAMPAIGN_SPOTS;
+  if (!activeSpots.length || (_rodoRotationStep % 3 !== 0 && crypto.randomInt(0, 100) < 65)) {
     _apAdvanceNextTrack({ rodoOverIntro: true });
     return;
   }
@@ -3062,7 +3202,7 @@ function startAutopilot(list, startIdx, opts = {}) {
     _apUpdatePreview();
     _apLaunchCommercialSpot({ playCurrentIdxAfter: true });
   } else {
-    _apBroadcast();
+    _apBroadcast({ rodoOverIntro: !!opts.rodoOverIntro });
   }
 }
 function stopAutopilot() {
@@ -3735,22 +3875,22 @@ server.listen(PORT, () => {
     }
   } catch (_) {}
 
-  // Reanudar Radio 24/7 barajando aleatoriamente y arrancando con música inmediata sin huecos
+  // Reanudar Radio 24/7 barajando aleatoriamente y arrancando con música inmediata + intervención en vivo de Rodo sobre intro
   let resumed = false;
   try {
     const saved = JSON.parse(fs.readFileSync(AP_FILE, 'utf8'));
     if (saved && saved.on && Array.isArray(saved.list) && saved.list.length) {
-      console.log('[24/7] reanudando desde el disco con arranque musical inmediato…');
+      console.log('[24/7] reanudando desde el disco con arranque musical inmediato + Rodo en vivo…');
       const startList = (loadedPl && loadedPl.length) ? loadedPl : saved.list;
-      startAutopilot(startList, undefined, { leadWithSpot: false });
+      startAutopilot(startList, undefined, { leadWithSpot: false, rodoOverIntro: true });
       resumed = true;
     }
   } catch (_) {}
 
   if (!resumed) {
-    console.log('[24/7] arrancando autopilot autónomo con rotación aleatoria...');
+    console.log('[24/7] arrancando autopilot autónomo con rotación aleatoria + Rodo en vivo...');
     const startList = (loadedPl && loadedPl.length) ? loadedPl : DEFAULT_AUTOPILOT_PLAYLIST;
-    startAutopilot(startList, undefined, { leadWithSpot: false });
+    startAutopilot(startList, undefined, { leadWithSpot: false, rodoOverIntro: true });
   }
   // NOTA: No ejecutar _sanitizePlaylistInBackground en arranque porque las IPs cloud (Railway) reciben
   // LOGIN_REQUIRED antibot de YouTube aunque todas las pistas ya estén 100% verificadas para navegadores web en MX.
