@@ -322,18 +322,42 @@ input[type=range]::-moz-range-thumb{width:18px;height:24px;border-radius:5px;bac
 /* JINGLE CARD */
 .jingle-card{background:linear-gradient(160deg,rgba(106,180,255,.06),rgba(255,255,255,.02));backdrop-filter:blur(14px);border:1px solid rgba(106,180,255,.2);border-radius:var(--r);padding:14px;margin-bottom:12px}
 .listeners-card{background:linear-gradient(160deg,rgba(39,198,224,.07),rgba(255,255,255,.02));backdrop-filter:blur(14px);border:1px solid rgba(39,198,224,.22);border-radius:var(--r);padding:14px;margin-bottom:12px}
-.listeners-card h3{font-size:12px;font-family:var(--mono);letter-spacing:1px;color:var(--txt2);margin-bottom:10px}
-.listeners-card .cnt{background:var(--cyan);color:#04121a;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:700;margin-left:6px}
-.lis-wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;align-items:stretch}
-.lis-map{background:#04121a;border:1px solid rgba(39,198,224,.2);border-radius:10px;overflow:hidden;min-height:150px}
+.listeners-card h3{font-size:12px;font-family:var(--mono);letter-spacing:1px;color:var(--txt2);margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.listeners-card .cnt{background:var(--cyan);color:#04121a;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:700;margin-left:2px}
+.branch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.bcard{background:rgba(4,18,26,.78);border:1px solid var(--line2);border-radius:10px;padding:10px 11px;display:flex;flex-direction:column;gap:6px;transition:border-color .2s,box-shadow .2s}
+.bcard.is-online{border-color:rgba(46,204,113,.55);box-shadow:0 0 18px rgba(46,204,113,.12)}
+.bcard.is-unconfirmed{border-color:rgba(245,176,65,.55);box-shadow:0 0 18px rgba(245,176,65,.1)}
+.bcard.is-offline{border-color:rgba(255,255,255,.09);opacity:.92}
+.bcard-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.bcard-name{font-size:12.5px;font-weight:700;color:var(--txt)}
+.bcard-pill{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.4px;padding:2px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.bcard-pill .sdot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.bcard-pill.online{background:rgba(46,204,113,.16);color:#6dffab;border:1px solid rgba(46,204,113,.4)}
+.bcard-pill.online .sdot{background:#2ecc71;box-shadow:0 0 8px #2ecc71}
+.bcard-pill.unconfirmed{background:rgba(245,176,65,.16);color:#ffd27d;border:1px solid rgba(245,176,65,.4)}
+.bcard-pill.unconfirmed .sdot{background:#f5b041;box-shadow:0 0 8px #f5b041}
+.bcard-pill.offline{background:rgba(255,255,255,.05);color:var(--txt3);border:1px solid rgba(255,255,255,.1)}
+.bcard-pill.offline .sdot{background:#637282}
+.bcard-addr{font-size:10.5px;color:var(--txt3);line-height:1.35}
+.bcard-meta{font-size:10.5px;font-family:var(--mono);color:var(--txt2);display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-height:16px}
+.bcard-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:4px;border-top:1px solid rgba(255,255,255,.05)}
+.bcard-btn{font-size:10px;font-family:var(--mono);padding:3px 7px;border-radius:6px;border:1px solid rgba(39,198,224,.3);background:rgba(39,198,224,.08);color:#9beeff;cursor:pointer}
+.bcard-btn:hover{background:rgba(39,198,224,.18)}
+.lis-wrap{display:grid;grid-template-columns:1.15fr 1.25fr;gap:12px;align-items:stretch}
+.lis-map{background:#04121a;border:1px solid rgba(39,198,224,.2);border-radius:10px;overflow:hidden;min-height:175px}
 .lis-map svg{width:100%;height:100%;display:block}
-.lis-list{max-height:180px;overflow:auto;display:flex;flex-direction:column;gap:5px}
-.lis-list .lrow{display:flex;align-items:center;gap:8px;padding:6px 9px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:8px;font-size:12px}
+.lis-list{max-height:210px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.lis-list .lrow{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:7px 9px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:8px;font-size:11.5px}
 .lis-list .lrow .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);flex:none;box-shadow:0 0 8px rgba(39,198,224,.7)}
+.lis-list .lrow .dot.ok{background:#2ecc71;box-shadow:0 0 8px rgba(46,204,113,.8)}
+.lis-list .lrow .dot.warn{background:#f5b041;box-shadow:0 0 8px rgba(245,176,65,.8)}
 .lis-list .lrow .c{font-weight:600;color:var(--txt)}
-.lis-list .lrow .n{margin-left:auto;font-family:var(--mono);color:var(--txt2);font-size:11px}
+.lis-list .lrow .ipmeta{font-family:var(--mono);font-size:10px;color:var(--txt3)}
+.lis-list .lrow .pin-sel{margin-left:auto;padding:3px 6px;border-radius:6px;border:1px solid var(--line2);background:#07131d;color:var(--txt);font-size:10.5px;font-family:var(--mono);cursor:pointer}
 .lis-list .empty{color:var(--txt3);font-size:12px;padding:8px}
 .lis-foot{margin-top:9px;font-size:10.5px;color:var(--txt3);line-height:1.5}
+@media(max-width:860px){.branch-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.lis-wrap{grid-template-columns:1fr}}
 .jingle-card h3{font-size:11px;font-family:var(--mono);letter-spacing:1.5px;color:#6ab4ff;margin-bottom:10px}
 .jingle-zone{border:2px dashed var(--line2);border-radius:9px;padding:14px;text-align:center;font-size:12px;color:var(--txt3);cursor:pointer;transition:.15s;margin-bottom:8px}
@@ -702,16 +726,30 @@ input[type=range]::-moz-range-thumb{width:18px;height:24px;border-radius:5px;bac
     </div>
   </div>
 
-  <!-- OYENTES EN VIVO -->
+  <!-- SUCURSALES Y OYENTES EN VIVO -->
   <div class="listeners-card">
-    <h3>🎧 OYENTES EN VIVO <span class="cnt" id="lisCnt">0</span></h3>
+    <h3>🏪 SUCURSALES TERRAPESCA Y OYENTES EN VIVO <span class="cnt" id="lisCnt">0</span></h3>
+    <div class="branch-grid" id="branchStatusGrid">
+      <div class="bcard is-offline">
+        <div class="bcard-top"><span class="bcard-name">Los Mochis (Matriz)</span><span class="bcard-pill offline"><span class="sdot"></span>VERIFICANDO…</span></div>
+        <div class="bcard-addr">📍 Niños Héroes 775, Col. Bienestar, Los Mochis</div>
+      </div>
+      <div class="bcard is-offline">
+        <div class="bcard-top"><span class="bcard-name">Sucursal Culiacán</span><span class="bcard-pill offline"><span class="sdot"></span>VERIFICANDO…</span></div>
+        <div class="bcard-addr">📍 Blvd. Emiliano Zapata 2400, Lomas del Blvd., Culiacán</div>
+      </div>
+      <div class="bcard is-offline">
+        <div class="bcard-top"><span class="bcard-name">Sucursal Mazatlán</span><span class="bcard-pill offline"><span class="sdot"></span>VERIFICANDO…</span></div>
+        <div class="bcard-addr">📍 Av. Rafael Buelna 327, Lomas de Mazatlán, Mazatlán</div>
+      </div>
+    </div>
     <div class="lis-wrap">
       <div class="lis-map">
         <svg id="lisMap" viewBox="0 0 320 210" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
-      <div class="lis-list" id="lisList"><div class="empty">Sin oyentes conectados ahora mismo.</div></div>
+      <div class="lis-list" id="lisList"><div class="empty">Sin dispositivos conectados ahora mismo.</div></div>
     </div>
-    <div class="lis-foot">Ubicación aproximada por ciudad (nunca dirección). Más oyentes NO cuesta extra: puedes promocionar la radio libremente.</div>
+    <div class="lis-foot">Para confirmar cada tienda al 100% (incluso si Totalplay/Telmex comparte nodo regional en Sinaloa), abre en la pantalla de tienda su enlace dedicado (<b>📋 Copiar link TV</b>) o fija su IP pública con el selector derecho.</div>
     <div class="lis-foot">Clima oficial por CONAGUA · <a href="https://tidecheck.com" target="_blank" rel="noopener" style="color:var(--cyan)">Datos de mareas por TideCheck</a></div>
   </div>
 
@@ -1189,46 +1227,166 @@ function _wsSend(msg){
   if(!_sws||_sws.readyState!==WebSocket.OPEN) return false;
   try{ _sws.send(JSON.stringify(msg)); return true; }catch(_){ return false; }
 }
-// Oyentes en vivo: conteo + ciudades + mini mapa (puntos por ubicación aproximada).
+// Oyentes y Sucursales en vivo: estado por dirección oficial + dispositivos por IP/ISP + mini mapa.
+const _STUDIO_DEFAULT_BRANCHES = [
+  { id:'mochis', name:'Los Mochis (Matriz)', shortName:'Los Mochis', code:'LM', address:'Niños Héroes 775, Col. Bienestar, Los Mochis, Sin.', lat:25.7905, lon:-108.9936, status:'offline', count:0, confirmedCount:0, unconfirmedCount:0, devices:[], tvUrl:'/tv?sucursal=mochis' },
+  { id:'culiacan', name:'Sucursal Culiacán', shortName:'Culiacán', code:'CLN', address:'Blvd. Emiliano Zapata 2400, Lomas del Blvd., Culiacán, Sin.', lat:24.7931, lon:-107.4194, status:'offline', count:0, confirmedCount:0, unconfirmedCount:0, devices:[], tvUrl:'/tv?sucursal=culiacan' },
+  { id:'mazatlan', name:'Sucursal Mazatlán', shortName:'Mazatlán', code:'MZT', address:'Av. Rafael Buelna 327, Lomas de Mazatlán, Mazatlán, Sin.', lat:23.2429, lon:-106.4452, status:'offline', count:0, confirmedCount:0, unconfirmedCount:0, devices:[], tvUrl:'/tv?sucursal=mazatlan' }
+];
+function _roleBadge(r){
+  if(r==='tv') return '📺 TV';
+  if(r==='sucursal'||r==='tienda') return '🏪 Consola';
+  return '🎧 Web';
+}
+function _agoShort(ts){
+  if(!ts) return '';
+  const m=Math.max(0,Math.round((Date.now()-ts)/60000));
+  if(m<1) return 'hace instantes';
+  if(m<60) return 'hace '+m+' min';
+  const h=Math.round(m/60);
+  if(h<24) return 'hace '+h+' h';
+  return 'hace '+Math.round(h/24)+' d';
+}
+function copyBranchTvLink(relUrl, branchName){
+  const full = location.origin + relUrl;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(full).then(()=>toast('📋 Link copiado para '+branchName+': '+full,'ok')).catch(()=>prompt('Copia el link de '+branchName+':',full));
+  } else {
+    prompt('Copia el link de '+branchName+':',full);
+  }
+}
+function assignIpToBranch(ip, branchId){
+  if(!ip) return;
+  if(_wsSend({ type:'ASSIGN_BRANCH_IP', ip, branchId })){
+    toast(branchId ? ('📌 IP '+ip+' asignada a '+branchId.toUpperCase()) : ('🔄 IP '+ip+' en modo automático'),'ok');
+  } else {
+    fetch('/api/branches/assign-ip',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ ip, branchId })
+    }).then(r=>r.json()).then(d=>{
+      if(d&&d.ok){ renderListeners(d); toast('📌 Sucursal actualizada para IP '+ip,'ok'); }
+    }).catch(()=>toast('No se pudo guardar asignación de IP','error'));
+  }
+}
 function renderListeners(msg){
   const cnt=document.getElementById('lisCnt'); if(cnt) cnt.textContent=msg.total||0;
+  const gridEl=document.getElementById('branchStatusGrid');
   const listEl=document.getElementById('lisList');
   const mapEl=document.getElementById('lisMap');
   const items=(msg.items||[]);
-  const byCity={};
-  items.forEach(it=>{
-    const foreign=it.country&&!/m[eé]xico/i.test(it.country);
-    const label=it.city?(it.city+(foreign?', '+it.country:'')):(it.country||'Ubicación desconocida');
-    if(!byCity[label]) byCity[label]={label,n:0,lat:it.lat,lon:it.lon};
-    byCity[label].n++;
-  });
-  const cities=Object.values(byCity).sort((a,b)=>b.n-a.n);
-  if(listEl){
-    listEl.innerHTML=cities.length?cities.map(c=>
-      `<div class="lrow"><span class="dot"></span><span class="c">${esc(c.label)}</span><span class="n">${c.n}</span></div>`).join('')
-      :'<div class="empty">Sin oyentes conectados ahora mismo.</div>';
+  const branches=(Array.isArray(msg.branches)&&msg.branches.length)?msg.branches:_STUDIO_DEFAULT_BRANCHES;
+
+  if(gridEl){
+    gridEl.innerHTML=branches.map(b=>{
+      const st=b.status||(b.online?'online':'offline');
+      const cls=st==='online'?'is-online':(st==='unconfirmed'?'is-unconfirmed':'is-offline');
+      const pillLabel=st==='online'?'EN LÍNEA':(st==='unconfirmed'?'IP EN CIUDAD · SIN CONFIRMAR':'SIN CONEXIÓN');
+      let detail='';
+      if(st==='online'){
+        const devTxt=(b.devices||[]).filter(d=>d.confirmed).map(d=>`${_roleBadge(d.role)}${d.ip?' ('+esc(d.ip)+')':''}`).join(' · ');
+        detail=`<span style="color:#7dffb3">✅ ${b.confirmedCount} disp. confirmado${b.confirmedCount===1?'':'s'}: ${devTxt||'Activo'}</span>`;
+      } else if(st==='unconfirmed'){
+        const devTxt=(b.devices||[]).map(d=>`${_roleBadge(d.role)}${d.ip?' '+esc(d.ip):''}${d.isp?' · '+esc(d.isp.slice(0,18)):''}`).join(', ');
+        detail=`<span style="color:#ffd27d">⚠️ ${b.unconfirmedCount} IP de proveedor en ${esc(b.shortName||b.name)} (${devTxt}) — confirma abajo si es tienda</span>`;
+      } else if(b.lastSeen && b.lastSeen.ts){
+        detail=`<span style="color:var(--txt3)">Última conexión confirmada: ${esc(_agoShort(b.lastSeen.ts))}</span>`;
+      } else {
+        detail=`<span style="color:var(--txt3)">Ningún reproductor conectado en esta sucursal</span>`;
+      }
+      const pins=(b.pinnedIps&&b.pinnedIps.length)?`<span style="font-size:9.5px;color:var(--txt3);font-family:var(--mono)">IP fija: ${esc(b.pinnedIps.join(', '))}</span>`:`<span style="font-size:9.5px;color:var(--txt3);font-family:var(--mono)">${esc(b.tvUrl||('/tv?sucursal='+b.id))}</span>`;
+      return `<div class="bcard ${cls}">
+        <div class="bcard-top">
+          <span class="bcard-name">🏪 ${esc(b.name)}</span>
+          <span class="bcard-pill ${st}"><span class="sdot"></span>${pillLabel}</span>
+        </div>
+        <div class="bcard-addr">📍 ${esc(b.address)}</div>
+        <div class="bcard-meta">${detail}</div>
+        <div class="bcard-actions">
+          ${pins}
+          <button type="button" class="bcard-btn" onclick="copyBranchTvLink('${esc(b.tvUrl||('/tv?sucursal='+b.id))}','${esc(b.shortName||b.name)}')">📋 Copiar link TV</button>
+        </div>
+      </div>`;
+    }).join('');
   }
+
+  if(listEl){
+    if(!items.length){
+      listEl.innerHTML='<div class="empty">Sin dispositivos conectados ahora mismo.</div>';
+    } else {
+      listEl.innerHTML=items.map(it=>{
+        const foreign=it.country&&!/m[eé]xico|mexico/i.test(it.country);
+        const cityTxt=it.city?(it.city+(foreign?', '+it.country:'')):(it.country||'Ubicación desconocida');
+        const dotCls=it.confirmed?'ok':(it.branchId?'warn':'');
+        const srcTag=it.matchSource==='tag'?'✓ Link sucursal'
+          :it.matchSource==='ip_pin'?'✓ IP fija tienda'
+          :it.matchSource==='gps'?'✓ GPS en tienda'
+          :it.branchId?'ISP regional (sin confirmar)':'Oyente externo';
+        const ipTxt=[it.ip, it.isp?it.isp.replace(/TELECOMUNICACIONES|COMUNICACIONES|S\.A\. DE C\.V\./gi,'').trim().slice(0,22):'', srcTag].filter(Boolean).join(' · ');
+        const curPin=it.pinnedBranch||'';
+        const selHtml=it.ip?`<select class="pin-sel" title="Asignar esta IP pública a una sucursal" onchange="assignIpToBranch('${esc(it.ip)}', this.value)">
+          <option value="" ${!curPin?'selected':''}>IP → Auto</option>
+          <option value="mochis" ${curPin==='mochis'?'selected':''}>📌 Los Mochis</option>
+          <option value="culiacan" ${curPin==='culiacan'?'selected':''}>📌 Culiacán</option>
+          <option value="mazatlan" ${curPin==='mazatlan'?'selected':''}>📌 Mazatlán</option>
+        </select>`:'';
+        return `<div class="lrow">
+          <span class="dot ${dotCls}"></span>
+          <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+            <span class="c">${_roleBadge(it.role)} · ${esc(cityTxt)}${it.explicitBranch?' ('+esc(it.explicitBranch.toUpperCase())+')':''}</span>
+            <span class="ipmeta">${esc(ipTxt)}</span>
+          </div>
+          ${selHtml}
+        </div>`;
+      }).join('');
+    }
+  }
+
   if(mapEl){
     const W=320,H=210,lonMin=-118,lonMax=-86,latMin=14,latMax=33;
-    const proj=(lat,lon)=>[Math.max(8,Math.min(W-8,(lon-lonMin)/(lonMax-lonMin)*W)),Math.max(8,Math.min(H-8,(latMax-lat)/(latMax-latMin)*H))];
+    const proj=(lat,lon)=>[Math.max(10,Math.min(W-10,(lon-lonMin)/(lonMax-lonMin)*W)),Math.max(12,Math.min(H-10,(latMax-lat)/(latMax-latMin)*H))];
     let svg='';
     for(let gx=0;gx<=4;gx++){const x=(gx/4*W).toFixed(1);svg+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="rgba(39,198,224,.08)"/>`;}
     for(let gy=0;gy<=3;gy++){const y=(gy/3*H).toFixed(1);svg+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="rgba(39,198,224,.08)"/>`;}
-    svg+=`<text x="8" y="15" fill="rgba(39,198,224,.55)" font-size="9" font-family="monospace">MÉXICO · oyentes en vivo</text>`;
-    let plotted=0;
-    cities.forEach(c=>{
-      if(c.lat==null||c.lon==null||isNaN(c.lat)||isNaN(c.lon)) return;
-      plotted++;
-      const [x,y]=proj(c.lat,c.lon).map(v=>v.toFixed(1));
-      const r=Math.min(12,5+c.n*2);
-      svg+=`<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(39,198,224,.14)"><animate attributeName="r" values="${r};${r+7};${r}" dur="2.6s" repeatCount="indefinite"/></circle>`;
-      svg+=`<circle cx="${x}" cy="${y}" r="${Math.min(6,3+c.n)}" fill="#27c6e0"/>`;
-      svg+=`<text x="${x}" y="${(y-r-3)}" fill="#bfeefb" font-size="8" font-family="monospace" text-anchor="middle">${esc((c.label||'').split(',')[0].slice(0,14))}</text>`;
+    svg+=`<text x="8" y="15" fill="rgba(39,198,224,.6)" font-size="8.5" font-family="monospace">MÉXICO · sucursales y oyentes en vivo</text>`;
+
+    // Graficar primero otros oyentes por ciudad
+    const byCity={};
+    items.forEach(it=>{
+      if(it.lat==null||it.lon==null||isNaN(it.lat)||isNaN(it.lon)) return;
+      const key=`${Number(it.lat).toFixed(2)},${Number(it.lon).toFixed(2)}`;
+      if(!byCity[key]) byCity[key]={label:it.city||it.country||'Oyente',n:0,lat:Number(it.lat),lon:Number(it.lon)};
+      byCity[key].n++;
     });
-    if(!plotted) svg+=`<text x="${W/2}" y="${H/2}" fill="rgba(255,255,255,.25)" font-size="11" font-family="monospace" text-anchor="middle">${cities.length?'Ubicando oyentes…':'Sin oyentes aún'}</text>`;
+    Object.values(byCity).forEach(c=>{
+      const [x,y]=proj(c.lat,c.lon).map(v=>v.toFixed(1));
+      const r=Math.min(11,5+c.n*2);
+      svg+=`<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(39,198,224,.15)"><animate attributeName="r" values="${r};${r+6};${r}" dur="2.6s" repeatCount="indefinite"/></circle>`;
+      svg+=`<circle cx="${x}" cy="${y}" r="${Math.min(5,2.5+c.n)}" fill="#27c6e0"/>`;
+    });
+
+    // Graficar las 3 sucursales oficiales de Terrapesca con offset de etiqueta limpio en Sinaloa
+    const labelOffsets={ mochis:[-18,-7], culiacan:[18,-2], mazatlan:[18,9] };
+    branches.forEach(b=>{
+      if(b.lat==null||b.lon==null) return;
+      const [x,y]=proj(b.lat,b.lon);
+      const st=b.status||(b.online?'online':'offline');
+      const col=st==='online'?'#2ecc71':(st==='unconfirmed'?'#f5b041':'rgba(255,255,255,.32)');
+      if(st==='online'){
+        svg+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="rgba(46,204,113,.22)"><animate attributeName="r" values="6;13;6" dur="2.2s" repeatCount="indefinite"/></circle>`;
+      }
+      svg+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="${st==='offline'?'#081822':col}" stroke="${col}" stroke-width="1.6"/>`;
+      const off=labelOffsets[b.id]||[0,-7];
+      const anchor=off[0]<0?'end':(off[0]>0?'start':'middle');
+      svg+=`<text x="${(x+off[0]).toFixed(1)}" y="${(y+off[1]).toFixed(1)}" fill="${st==='offline'?'rgba(255,255,255,.45)':col}" font-size="7.8" font-weight="bold" font-family="monospace" text-anchor="${anchor}">${esc(b.code||b.shortName)}</text>`;
+    });
     mapEl.innerHTML=svg;
   }
 }
+// Consultar estado inicial vía HTTP además del push WebSocket
+setTimeout(()=>{
+  fetch('/api/branches/status').then(r=>r.ok?r.json():null).then(d=>{ if(d&&d.ok) renderListeners(d); }).catch(()=>{});
+}, 1500);
 
 /* ================= RADIO 24/7 (piloto automático del servidor) ================= */
 // Entrega la cola actual (con duraciones) al servidor, que la reproduce sola —

@@ -1197,6 +1197,46 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // ── API Estado en Vivo de Sucursales por Dirección / IP (solo Cabina autenticada) ──
+  if (urlPath === '/api/branches/status' && req.method === 'GET') {
+    if (!isAuthed(req)) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'No autorizado' }));
+      return;
+    }
+    res.writeHead(200, {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-cache, no-store, must-revalidate'
+    });
+    res.end(JSON.stringify(Object.assign({ ok: true }, collectListeners())));
+    return;
+  }
+
+  if (urlPath === '/api/branches/assign-ip' && req.method === 'POST') {
+    if (!isAuthed(req)) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'No autorizado' }));
+      return;
+    }
+    let body = '';
+    req.on('data', chunk => { if (body.length < 16384) body += chunk; });
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        const ip = String(payload.ip || '').trim();
+        const branchId = String(payload.branchId || '').trim();
+        _setBranchIpPin(ip, branchId);
+        broadcastListeners();
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(Object.assign({ ok: true }, collectListeners())));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
   // ── API Playlist Compartida de Cabina (GET / POST) ──
   // Sincroniza la playlist de Cabina con la Radio 24/7 y los oyentes
   if (urlPath === '/api/playlist') {
@@ -3293,43 +3333,306 @@ function autopilotAdvance(dir) {
   _apBroadcast();
 }
 
-// ---- OYENTES: ubicación aproximada por IP (solo ciudad, nunca dirección) ----
-const _geoCache = new Map(); // ip -> {city,region,country,lat,lon}
+// ---- OYENTES Y SUCURSALES EN VIVO (IP real Cloudflare + Direcciones Oficiales Terrapesca) ----
+const _geoCache = new Map(); // ip -> {city,region,country,lat,lon,isp}
 const LISTENER_ROLES = ['listener', 'sucursal', 'tienda', 'tv'];
 const CONTROLLER_ROLES = ['studio', 'panel'];
-function _clientIP(req) {
-  const xf = (req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  return (xf || (req.socket && req.socket.remoteAddress) || '').replace(/^::ffff:/, '');
+
+const OFFICIAL_BRANCHES = [
+  {
+    id: 'mochis',
+    name: 'Los Mochis (Matriz)',
+    shortName: 'Los Mochis',
+    code: 'LM',
+    address: 'Niños Héroes 775, Col. Bienestar, Los Mochis, Sin.',
+    lat: 25.7905,
+    lon: -108.9936
+  },
+  {
+    id: 'culiacan',
+    name: 'Sucursal Culiacán',
+    shortName: 'Culiacán',
+    code: 'CLN',
+    address: 'Blvd. Emiliano Zapata 2400, Lomas del Blvd., Culiacán, Sin.',
+    lat: 24.7931,
+    lon: -107.4194
+  },
+  {
+    id: 'mazatlan',
+    name: 'Sucursal Mazatlán',
+    shortName: 'Mazatlán',
+    code: 'MZT',
+    address: 'Av. Rafael Buelna 327, Lomas de Mazatlán, Mazatlán, Sin.',
+    lat: 23.2429,
+    lon: -106.4452
+  }
+];
+
+const BRANCH_IPS_FILE = path.join(__dirname, '.branch_ips.json');
+const BRANCH_LAST_SEEN_FILE = path.join(__dirname, '.branch_last_seen.json');
+let _branchIpMap = {};
+let _branchLastSeen = {};
+try {
+  if (fs.existsSync(BRANCH_IPS_FILE)) {
+    _branchIpMap = JSON.parse(fs.readFileSync(BRANCH_IPS_FILE, 'utf8')) || {};
+  }
+} catch (_) { _branchIpMap = {}; }
+try {
+  if (fs.existsSync(BRANCH_LAST_SEEN_FILE)) {
+    _branchLastSeen = JSON.parse(fs.readFileSync(BRANCH_LAST_SEEN_FILE, 'utf8')) || {};
+  }
+} catch (_) { _branchLastSeen = {}; }
+
+function _normalizeBranchId(raw) {
+  const s = String(raw || '')
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .trim();
+  if (!s || s === 'auto' || s === 'none') return '';
+  if (s.includes('mochis') || s.includes('matriz') || s.includes('ahome') || s === 'lm') return 'mochis';
+  if (s.includes('culiacan') || s.includes('zapata') || s === 'cln') return 'culiacan';
+  if (s.includes('mazatlan') || s.includes('buelna') || s === 'mzt') return 'mazatlan';
+  return '';
 }
+
+function _setBranchIpPin(ip, rawBranch) {
+  const cleanIp = String(ip || '').trim();
+  if (!cleanIp || _isPrivateIP(cleanIp)) return false;
+  const bid = _normalizeBranchId(rawBranch);
+  if (bid) {
+    _branchIpMap[cleanIp] = bid;
+  } else {
+    delete _branchIpMap[cleanIp];
+  }
+  try { fs.writeFileSync(BRANCH_IPS_FILE, JSON.stringify(_branchIpMap, null, 2)); } catch (_) {}
+  return true;
+}
+
+function _recordBranchSeen(branchId, ip, role) {
+  if (!branchId) return;
+  _branchLastSeen[branchId] = { ts: Date.now(), ip: ip || '', role: role || '' };
+  try { fs.writeFileSync(BRANCH_LAST_SEEN_FILE, JSON.stringify(_branchLastSeen, null, 2)); } catch (_) {}
+}
+
+function _haversineKm(lat1, lon1, lat2, lon2) {
+  if ([lat1, lon1, lat2, lon2].some(v => typeof v !== 'number' || !isFinite(v))) return Infinity;
+  const toRad = d => (d * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
 function _isPrivateIP(ip) {
   return !ip || ip === '::1' || ip.startsWith('127.') || ip.startsWith('10.') ||
     ip.startsWith('192.168.') || /^172\.(1[6-9]|2\d|3[01])\./.test(ip);
 }
-function _geoLookup(ip, cb) {
-  if (_isPrivateIP(ip)) { cb(null); return; }
+
+function _clientIP(req) {
+  const cfIp = String(req.headers['cf-connecting-ip'] || req.headers['true-client-ip'] || '').trim();
+  if (cfIp) return cfIp.replace(/^::ffff:/, '');
+  const realIp = String(req.headers['x-real-ip'] || '').trim();
+  if (realIp && !_isPrivateIP(realIp)) return realIp.replace(/^::ffff:/, '');
+  const xfList = String(req.headers['x-forwarded-for'] || '')
+    .split(',')
+    .map(s => s.trim().replace(/^::ffff:/, ''))
+    .filter(Boolean);
+  const firstPublic = xfList.find(ip => !_isPrivateIP(ip));
+  if (firstPublic) return firstPublic;
+  if (xfList[0]) return xfList[0];
+  return String((req.socket && req.socket.remoteAddress) || '').replace(/^::ffff:/, '');
+}
+
+function _decodeHeaderText(val) {
+  const raw = String(val || '').trim();
+  if (!raw) return '';
+  try { return decodeURIComponent(escape(raw)); } catch (_) { return raw; }
+}
+
+function _cfGeoFromHeaders(req) {
+  const city = _decodeHeaderText(req.headers['cf-ipcity']);
+  const region = _decodeHeaderText(req.headers['cf-region']);
+  const countryCode = String(req.headers['cf-ipcountry'] || '').trim().toUpperCase();
+  const lat = parseFloat(req.headers['cf-iplatitude']);
+  const lon = parseFloat(req.headers['cf-iplongitude']);
+  if (!city && !countryCode && !isFinite(lat)) return null;
+  const country = countryCode === 'MX' ? 'Mexico' : (countryCode === 'US' ? 'United States' : countryCode);
+  return {
+    city,
+    region,
+    country,
+    lat: isFinite(lat) ? lat : null,
+    lon: isFinite(lon) ? lon : null,
+    isp: ''
+  };
+}
+
+function _geoLookup(ip, fallbackGeo, cb) {
+  if (typeof fallbackGeo === 'function') { cb = fallbackGeo; fallbackGeo = null; }
+  if (_isPrivateIP(ip)) { cb(fallbackGeo || null); return; }
   if (_geoCache.has(ip)) { cb(_geoCache.get(ip)); return; }
   const r = https.request({ hostname: 'ipwho.is', path: '/' + encodeURIComponent(ip), method: 'GET', headers: { 'User-Agent': 'terrapesca-radio' } }, (res) => {
     let raw = ''; res.on('data', c => raw += c); res.on('end', () => {
-      try { const d = JSON.parse(raw);
-        if (d && d.success) { const g = { city: d.city || '', region: d.region || '', country: d.country || '', lat: d.latitude, lon: d.longitude }; _geoCache.set(ip, g); cb(g); return; }
+      try {
+        const d = JSON.parse(raw);
+        if (d && d.success) {
+          const isp = (d.connection && (d.connection.isp || d.connection.org)) || '';
+          const g = {
+            city: d.city || (fallbackGeo && fallbackGeo.city) || '',
+            region: d.region || (fallbackGeo && fallbackGeo.region) || '',
+            country: d.country || (fallbackGeo && fallbackGeo.country) || '',
+            lat: isFinite(d.latitude) ? d.latitude : (fallbackGeo ? fallbackGeo.lat : null),
+            lon: isFinite(d.longitude) ? d.longitude : (fallbackGeo ? fallbackGeo.lon : null),
+            isp
+          };
+          _geoCache.set(ip, g);
+          cb(g);
+          return;
+        }
       } catch (_) {}
-      cb(null);
+      if (fallbackGeo) _geoCache.set(ip, fallbackGeo);
+      cb(fallbackGeo || null);
     });
   });
-  r.on('error', () => cb(null));
-  r.setTimeout(6000, () => { r.destroy(); cb(null); });
+  r.on('error', () => cb(fallbackGeo || null));
+  r.setTimeout(6000, () => { r.destroy(); cb(fallbackGeo || null); });
   r.end();
 }
+
+function _resolveListenerBranch(c) {
+  // 1. Etiqueta explícita (?sucursal=culiacan|mazatlan|mochis o selector en /sucursal)
+  if (c._explicitBranch) {
+    return { branchId: c._explicitBranch, confirmed: true, matchSource: 'tag', distanceKm: 0 };
+  }
+  // 2. IP pública fijada manualmente a la sucursal desde /studio
+  const pinned = c._ip && _branchIpMap[c._ip];
+  if (pinned) {
+    return { branchId: pinned, confirmed: true, matchSource: 'ip_pin', distanceKm: 0 };
+  }
+  // 3. Coordenadas GPS exactas del navegador (< 10 km de la dirección física de la sucursal)
+  if (typeof c._gpsLat === 'number' && typeof c._gpsLon === 'number') {
+    let best = null;
+    for (const b of OFFICIAL_BRANCHES) {
+      const dist = _haversineKm(c._gpsLat, c._gpsLon, b.lat, b.lon);
+      if (dist <= 10 && (!best || dist < best.dist)) best = { id: b.id, dist };
+    }
+    if (best) {
+      return { branchId: best.id, confirmed: true, matchSource: 'gps', distanceKm: Math.round(best.dist * 10) / 10 };
+    }
+  }
+  // 4. Coincidencia aproximada por GeoIP / ciudad del proveedor de internet (no confirmada)
+  const g = c._geo;
+  if (g) {
+    const byCity = _normalizeBranchId(g.city);
+    if (byCity) {
+      return { branchId: byCity, confirmed: false, matchSource: 'geoip', distanceKm: null };
+    }
+    if (typeof g.lat === 'number' && typeof g.lon === 'number') {
+      let best = null;
+      for (const b of OFFICIAL_BRANCHES) {
+        const dist = _haversineKm(g.lat, g.lon, b.lat, b.lon);
+        if (dist <= 35 && (!best || dist < best.dist)) best = { id: b.id, dist };
+      }
+      if (best) {
+        return { branchId: best.id, confirmed: false, matchSource: 'geoip', distanceKm: Math.round(best.dist) };
+      }
+    }
+  }
+  return { branchId: '', confirmed: false, matchSource: '', distanceKm: null };
+}
+
+let _wsClientSeq = 1;
 function collectListeners() {
-  const items = []; let total = 0;
+  const items = [];
+  let total = 0;
+  const branchBuckets = {};
+  OFFICIAL_BRANCHES.forEach(b => {
+    branchBuckets[b.id] = {
+      id: b.id,
+      name: b.name,
+      shortName: b.shortName,
+      code: b.code,
+      address: b.address,
+      lat: b.lat,
+      lon: b.lon,
+      status: 'offline', // 'online' | 'unconfirmed' | 'offline'
+      online: false,
+      confirmedCount: 0,
+      unconfirmedCount: 0,
+      count: 0,
+      devices: [],
+      pinnedIps: Object.keys(_branchIpMap).filter(ip => _branchIpMap[ip] === b.id),
+      lastSeen: _branchLastSeen[b.id] || null,
+      tvUrl: '/tv?sucursal=' + b.id
+    };
+  });
+
   wss.clients.forEach(c => {
     if (c.readyState !== 1 || !LISTENER_ROLES.includes(c._role)) return;
     total++;
     const g = c._geo;
-    items.push({ role: c._role, city: (g && g.city) || '', region: (g && g.region) || '', country: (g && g.country) || '', lat: g ? g.lat : null, lon: g ? g.lon : null });
+    const match = _resolveListenerBranch(c);
+    if (match.confirmed && match.branchId) {
+      _recordBranchSeen(match.branchId, c._ip, c._role);
+    }
+    const item = {
+      cid: c._cid || 0,
+      role: c._role,
+      ip: c._ip || '',
+      pinnedBranch: (c._ip && _branchIpMap[c._ip]) || '',
+      explicitBranch: c._explicitBranch || '',
+      isp: (g && g.isp) || '',
+      city: (g && g.city) || '',
+      region: (g && g.region) || '',
+      country: (g && g.country) || '',
+      lat: (typeof c._gpsLat === 'number') ? c._gpsLat : (g ? g.lat : null),
+      lon: (typeof c._gpsLon === 'number') ? c._gpsLon : (g ? g.lon : null),
+      branchId: match.branchId,
+      confirmed: match.confirmed,
+      matchSource: match.matchSource,
+      connectedAt: c._connectedAt || Date.now()
+    };
+    items.push(item);
+
+    if (match.branchId && branchBuckets[match.branchId]) {
+      const bk = branchBuckets[match.branchId];
+      bk.count++;
+      if (match.confirmed) bk.confirmedCount++;
+      else bk.unconfirmedCount++;
+      bk.devices.push({
+        cid: item.cid,
+        role: item.role,
+        ip: item.ip,
+        isp: item.isp,
+        city: item.city,
+        confirmed: item.confirmed,
+        matchSource: item.matchSource,
+        connectedAt: item.connectedAt
+      });
+    }
   });
-  return { total, items };
+
+  const branches = OFFICIAL_BRANCHES.map(b => {
+    const bk = branchBuckets[b.id];
+    bk.lastSeen = _branchLastSeen[b.id] || bk.lastSeen || null;
+    if (bk.confirmedCount > 0) {
+      bk.status = 'online';
+      bk.online = true;
+    } else if (bk.unconfirmedCount > 0) {
+      bk.status = 'unconfirmed';
+      bk.online = false;
+    } else {
+      bk.status = 'offline';
+      bk.online = false;
+    }
+    return bk;
+  });
+
+  return { total, items, branches, serverNow: Date.now() };
 }
+
 function broadcastListeners() {
   const data = JSON.stringify(Object.assign({ type: 'LISTENERS' }, collectListeners()));
   wss.clients.forEach(c => { if (c.readyState === 1 && CONTROLLER_ROLES.includes(c._role)) { try { c.send(data); } catch (_) {} } });
@@ -3338,8 +3641,17 @@ function broadcastListeners() {
 wss.on('connection', (ws, req) => {
   console.log('Cliente conectado. Total:', wss.clients.size);
   ws.isAlive = true;
+  ws._cid = _wsClientSeq++;
+  ws._connectedAt = Date.now();
   ws._ip = _clientIP(req);
+  ws._cfGeo = _cfGeoFromHeaders(req);
+  if (ws._cfGeo) ws._geo = ws._cfGeo;
   ws._isAuthed = isAuthed(req);
+  try {
+    const u = new URL(req.url || '/', 'http://localhost');
+    const qb = _normalizeBranchId(u.searchParams.get('sucursal') || u.searchParams.get('branch') || '');
+    if (qb) ws._explicitBranch = qb;
+  } catch (_) {}
   ws.on('pong', () => { ws.isAlive = true; });
   ws.send(JSON.stringify({ type: 'SYNC', state: _snapshotRadioState(), serverVer: SERVER_VERSION }));
   if (radioState.jingleB64) ws.send(JSON.stringify({ type: 'JINGLE_SET', b64: radioState.jingleB64 }));
@@ -3351,8 +3663,8 @@ wss.on('connection', (ws, req) => {
         case 'REQUEST_SYNC':
           try { ws.send(JSON.stringify({ type: 'SYNC', state: _snapshotRadioState(), serverVer: SERVER_VERSION })); } catch (_) {}
           break;
-        case 'HELLO':
-          // El cliente se identifica (listener/sucursal/tienda/studio/panel).
+        case 'HELLO': {
+          // El cliente se identifica (listener/sucursal/tienda/tv/studio/panel).
           const reqRole = String(msg.role || '').slice(0, 20);
           if (CONTROLLER_ROLES.includes(reqRole) && !ws._isAuthed) {
             console.warn(`[ws] Rol '${reqRole}' rechazado (requiere login) para IP ${ws._ip}`);
@@ -3361,11 +3673,28 @@ wss.on('connection', (ws, req) => {
           } else {
             ws._role = reqRole || 'listener';
           }
-          if (LISTENER_ROLES.includes(ws._role) && !ws._geo) {
-            _geoLookup(ws._ip, (g) => { if (g) ws._geo = g; broadcastListeners(); });
+          const msgBranch = _normalizeBranchId(msg.branch || msg.sucursal || '');
+          if (msgBranch) ws._explicitBranch = msgBranch;
+          if (typeof msg.gpsLat === 'number' && isFinite(msg.gpsLat) && typeof msg.gpsLon === 'number' && isFinite(msg.gpsLon)) {
+            ws._gpsLat = msg.gpsLat;
+            ws._gpsLon = msg.gpsLon;
+          }
+          if (LISTENER_ROLES.includes(ws._role) && !ws._geoDone) {
+            ws._geoDone = true;
+            _geoLookup(ws._ip, ws._cfGeo, (g) => { if (g) ws._geo = g; broadcastListeners(); });
           }
           broadcastListeners();
           break;
+        }
+        case 'ASSIGN_BRANCH_IP': {
+          if (!ws._isAuthed && !CONTROLLER_ROLES.includes(ws._role)) {
+            try { ws.send(JSON.stringify({ type: 'AUTH_REQUIRED' })); } catch (_) {}
+            break;
+          }
+          _setBranchIpPin(msg.ip, msg.branchId);
+          broadcastListeners();
+          break;
+        }
         case 'PLAY':
           // Un PLAY manual (cabina en vivo) tiene prioridad sobre la Radio 24/7.
           if (autopilot.on) stopAutopilot();

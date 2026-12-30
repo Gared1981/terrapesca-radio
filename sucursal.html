@@ -641,6 +641,14 @@ function connect(){
 }
 
 window.addEventListener('load',()=>{
+  try{
+    const qp=new URLSearchParams(location.search);
+    const qb=(qp.get('sucursal')||qp.get('branch')||'').trim().toLowerCase();
+    if(qb){
+      const map={mochis:'Los Mochis - Matriz',culiacan:'Culiacán',mazatlan:'Mazatlán'};
+      if(map[qb]){ localStorage.setItem('suc_branch',map[qb]); localStorage.setItem('tp_branch_id',qb); }
+    }
+  }catch(_){}
   const b=localStorage.getItem('suc_branch');
   if(b){
     branch=b;
@@ -653,12 +661,12 @@ window.addEventListener('load',()=>{
 });
 
 function initWS(){
-  const url=AUTO_WS;
+  const url=AUTO_WS+(branch?('?sucursal='+encodeURIComponent(branch)):'');
   try{
     ws=new WebSocket(url);
     setStatus('connecting','Conectando al servidor...');
     ws.onopen=()=>{
-      try{ ws.send(JSON.stringify({type:'HELLO',role:'sucursal'})); }catch(_){}
+      try{ ws.send(JSON.stringify({type:'HELLO',role:'sucursal',branch:branch||localStorage.getItem('suc_branch')||''})); }catch(_){}
       setStatus('ok','Señal recibida');
       setLed('ledSignal',true,'green');
     };

@@ -2392,14 +2392,51 @@
         .catch(() => {});
     }, 20000);
 
+    function _getSavedBranchTag() {
+      try {
+        const qp = new URLSearchParams(location.search);
+        const fromUrl = (qp.get('sucursal') || qp.get('branch') || '').trim();
+        if (fromUrl) localStorage.setItem('tp_branch_id', fromUrl);
+        return localStorage.getItem('tp_branch_id') || localStorage.getItem('suc_branch') || '';
+      } catch (_) { return ''; }
+    }
+
+    function _sendTvHello() {
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      const branch = _getSavedBranchTag();
+      try { ws.send(JSON.stringify({ type: 'HELLO', role: 'tv', branch })); } catch (_) {}
+      try {
+        if (navigator.permissions && navigator.geolocation) {
+          navigator.permissions.query({ name: 'geolocation' }).then(p => {
+            if (p && p.state === 'granted') {
+              navigator.geolocation.getCurrentPosition(pos => {
+                if (ws && ws.readyState === WebSocket.OPEN && pos && pos.coords) {
+                  try {
+                    ws.send(JSON.stringify({
+                      type: 'HELLO',
+                      role: 'tv',
+                      branch,
+                      gpsLat: pos.coords.latitude,
+                      gpsLon: pos.coords.longitude
+                    }));
+                  } catch (_) {}
+                }
+              }, () => {}, { maximumAge: 600000, timeout: 4000 });
+            }
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    }
+
     function initWS() {
       try {
-        const wsUrl = AUTO_WS + (AUTO_WS.includes('?') ? '&' : '?') + 'role=tv';
+        const branchTag = _getSavedBranchTag();
+        const wsUrl = AUTO_WS + (AUTO_WS.includes('?') ? '&' : '?') + 'role=tv' + (branchTag ? '&sucursal=' + encodeURIComponent(branchTag) : '');
         ws = new WebSocket(wsUrl);
         ws.onopen = () => {
           _wsConnected = true;
           console.log('[TV WS] Conectado a Radio Terrapesca');
-          try { ws.send(JSON.stringify({ type: 'HELLO', role: 'tv' })); } catch (_) {}
+          _sendTvHello();
           updateNextSpotNotice();
         };
         ws.onclose = () => {

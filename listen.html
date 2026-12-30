@@ -2473,14 +2473,40 @@ function syncHeart() {
 // ── Conexión WebSocket Sincronizada con el Servidor ──
 function connectWS() {
   if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+  let branchTag = '';
+  try {
+    const qp = new URLSearchParams(location.search);
+    const fromUrl = (qp.get('sucursal') || qp.get('branch') || '').trim();
+    if (fromUrl) localStorage.setItem('tp_branch_id', fromUrl);
+    branchTag = localStorage.getItem('tp_branch_id') || localStorage.getItem('suc_branch') || '';
+  } catch (_) {}
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const url = `${proto}//${location.host}/ws`;
+  const url = `${proto}//${location.host}/ws` + (branchTag ? `?sucursal=${encodeURIComponent(branchTag)}` : '');
 
   try { ws = new WebSocket(url); } catch (_) { return; }
 
   ws.onopen = () => {
     wsOk = true;
-    sendWS({ type: 'HELLO', role: 'listener' });
+    sendWS({ type: 'HELLO', role: 'listener', branch: branchTag });
+    try {
+      if (navigator.permissions && navigator.geolocation) {
+        navigator.permissions.query({ name: 'geolocation' }).then(p => {
+          if (p && p.state === 'granted') {
+            navigator.geolocation.getCurrentPosition(pos => {
+              if (pos && pos.coords) {
+                sendWS({
+                  type: 'HELLO',
+                  role: 'listener',
+                  branch: branchTag,
+                  gpsLat: pos.coords.latitude,
+                  gpsLon: pos.coords.longitude
+                });
+              }
+            }, () => {}, { maximumAge: 600000, timeout: 4000 });
+          }
+        }).catch(() => {});
+      }
+    } catch (_) {}
   };
 
   ws.onclose = () => {
