@@ -344,10 +344,10 @@ input[type=range]::-moz-range-thumb{width:18px;height:24px;border-radius:5px;bac
 .bcard-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:4px;border-top:1px solid rgba(255,255,255,.05)}
 .bcard-btn{font-size:10px;font-family:var(--mono);padding:3px 7px;border-radius:6px;border:1px solid rgba(39,198,224,.3);background:rgba(39,198,224,.08);color:#9beeff;cursor:pointer}
 .bcard-btn:hover{background:rgba(39,198,224,.18)}
-.lis-wrap{display:grid;grid-template-columns:1.15fr 1.25fr;gap:12px;align-items:stretch}
-.lis-map{background:#04121a;border:1px solid rgba(39,198,224,.2);border-radius:10px;overflow:hidden;min-height:175px}
+.lis-wrap{display:grid;grid-template-columns:1.25fr 1.15fr;gap:12px;align-items:stretch}
+.lis-map{background:linear-gradient(180deg,#031019 0%,#061b29 100%);border:1px solid rgba(39,198,224,.28);border-radius:10px;overflow:hidden;min-height:250px;box-shadow:inset 0 0 28px rgba(0,0,0,.45)}
 .lis-map svg{width:100%;height:100%;display:block}
-.lis-list{max-height:210px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.lis-list{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:6px}
 .lis-list .lrow{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:7px 9px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:8px;font-size:11.5px}
 .lis-list .lrow .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);flex:none;box-shadow:0 0 8px rgba(39,198,224,.7)}
 .lis-list .lrow .dot.ok{background:#2ecc71;box-shadow:0 0 8px rgba(46,204,113,.8)}
@@ -745,7 +745,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:24px;border-radius:5px;bac
     </div>
     <div class="lis-wrap">
       <div class="lis-map">
-        <svg id="lisMap" viewBox="0 0 320 210" preserveAspectRatio="xMidYMid meet"></svg>
+        <svg id="lisMap" viewBox="0 0 360 270" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
       <div class="lis-list" id="lisList"><div class="empty">Sin dispositivos conectados ahora mismo.</div></div>
     </div>
@@ -1343,42 +1343,120 @@ function renderListeners(msg){
   }
 
   if(mapEl){
-    const W=320,H=210,lonMin=-118,lonMax=-86,latMin=14,latMax=33;
-    const proj=(lat,lon)=>[Math.max(10,Math.min(W-10,(lon-lonMin)/(lonMax-lonMin)*W)),Math.max(12,Math.min(H-10,(latMax-lat)/(latMax-latMin)*H))];
-    let svg='';
-    for(let gx=0;gx<=4;gx++){const x=(gx/4*W).toFixed(1);svg+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="rgba(39,198,224,.08)"/>`;}
-    for(let gy=0;gy<=3;gy++){const y=(gy/3*H).toFixed(1);svg+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="rgba(39,198,224,.08)"/>`;}
-    svg+=`<text x="8" y="15" fill="rgba(39,198,224,.6)" font-size="8.5" font-family="monospace">MÉXICO · sucursales y oyentes en vivo</text>`;
+    const W=360,H=270,lonMin=-110.95,lonMax=-103.65,latMin=22.18,latMax=27.28;
+    const projRaw=(lat,lon)=>[(lon-lonMin)/(lonMax-lonMin)*W,(latMax-lat)/(latMax-latMin)*H];
+    const polyPts=(coords)=>coords.map(([la,lo])=>{const [px,py]=projRaw(la,lo);return `${px.toFixed(1)},${py.toFixed(1)}`;}).join(' ');
+    const _TP_PIN_LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAABAvSURBVHhe7VwNdBzVdRYkEEI5EBxooSGQgGxs4bV25v3MzMpG2MjS7rw3sysbGXAcyI/rpAZD+LOl3Z2/3ZVsB0Ia0jSFwqE5lATSJAdCGxOIKSmNOYlJgJbg8ONCbGz+jGXL1t9Ku6/nzmodeSzZlrwC0eg7556V5/3Nu+++e++7746rqqYwhSlMYQpTmMI4UVt//SfCLF2rxnMGNjIrqOGsJqaXpobbRgx3lRLPXo4Mr05quOWvqxA6Idj+/x1qWlpOpLo3HzMrpybWPoyY/QfE0q8rifZnabz9KSWR+4Wa6HhMTeSeUBLtTyuJ3AuI228CKYmOpxF37yHcWUp056xg3x9qhKNODTYyWcSd36nNHZuRbj1M49nVhFuX1jat+Uxo7t+eft55V59UVVV1/FCT48+rv/qkmsYbpoUubT2f8mwjNbJJzOyfq4n214jhva0k2v+FcO/SwFAfLiDuzKTx3F1qouN5bLg/oWbmshr95mNa/VD96nMwtz9PzcxjSnPHbmpmN8nMaw7Wm9Sojq46lcZza4mZe1GJZ7+tGM6cYJ1KALEkpfHcfTTe3kPjmcdl1oqCdSYdCLOaaDz7a2J6P5YmiDFBEG5pSnPuSaV57T4a95JVVVXHBetMCtBEDqzPFmJmPxcsez+gGtlV2qL1e5V4bsOFYPkOh3rno5KeOi/4eEJQ0+KcSMzsnUqi/VHMWs8Plr+fkJmFaCL7Gk20vxKOttXAM8TbZlJmzcPRtITQCt9dCLNUg7b41p2IWdcG+6gogDmYuw9S07tvzsKb/iJY/kEgHF11ptLc/gg2nFcxt39IDPc9wh1BDK+bGt4vSbTtUqSn19Qt+abA3O2VYkkc7KNSOJ4a7v2YO3cNM9GTArMbb5yJuZ1XmjsENTNCSbQLGs/6RJiVRyy9H3FrK41nB2XuLA+2rwiImbkVm969weeTAZjZ31XiWYG5DQzZQw33Ucyd14nh+AzDzPpjmN0yHTGH1rQ4pwTbHzMQd79CzcxPVfWGjwfLKoHZC9r+CrFUixRLfVFh1pjMN9FvPosY7vYSg5wuxNI6SHioKX0hNtwtNJ4R2HB7Zd1Sgm0rAkm/6TzMrEeokfpssKwSwNyKUTOzk5rZTmK4O5VERzc2nNtr6leehVn6CsXMdkjcMkYz5+GG9HTM3V2wvQh3nx9ehg3nLiXR4W81WW9bMrysYqBR59SJOg/VsuSnqOHtImbmR2GWnh5irafLsfRyULDEcF9Vm9cKJZHdDE5isG0ZvgRxZxswAXN3n8RaTZAgSU/Pwtx+CbYYMdwC5m31wbaTHtTwVlMzs6umvuUgvYCZtUJrXucrW8ysB+GZ1OhU44QXq693Pjq87lD9u9Xmdb4OwrrVRQz354hZ20EHKYmcwMz+bX39BOieiUBLS8tHZO40UjPzD5jbuwiz+oluPYC5dwcxst8jZmY90lNXYu68AxNGzAJ6EXP3LRLPdIGfE+wTDsGYO6+qi9YebMVMT1Aj86asW/ODbSYdwG/CZuYKYrpPEtMrgm7wGaCnDkwKSE10CDDLsp7aj/Q0SJDQFq0XdS3fEMT09kuNrdXBvgFzYq0ziJn5PkgkNhyBDWe3Es+9g5n9i2DdSYVz1Bs+jgz3y9hwnin7JjBpYMyhlPR/S+XAHJ9BA0i3f6aYmYdo3LsZJDA4xnBAVEHSUxfTqFMDkkONzJ5w1JoQ/XNcTY1zIihOxG88A9UPI37jGdXV0Y8FGwThK0rD/U9f5M0sSMYITBmZgDnEdAXi1o3BfscCYnr/jrj7g+DzseA4OZG9AMesmKwnV2I9vR4b7v3U9DZg5mzCzHoN69YbyKfUjjIpzWs3kZjDg50NBzGcB7TFt46JMcMZBFsP9FGw37FA1q2bqZktYubcAYsdLD8skGHFqZl5EnMH9m2RxnMlXRDPCfi7ZCI9f1uAn6EuWie0xet9PRFpuU3IsdRhVwZz74fQT3DyR0dJAWaeGt79wX6PFnNZ6+mYWRCnErBQsp66OVhnVKiNN0wjprcVFKBvHof2ffkFfRPpMykLfsRupNvPScx6kBpODrH0r9TmDqi3T9ZTD2PD/QY2nGW4MfXpcv+oYc1pMrPWgSUZuwQlYcySmef2Fw9+86OHepkzDbF0ydzHcwKb7oZgnVFBmlZfRAy3u2xJgIBJwO0hRboDme59EPLErG22etmfjhkgqpg7D6mL1x+wPv7BkLvbMbPWIW51YMN5DsNB8ZDJH4FY2u+PmJm9SE+tOvitxw7M7X8F5gCTgFmgQ4N1RgS5tPWThLu/g21TcqjaBTbsAWpmNsCq+dcvhwEE2gnPrCeG2wP6Aibnr7q/TUHyxio56aETeE6UDputJDjmeIB0e03JWfQtZ0GOJtVgnVGBGttm0rj3ODWzb2Nufw/upUY784wE3Jj9NGL2Jt/aHDLhoyOQ4AM6z8hsJsyFCGXFwilSNGlQw/UZ5OtUZo8tAlodXfWxsYYjZYjYGd4/Ee7uQMwaDE76SARMKTuHhDt5wu0nKHOumoggnNyUlInh7C8vhMyto1fUYwGEL2VmNWNubwCJibTc7ls0fyuNwISRCCxiSR+4nZjZT8P9mdTUqlVSYoIADxtz922IMsKCoFjq68E6x4SampYT4YYTc/eXoGO0xV/3J4q4/QOZ2RZcEA5JwiEM8WnInykpXvd/CXda5Vg6VOU4E8aU4QhFnXMws/9Ysoo5IenJvw/WGRdACYPpJmbmv8pHhNIkva1yLH3AQQRzTkw3RQ2vE/wjAgdEnyElnwpejJref2PDbZManMMq/nHisDpTa3b+Eg6yZQZhPfXdYJ2x4njM7cux4W4qMwYkwd8aZuZ5OD4EGwDAOlDDg2vmLZjbTyM99RNkOC6Je000uurUYP1jxTMInZDH2so+oj3VTyOP9hB1aUtV1SHnNIg5YQbh1xKDUCz1nWCdo4bC0tMhtArOoc8YMNOx5FDoIPMSBLWCbYJA3DkjGl11xHPaseDlanpqH9YeFHSuGKR1ojBE/UT7UXet+qnhdSXDqcbceausg2Q9ddvw8jGBcqfR94t85xFO1iWPlhiZdw8X1Xs/sTMcPrMfaY8LZa7YLSti1xB1yqoAhg3gyIt7ZXrA16EsXQux6gNWjCXbDu5xDGipavkI4va9kctuLQWb4plSp7H00mDdDwLAnD4c2QjMeU9WDiFgVIHUiUFc9+Z7YQWC91W1PNUIi+z7QRCbNuyrg/2OCXCMoNy7g8azf1AS7dswt51gnQ8Cr8vy2f1Ye2I05pTpXVkReRIReax1iVmzGk5I3PYlBMaiFFsqEtO5ONj3uAAxnyMdNwB7CfmkmEA/BrAbKXMHsLZZ0LpDGDISgST1kYgYDMu71l3y+Wdn8ExhutkuQsx+O3IUc6oI9qjqtF458q1+WrelB2v/0SWrFc/b2RWmNXms3duHtH0DJOJPPMiM0QjqdiNV9CFFPK405b+28BrRoLduBDUSHKfieJOQi/qw9oxQ5ok+HBGwsv0kUuxFkb97ubq6IhasG2sr8jjyJmypfUgdE3OGM6lTpmIgLAuBFbEdR7LBcSqOneEwrOpLYDGGv0gXKlmRfhTZ8FYIjzvrY3uIntOLtB8D03vw2KRmNOpEquhFaqEoywuC41UUOxA6tx9rvwdGjPTiYHahLI+1l7uxAhd4YwIo4h6k/gYkEyY10hhjJegjjyOiS1b/ZwdCJwfHHDdEKHRQ/HYrQqf1Ie3J0Zgz/IX6SUT0Ym2wS1Y29BEtvQ8pl4iWP3m5aqMzDVKBwcstP3uhpv6U/UjdeKT+x0MgjfuxWllr/O25l6/YRub9rCjLN+3F2vX7ZPWpIjl6K7IXqb5PUtoqWrEPqxs7Jc3PVA0Zjqr6Nx2ZV2sM90px9tknF2V0j6DzDunrWKkba6Ibq53vzCEzgnM8Jpya+NYFrQuW9/SqFwuBqS8V413ZPUP6aRBpPcVwODkH8ozgOGN64iKeKSxbeN2vd8lqYUDC4x5jJIK+YNy9svaPwflVBKfH17tXxVaLV+S6QjEsHXDtgy9yJII2u2UqRFgSD1zcImYbnpD8C4Kk7+GG4u3iioZrC9vkyEBeQuMaYyQC6enB6p53Q/jC4NwqAnAWz4+v3bKApcVjarS/GA4XeiXsD364SZTL4Bdon0REsba2+P1IIn8Rs4u1I9ysns8zIr7wa/1vyNpAX4UkCVyEbqS5wXlVFFRPxmcn2sVs7hTd+qv6X5fr8sVwuAgr3SUT388AyYLfvTIV3RIReUkWg2FJ5MNIFMKS2B9Gg9+cd2X/TN0uhBhkYBwaWINnwKRlDdfkOyUyCP1Av0DBiR+JgLlFWgeO4rNbz0enBedUcRDDuZ0sWicu4J6YG1090HHx5/K/Uhbmd8rq4H4JF/rCSPSEUbFTooOv4HmDG7RY/u66xQNPKNH8Q5rRv7Th2nw1c33JGYk5w+kz3PMXolAbLhTCUmEgLBcGw7Lv7AHTgswIEjAHttYA1vYXJQnCuQcBcedktOLOyn4s42dmMHsjRAxnM9tn1BzdGmxqunHgSw1fHbhuwXKxcsHfFJYsvK5/XtOawVm6VajmbjGkpwszmV2YyRyIwxyROUASs0QtSxe/suCr/alLvtDVUb+s5zvzlgz+m8ryr6G5A/mwXOyXkC+tIF1lqe2TUMljlmRRRLivNxReWSXEcWo8E5L19BJIzJL09DK5qW1e/UTkKc5ZmPosMbwtEP4A5QpK9iJmiwu5K6YP0SzuiBCzhDx0Qwt1yn8fLQEToc0M7gpgcjX3ivA7k7kFkF6n/qq+5+iCfJdEBnvDqLBbooVtKDLwWzJ/4BGVDdw173Jxy4Iv56V4+0aJOy/QRO4xzKw7UDR9GeLOuZDKHJxbxQDJ2cTI7qAQuiynqgyj4GSPhYJ9AtNAeoFhcixZuKJhVf76+cv7lzSsGpwfW+PHwkPN68T0eHvvBfH2zTjRcTvkP4KhCc5jQqHw1Fxq5rb5VygjTGyiCZgGumwWc8QMIyNqzKyYY2Z31xruk7LhJSVuaSuGMuw/MMBdPTEzz0D2xejJUBNLQ8kWuyQ9fSc1vfmQzHmkG473FeFo25nE8O4pp8kEJzDR5CdYcUi1s9+VY6lNSE/dSfRUtPx9xqSBbDhfIIb7OqTDjHp5WGGCIwpc4RDm/oYa3rVzWNtsSFeeVBI0HDS6+hxqOncQw+0qJXRPDKMg+A4LgQ3vNfgQeCLu8icU2MxIhDt3E+52+h+WDH0/EZzoWKh8XVNKz3HewMzNwnVycOwPFSDTFK6a4doa6+n+cmrfUNb7UEZbunQx6d82DP1dlhR/C5XqY2bvwUbmUczta0BSg2N9qAGpNbV6Moy5txJz658Jd5/G3NuOub0fcplLl5LAMNiSaT+NBv6NmLUZc+s2wjNL4VuMicz+mFSor7/6JNSw5lwp2jYHxdoWyrFWDglOst42HzH7p5A5grj9AvwnBMG2f/ZAzHoGrr0lPRUNlv3Zo6Z+5SmIW7/HLL02WDaFIdQ0OtOCz6YwhSlMYQpT8PF/f4TKKqgKc+8AAAAASUVORK5CYII=';
 
-    // Graficar primero otros oyentes por ciudad
-    const byCity={};
+    // Contorno geográfico real del Estado de Sinaloa (Costa del Mar de Cortés + Sierra Madre Occidental)
+    const sinaloaCoords=[
+      [26.30,-109.26],[26.43,-109.12],[26.62,-108.96],[26.83,-108.76],[27.00,-108.56],[27.04,-108.33],
+      [26.92,-108.12],[26.68,-107.92],[26.40,-107.75],[26.18,-107.48],[25.95,-107.16],[25.62,-107.03],
+      [25.32,-106.88],[24.96,-106.66],[24.58,-106.48],[24.26,-106.15],[23.92,-105.84],[23.62,-105.74],
+      [23.28,-105.58],[23.07,-105.40],[22.88,-105.46],[22.72,-105.52],[22.54,-105.63],[22.47,-105.75],
+      [22.68,-105.88],[22.90,-106.08],[23.10,-106.28],[23.21,-106.43],[23.33,-106.49],[23.58,-106.71],
+      [23.82,-106.90],[24.08,-107.14],[24.28,-107.36],[24.48,-107.62],[24.64,-107.94],[24.80,-108.08],
+      [25.04,-108.18],[25.18,-108.36],[25.38,-108.68],[25.48,-108.92],[25.56,-109.06],[25.68,-109.14],
+      [25.88,-109.36],[26.06,-109.43],[26.20,-109.35]
+    ];
+    // Estados vecinos de referencia (Sonora, Chihuahua/Durango, Nayarit y punta de B.C.S.)
+    const sonoraNeighbour=[[27.28,-110.55],[27.28,-108.35],[27.04,-108.33],[27.00,-108.56],[26.83,-108.76],[26.62,-108.96],[26.43,-109.12],[26.30,-109.26],[26.55,-109.45],[26.82,-109.78],[27.12,-110.22]];
+    const sierraEast=[[27.28,-108.35],[27.28,-103.65],[22.18,-103.65],[22.18,-105.60],[22.47,-105.75],[22.54,-105.63],[22.72,-105.52],[22.88,-105.46],[23.07,-105.40],[23.28,-105.58],[23.62,-105.74],[23.92,-105.84],[24.26,-106.15],[24.58,-106.48],[24.96,-106.66],[25.32,-106.88],[25.62,-107.03],[25.95,-107.16],[26.18,-107.48],[26.40,-107.75],[26.68,-107.92],[26.92,-108.12],[27.04,-108.33]];
+    const bcsTip=[[24.35,-110.95],[24.18,-110.30],[23.98,-109.82],[23.60,-109.48],[23.06,-109.68],[22.88,-109.92],[23.15,-110.20],[23.75,-110.72],[24.05,-110.95]];
+    const hwy15Pts=polyPts([[25.79,-108.99],[25.56,-108.47],[25.46,-108.08],[24.79,-107.42],[23.92,-106.89],[23.24,-106.44]]);
+
+    let svg=`<defs>
+      <linearGradient id="sinLandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#134e68" stop-opacity="0.88"/>
+        <stop offset="55%" stop-color="#0d384d" stop-opacity="0.92"/>
+        <stop offset="100%" stop-color="#092737" stop-opacity="0.95"/>
+      </linearGradient>
+      <filter id="pinShadow" x="-40%" y="-40%" width="180%" height="180%">
+        <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#000000" flood-opacity="0.65"/>
+      </filter>
+    </defs>`;
+
+    // Retícula marítima sutil
+    for(let la=23;la<=27;la++){const [,py]=projRaw(la,-107);svg+=`<line x1="0" y1="${py.toFixed(1)}" x2="${W}" y2="${py.toFixed(1)}" stroke="rgba(39,198,224,.06)" stroke-dasharray="2 4"/>`;}
+    for(let lo=-110;lo<=-104;lo+=1.5){const [px]=projRaw(25,lo);svg+=`<line x1="${px.toFixed(1)}" y1="0" x2="${px.toFixed(1)}" y2="${H}" stroke="rgba(39,198,224,.06)" stroke-dasharray="2 4"/>`;}
+
+    // Tierras vecinas de referencia
+    svg+=`<polygon points="${polyPts(sonoraNeighbour)}" fill="rgba(17,37,52,.55)" stroke="rgba(120,175,205,.15)" stroke-width="0.9"/>`;
+    svg+=`<polygon points="${polyPts(sierraEast)}" fill="rgba(15,32,46,.5)" stroke="rgba(120,175,205,.13)" stroke-width="0.9"/>`;
+    svg+=`<polygon points="${polyPts(bcsTip)}" fill="rgba(17,37,52,.45)" stroke="rgba(120,175,205,.14)" stroke-width="0.8"/>`;
+
+    // Mapa principal del Estado de Sinaloa
+    svg+=`<polygon points="${polyPts(sinaloaCoords)}" fill="url(#sinLandGrad)" stroke="#27c6e0" stroke-width="1.65" stroke-linejoin="round"/>`;
+    // Corredor carretera México 15D + ciudades intermedias de referencia
+    svg+=`<polyline points="${hwy15Pts}" fill="none" stroke="rgba(190,238,251,.25)" stroke-width="1.15" stroke-dasharray="3 3"/>`;
+    [[25.56,-108.47,'Guasave'],[25.46,-108.08,'Guamúchil']].forEach(([la,lo,nm])=>{
+      const [cx,cy]=projRaw(la,lo);
+      svg+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="1.8" fill="rgba(190,238,251,.4)"/>`;
+      svg+=`<text x="${(cx+4).toFixed(1)}" y="${(cy-2).toFixed(1)}" fill="rgba(190,238,251,.36)" font-size="6.8" font-family="monospace">${nm}</text>`;
+    });
+
+    // Etiquetas geográficas de contexto
+    svg+=`<text x="10" y="16" fill="#7ce8ff" font-size="9.2" font-weight="bold" font-family="monospace" letter-spacing="0.6">SINALOA · SUCURSALES TERRAPESCA</text>`;
+    svg+=`<text x="58" y="182" fill="rgba(39,198,224,.26)" font-size="8.2" font-family="monospace" letter-spacing="2" transform="rotate(36 58 182)">MAR DE CORTÉS</text>`;
+    svg+=`<text x="18" y="34" fill="rgba(255,255,255,.2)" font-size="7" font-family="monospace">SONORA</text>`;
+    svg+=`<text x="206" y="42" fill="rgba(255,255,255,.2)" font-size="7" font-family="monospace">CHIHUAHUA</text>`;
+    svg+=`<text x="255" y="128" fill="rgba(255,255,255,.2)" font-size="7" font-family="monospace">DURANGO</text>`;
+    svg+=`<text x="282" y="248" fill="rgba(255,255,255,.2)" font-size="7" font-family="monospace">NAYARIT</text>`;
+    svg+=`<text x="10" y="226" fill="rgba(255,255,255,.18)" font-size="6.8" font-family="monospace">B.C.S.</text>`;
+
+    // Otros oyentes (dentro y fuera de Sinaloa)
+    let outsideCount=0;
     items.forEach(it=>{
+      if(it.branchId && it.confirmed) return;
       if(it.lat==null||it.lon==null||isNaN(it.lat)||isNaN(it.lon)) return;
-      const key=`${Number(it.lat).toFixed(2)},${Number(it.lon).toFixed(2)}`;
-      if(!byCity[key]) byCity[key]={label:it.city||it.country||'Oyente',n:0,lat:Number(it.lat),lon:Number(it.lon)};
-      byCity[key].n++;
+      const la=Number(it.lat),lo=Number(it.lon);
+      if(la<latMin||la>latMax||lo<lonMin||lo>lonMax){ outsideCount++; return; }
+      const [ox,oy]=projRaw(la,lo);
+      svg+=`<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="6" fill="rgba(39,198,224,.2)"><animate attributeName="r" values="4;10;4" dur="2.4s" repeatCount="indefinite"/></circle>`;
+      svg+=`<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="2.8" fill="#27c6e0"/>`;
     });
-    Object.values(byCity).forEach(c=>{
-      const [x,y]=proj(c.lat,c.lon).map(v=>v.toFixed(1));
-      const r=Math.min(11,5+c.n*2);
-      svg+=`<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(39,198,224,.15)"><animate attributeName="r" values="${r};${r+6};${r}" dur="2.6s" repeatCount="indefinite"/></circle>`;
-      svg+=`<circle cx="${x}" cy="${y}" r="${Math.min(5,2.5+c.n)}" fill="#27c6e0"/>`;
-    });
+    if(outsideCount>0){
+      svg+=`<rect x="8" y="${H-24}" width="152" height="16" rx="8" fill="rgba(4,18,26,.85)" stroke="rgba(39,198,224,.35)" stroke-width="0.8"/>`;
+      svg+=`<text x="16" y="${H-13}" fill="#9beeff" font-size="7.5" font-family="monospace">🌎 +${outsideCount} oyente${outsideCount===1?'':'s'} fuera de Sinaloa</text>`;
+    }
 
-    // Graficar las 3 sucursales oficiales de Terrapesca con offset de etiqueta limpio en Sinaloa
-    const labelOffsets={ mochis:[-18,-7], culiacan:[18,-2], mazatlan:[18,9] };
+    // Pines de ubicación con el logo oficial de Terrapesca para las 3 sucursales
     branches.forEach(b=>{
       if(b.lat==null||b.lon==null) return;
-      const [x,y]=proj(b.lat,b.lon);
+      const [x,y]=projRaw(b.lat,b.lon);
       const st=b.status||(b.online?'online':'offline');
-      const col=st==='online'?'#2ecc71':(st==='unconfirmed'?'#f5b041':'rgba(255,255,255,.32)');
+      const pinFill=st==='online'?'#16a34a':(st==='unconfirmed'?'#d97706':'#2b4257');
+      const pinStroke=st==='online'?'#6dffab':(st==='unconfirmed'?'#ffd27d':'#7a99b3');
+      const ledCol=st==='online'?'#2ecc71':(st==='unconfirmed'?'#f5b041':'#637687');
+      const statusShort=st==='online'?'EN LÍNEA':(st==='unconfirmed'?'REVISAR IP':'OFF');
+      const op=st==='offline'?'0.86':'1';
+
+      // Onda de radar en el suelo cuando la sucursal está en línea
       if(st==='online'){
-        svg+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="rgba(46,204,113,.22)"><animate attributeName="r" values="6;13;6" dur="2.2s" repeatCount="indefinite"/></circle>`;
+        svg+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="8" ry="4" fill="none" stroke="#2ecc71" stroke-width="1.3" opacity="0.75"><animate attributeName="rx" values="4;17;4" dur="2.2s" repeatCount="indefinite"/><animate attributeName="ry" values="2;8.5;2" dur="2.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.85;0.05;0.85" dur="2.2s" repeatCount="indefinite"/></ellipse>`;
+      } else if(st==='unconfirmed'){
+        svg+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="9" ry="4.5" fill="rgba(245,176,65,.22)"><animate attributeName="rx" values="6;13;6" dur="2.4s" repeatCount="indefinite"/></ellipse>`;
+      } else {
+        svg+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="5.5" ry="2.4" fill="rgba(0,0,0,.45)"/>`;
       }
-      svg+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="${st==='offline'?'#081822':col}" stroke="${col}" stroke-width="1.6"/>`;
-      const off=labelOffsets[b.id]||[0,-7];
-      const anchor=off[0]<0?'end':(off[0]>0?'start':'middle');
-      svg+=`<text x="${(x+off[0]).toFixed(1)}" y="${(y+off[1]).toFixed(1)}" fill="${st==='offline'?'rgba(255,255,255,.45)':col}" font-size="7.8" font-weight="bold" font-family="monospace" text-anchor="${anchor}">${esc(b.code||b.shortName)}</text>`;
+
+      // Pin de ubicación (punta exacta en lat/lon de la sucursal + medallón blanco con emblema Terrapesca)
+      svg+=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})" opacity="${op}" filter="url(#pinShadow)">
+        <path d="M 0,0 C -4.4,-6.5 -12.6,-13.2 -12.6,-20.5 A 12.6,12.6 0 1,1 12.6,-20.5 C 12.6,-13.2 4.4,-6.5 0,0 Z" fill="${pinFill}" stroke="${pinStroke}" stroke-width="1.35"/>
+        <circle cx="0" cy="-20.5" r="9.8" fill="#ffffff"/>
+        <image href="${_TP_PIN_LOGO}" x="-8.4" y="-28.9" width="16.8" height="16.8" preserveAspectRatio="xMidYMid meet"/>
+        <circle cx="9.2" cy="-29.2" r="3.3" fill="${ledCol}" stroke="#04121a" stroke-width="1.1"/>
+      </g>`;
+
+      // Etiqueta lateral limpia con nombre de sucursal y estado
+      const lblTxt=`${b.shortName||b.name} · ${statusShort}`;
+      const boxW=Math.max(76, lblTxt.length*4.6 + 10);
+      const lx=(x+15).toFixed(1);
+      const ly=(y-27).toFixed(1);
+      svg+=`<g>
+        <rect x="${lx}" y="${ly}" width="${boxW.toFixed(1)}" height="14.5" rx="4" fill="rgba(4,16,24,.88)" stroke="${pinStroke}" stroke-width="0.8"/>
+        <text x="${(x+20).toFixed(1)}" y="${(y-17.2).toFixed(1)}" fill="${st==='offline'?'#b7cad8':pinStroke}" font-size="7.3" font-weight="bold" font-family="monospace">${esc(lblTxt)}</text>
+      </g>`;
     });
     mapEl.innerHTML=svg;
   }
