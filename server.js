@@ -1444,14 +1444,20 @@ const server = http.createServer((req, res) => {
         fileExists: fs.existsSync(path.join(__dirname, 'public', String(s.url || '').split('?')[0]))
       }));
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+      const nextWxMs = Math.max(0, (_rodoWeatherState.lastWeatherAtMs + RODO_WEATHER_INTERVAL_MS) - now);
       res.end(JSON.stringify({
         ok: true,
+        rodoMode: 'hora_tiempo_real_y_clima_aleatorio_cada_2h',
         promoSpotsDisabled: PROMO_SPOTS_DISABLED,
         sinaloaTime: info,
         weather: wx,
+        weatherIntervalMinutes: 120,
+        lastWeatherAtMs: _rodoWeatherState.lastWeatherAtMs || null,
+        lastWeatherCity: _rodoWeatherState.lastCity || null,
+        nextWeatherInMinutes: Math.round(nextWxMs / 60000),
         activeCampaignSpots: activeNow.map(s => ({ id: s.id, name: s.name, duration: s.duration })),
         scheduledPendingSpots: scheduledPending,
-        rodoCapsulesCount: _getNonTimeRodoCapsules().length
+        rodoCapsulesCount: 0
       }));
     }).catch(err => {
       res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -2745,15 +2751,58 @@ async function _fetchLiveSinaloaWeather() {
 let _rodoExactTimeCache = { key: '', track: null };
 let _rodoTimeTemplateIdx = 0;
 let _rodoWeatherTemplateIdx = 0;
-let _rodoCategoryBag = [];
-let _lastRodoCategory = '';
-let _rodoCapsuleBag = [];
-let _lastRodoCapsuleFile = '';
+let _rodoWeatherCityBag = [];
+
+// Clima aleatorio de Rodo estrictamente cada 2 horas (7,200,000 ms); demás cápsulas desactivadas.
+const RODO_WEATHER_INTERVAL_MS = 2 * 60 * 60 * 1000;
+const RODO_WEATHER_STATE_FILE = path.join(__dirname, '.rodo_weather_state.json');
+let _rodoWeatherState = { lastWeatherAtMs: 0, lastCity: '' };
+try {
+  if (fs.existsSync(RODO_WEATHER_STATE_FILE)) {
+    const savedWx = JSON.parse(fs.readFileSync(RODO_WEATHER_STATE_FILE, 'utf8'));
+    if (savedWx && typeof savedWx.lastWeatherAtMs === 'number') {
+      _rodoWeatherState = savedWx;
+    }
+  }
+} catch (_) {}
+if (!_rodoWeatherState.lastWeatherAtMs) {
+  // Arrancar con hora en tiempo real y disparar el reporte de clima aleatorio cada 2 horas (120 min)
+  _rodoWeatherState.lastWeatherAtMs = Date.now();
+}
+function _saveRodoWeatherState() {
+  try { fs.writeFileSync(RODO_WEATHER_STATE_FILE, JSON.stringify(_rodoWeatherState)); } catch (_) {}
+}
+function _isRodoWeatherDue(nowMs) {
+  const now = nowMs || Date.now();
+  return (now - (_rodoWeatherState.lastWeatherAtMs || 0)) >= RODO_WEATHER_INTERVAL_MS;
+}
+function _pickRandomSinaloaWeatherCity(wx) {
+  const cities = [
+    { id: 'mochis', label: 'Los Mochis y Topolobampo', data: wx && wx.mochis },
+    { id: 'culiacan', label: 'Culiacán y Altata', data: wx && wx.culiacan },
+    { id: 'mazatlan', label: 'Mazatlán', data: wx && wx.mazatlan }
+  ].filter(c => c.data && typeof c.data.tempC === 'number');
+  if (!cities.length) return null;
+  if (!_rodoWeatherCityBag.length) {
+    let bag = _cryptoShuffle(cities.map(c => c.id));
+    if (_rodoWeatherState.lastCity && bag.length > 1 && bag[0] === _rodoWeatherState.lastCity) {
+      const sw = crypto.randomInt(1, bag.length);
+      const tmp = bag[0]; bag[0] = bag[sw]; bag[sw] = tmp;
+    }
+    _rodoWeatherCityBag = bag;
+  }
+  const pickedId = _rodoWeatherCityBag.shift();
+  return cities.find(c => c.id === pickedId) || cities[0];
+}
 
 async function _synthesizeRodoLiveCapsule(mode) {
-  const info = _horaExactaSinaloa(new Date(Date.now() + 4000));
-  const wx = (mode === 'clima_vivo' || mode === 'hora_y_clima') ? await _fetchLiveSinaloaWeather() : null;
-  const cacheKey = `${mode}:${info.hhmm}`;
+  const info = _horaExactaSinaloa(new Date(Date.now() + 4500));
+  const isWeather = (mode === 'clima_vivo');
+  const wx = isWeather ? await _fetchLiveSinaloaWeather() : null;
+  const pickedCity = (isWeather && wx) ? _pickRandomSinaloaWeatherCity(wx) : null;
+  const cacheKey = isWeather && pickedCity
+    ? `clima_vivo:${pickedCity.id}:${info.hhmm}`
+    : `hora_exacta:${info.hhmm}`;
   if (_rodoExactTimeCache.key === cacheKey && _rodoExactTimeCache.track) {
     return _rodoExactTimeCache.track;
   }
@@ -2761,26 +2810,27 @@ async function _synthesizeRodoLiveCapsule(mode) {
   let script = '';
   let titleName = '';
 
-  if (mode === 'clima_vivo' && wx) {
-    const m = wx.mochis, c = wx.culiacan, z = wx.mazatlan;
+  if (isWeather && pickedCity && pickedCity.data) {
+    const w = pickedCity.data;
     const wxTemplates = [
-      `¡Reporte del clima y pesca en vivo en Radio Terrapesca! Siendo ${info.phrase}, en Los Mochis y Topolobampo tenemos ${m.tempC} grados con ${m.sky} y viento de ${m.windKmh} kilómetros por hora; en Culiacán y Altata ${c.tempC} grados con ${c.sky}; y en el puerto de Mazatlán ${z.tempC} grados con ${z.sky}. ¡Excelente jornada para equipar tus cañas, kayaks y señuelos en Terrapesca!`,
-      `¡Condiciones del tiempo en vivo para tu próxima salida al agua! En Los Mochis marcamos ${m.tempC} grados con ${m.sky}; Culiacán registra ${c.tempC} grados; y Mazatlán disfruta de ${z.tempC} grados con vientos de ${z.windKmh} kilómetros por hora. ¡Recuerda solicitar tu boleto en cada compra para el Gran Sorteo CANACO dos mil veintiséis por un Chevrolet Aveo dos mil veintiséis!`
+      `¡Son ${info.phrase} en Radio Terrapesca! Reporte del clima en este momento para ${pickedCity.label}: marcamos ${w.tempC} grados con ${w.sky} y viento de ${w.windKmh} kilómetros por hora. ¡Seguimos con más música!`,
+      `¡La hora exacta en Radio Terrapesca: ${info.phrase}! Así está el clima ahora mismo en ${pickedCity.label}: ${w.tempC} grados centígrados, ${w.sky} y vientos de ${w.windKmh} kilómetros por hora. ¡Continuamos al aire!`,
+      `¡Marcamos ${info.phrase} en Radio Terrapesca! Condiciones del tiempo para ${pickedCity.label}: ${w.tempC} grados con ${w.sky} y brisa de ${w.windKmh} kilómetros por hora. ¡Que siga la buena música!`
     ];
     script = wxTemplates[(_rodoWeatherTemplateIdx++) % wxTemplates.length];
-    titleName = `🌤️ Radio Terrapesca — Clima en Vivo (Mochis ${m.tempC}°C · Culiacán ${c.tempC}°C · Mazatlán ${z.tempC}°C)`;
-  } else if (mode === 'hora_y_clima' && wx) {
-    const m = wx.mochis, c = wx.culiacan, z = wx.mazatlan;
-    script = `¡Costa Kayaks presenta la hora exacta y el clima en Radio Terrapesca: son ${info.phrase}! Tenemos ${m.tempC} grados en Los Mochis, ${c.tempC} grados en Culiacán y ${z.tempC} grados en Mazatlán. ¡Pasa por tus cañas, kayaks, señuelos y pesca comercial, y pide tu boleto del Gran Sorteo CANACO dos mil veintiséis este dieciocho de febrero! ¡Equipa tu aventura!`;
-    titleName = `⚡🌤️ Hora Exacta (${info.display}) y Clima en Vivo (${m.tempC}°C / ${c.tempC}°C / ${z.tempC}°C)`;
+    titleName = `🌤️ DJ Rodo — Clima (${pickedCity.label}: ${w.tempC}°C) y Hora (${info.display})`;
+    _rodoWeatherState.lastWeatherAtMs = Date.now();
+    _rodoWeatherState.lastCity = pickedCity.id;
+    _saveRodoWeatherState();
   } else {
     const templates = [
-      `¡Costa Kayaks presenta la hora exacta en Radio Terrapesca: son ${info.phrase}! ¡Equípate en cañas, kayaks, señuelos y pesca comercial, y recuerda solicitar tu boleto en cada compra para el Gran Sorteo CANACO dos mil veintiséis por un Chevrolet Aveo dos mil veintiséis! ¡Terrapesca: equipa tu aventura!`,
-      `¡Marcamos la hora en tiempo real en Radio Terrapesca: son exactamente ${info.phrase}! ¡Te acompañamos con la mejor música en Los Mochis, Culiacán y Mazatlán! ¡Recuerda que en cada compra participas en el Gran Sorteo CANACO dos mil veintiséis este dieciocho de febrero por un automóvil Chevrolet Aveo dos mil veintiséis y más de treinta premios!`,
-      `¡La hora exacta con Costa Kayaks en Radio Terrapesca: son ${info.phrase}! ¡Ven por lo mejor en cañas, kayaks, señuelos y pesca comercial en tienda o en terrapesca punto com, y no olvides pedir tu boleto para el Gran Sorteo CANACO dos mil veintiséis! ¡La pasión nos une!`
+      `¡Marcamos la hora exacta en Radio Terrapesca: son ${info.phrase}! ¡Seguimos con más música!`,
+      `¡La hora en tiempo real en Radio Terrapesca: son exactamente ${info.phrase}! ¡Continuamos con buena música!`,
+      `¡Son ${info.phrase} en Radio Terrapesca! ¡Gracias por acompañarnos, seguimos con más música!`,
+      `¡Te damos la hora exacta en Radio Terrapesca: son ${info.phrase}! ¡Que siga el buen ambiente!`
     ];
     script = templates[(_rodoTimeTemplateIdx++) % templates.length];
-    titleName = `⚡ Radio Terrapesca — Hora Exacta (${info.display})`;
+    titleName = `⚡ DJ Rodo — Hora en Tiempo Real (${info.display})`;
   }
 
   const buf = await _synthesizeNeuralMp3(script);
@@ -2794,7 +2844,7 @@ async function _synthesizeRodoLiveCapsule(mode) {
     liveUrl = `/rodo/rodo_hora_live.mp3?t=${Date.now()}`;
   } catch (_) {}
 
-  const estSecs = Math.max(12, Math.min(28, Math.round(script.split(/\s+/).length / 2.65)));
+  const estSecs = Math.max(6, Math.min(22, Math.round(script.split(/\s+/).length / 2.65)));
   const track = {
     type: 'spot',
     isRodo: true,
@@ -2807,55 +2857,17 @@ async function _synthesizeRodoLiveCapsule(mode) {
     duration: estSecs
   };
   _rodoExactTimeCache = { key: cacheKey, track };
-  console.log(`[DJ Rodo En Vivo - ${mode}] Generada: ${titleName} (~${estSecs}s)`);
+  console.log(`[DJ Rodo En Vivo - ${isWeather ? 'clima_2h' : 'hora_real'}] Generada: ${titleName} (~${estSecs}s)`);
   return track;
 }
 
+// Demás intervenciones pregrabadas de Rodo desactivadas por instrucción explícita (solo hora en tiempo real + clima aleatorio cada 2h)
 function _getNonTimeRodoCapsules() {
-  const rodoDir = path.join(__dirname, 'public', 'rodo');
-  const candidates = [
-    { file: 'rodo_consejo_mar.mp3', name: '🎣🎙️ Consejo de Pesca — Navegación y Altamar', duration: 20 },
-    { file: 'rodo_tip_carretes.mp3', name: '🎣🎙️ Consejo Terrapesca — Mantenimiento de Carretes', duration: 25 },
-    { file: 'rodo_tip_kayak.mp3', name: '🚣‍♂️🎙️ Consejo Costa Kayaks — Seguridad en Kayak', duration: 21 },
-    { file: 'rodo_tip_lineas.mp3', name: '🎣🎙️ Consejo de Pesca — Líneas y Nudos', duration: 22 },
-    { file: 'rodo_tip_senuelos.mp3', name: '🎣🎙️ Consejo de Pesca — Selección de Señuelos', duration: 24 },
-    { file: 'rodo_id_estacion_1.mp3', name: '📻🌊 Radio Terrapesca 24/7 — Señal Oficial', duration: 18 },
-    { file: 'rodo_id_estacion_2.mp3', name: '📻🌊 Radio Terrapesca 24/7 — Equipa tu Aventura', duration: 17 }
-  ];
-  return candidates.filter(c => {
-    try { return fs.existsSync(path.join(rodoDir, c.file)); } catch (_) { return false; }
-  });
+  return [];
 }
 
 function _pickRandomRodoPrerecordedTrack() {
-  const pool = _getNonTimeRodoCapsules();
-  if (!pool.length) return null;
-  if (!_rodoCapsuleBag.length) {
-    let bag = _cryptoShuffle(pool);
-    if (_lastRodoCapsuleFile && bag.length > 1 && bag[0].file === _lastRodoCapsuleFile) {
-      const sw = crypto.randomInt(1, bag.length);
-      const tmp = bag[0]; bag[0] = bag[sw]; bag[sw] = tmp;
-    }
-    _rodoCapsuleBag = bag;
-  }
-  const picked = _rodoCapsuleBag.shift();
-  _lastRodoCapsuleFile = picked.file;
-  let b64 = '';
-  try {
-    const pFile = path.join(__dirname, 'public', 'rodo', picked.file);
-    if (fs.existsSync(pFile)) b64 = fs.readFileSync(pFile).toString('base64');
-  } catch (_) {}
-  if (!b64) return null;
-  return {
-    type: 'spot',
-    isRodo: true,
-    overMusic: true,
-    name: picked.name,
-    url: `/rodo/${picked.file}?v=1`,
-    b64,
-    mime: 'audio/mpeg',
-    duration: picked.duration
-  };
+  return null;
 }
 
 const PROMO_SPOTS_DISABLED = false;
@@ -2928,25 +2940,14 @@ async function _buildRodoInterventionTrack(forcedMode) {
   try {
     let mode = forcedMode;
     if (!mode) {
-      if (!_rodoCategoryBag.length) {
-        let bag = _cryptoShuffle(['hora_exacta', 'clima_vivo', 'capsula_rodo', 'hora_y_clima']);
-        if (_lastRodoCategory && bag.length > 1 && bag[0] === _lastRodoCategory) {
-          const sw = crypto.randomInt(1, bag.length);
-          const tmp = bag[0]; bag[0] = bag[sw]; bag[sw] = tmp;
-        }
-        _rodoCategoryBag = bag;
-      }
-      mode = _rodoCategoryBag.shift();
-      _lastRodoCategory = mode;
+      // Clima aleatorio solo cada 2 horas; el resto de entradas de Rodo dicen únicamente la hora en tiempo real
+      mode = _isRodoWeatherDue(Date.now()) ? 'clima_vivo' : 'hora_exacta';
     }
-    if (mode === 'capsula_rodo') {
-      const cap = _pickRandomRodoPrerecordedTrack();
-      if (cap) return cap;
+    if (mode !== 'clima_vivo' && mode !== 'hora_exacta') {
       mode = 'hora_exacta';
     }
     const liveTrack = await _synthesizeRodoLiveCapsule(mode);
     if (liveTrack) return liveTrack;
-    return _pickRandomRodoPrerecordedTrack();
   } catch (_) {}
   return null;
 }
@@ -3041,6 +3042,9 @@ function _scheduleAutopilotTrackEnd(delayMs) {
       _songsSinceIntervention = 0;
       _nextInterventionSongsTarget = crypto.randomInt(2, 4); // 2 o 3 canciones para el siguiente corte
       _apPlayInterventionThenAdvance();
+    } else if (_isRodoWeatherDue(Date.now())) {
+      // Si ya se cumplieron las 2 horas del clima aleatorio, lanzarlo puntualmente sobre la intro de la siguiente canción
+      _apAdvanceNextTrack({ rodoOverIntro: true, rodoMode: 'clima_vivo' });
     } else {
       _apAdvanceNextTrack();
     }
@@ -3075,7 +3079,7 @@ function _apBroadcast(opts = {}) {
 
   // Intervención de DJ Rodo: entra suavemente a los 4.5s sobre la intro de ESTA canción (ducking FM sin cortar ni brincar pista)
   if (opts.rodoOverIntro) {
-    const rodoPromise = _buildRodoInterventionTrack();
+    const rodoPromise = _buildRodoInterventionTrack(opts.rodoMode || undefined);
     autopilot.rodoIntroTimer = setTimeout(async () => {
       if (!autopilot.on) return;
       const rodoTrack = await rodoPromise;
@@ -3229,12 +3233,14 @@ function _apLaunchCommercialSpot(opts = {}) {
 
 function _apPlayInterventionThenAdvance() {
   _rodoRotationStep++;
-  // Alternancia balanceada 50/50 durante todo el día:
-  // ~50% Spot Oficial (Día de Reyes mezclado con Gran Sorteo CANACO 2026) entre canciones para que dé vueltas varias veces al día
-  // ~50% Intervención en vivo de Rodo sobre la intro (Hora Exacta en tiempo real / Clima en vivo / Consejos de Pesca)
+  // Si ya se cumplieron las 2 horas para el clima aleatorio de Rodo, darle prioridad inmediata sobre la intro entrante
+  if (_isRodoWeatherDue(Date.now())) {
+    _apAdvanceNextTrack({ rodoOverIntro: true, rodoMode: 'clima_vivo' });
+    return;
+  }
   const activeSpots = _getActiveCampaignSpotsPool(Date.now());
   if (!activeSpots.length || (_rodoRotationStep % 2 === 1 && crypto.randomInt(0, 100) < 85)) {
-    _apAdvanceNextTrack({ rodoOverIntro: true });
+    _apAdvanceNextTrack({ rodoOverIntro: true, rodoMode: 'hora_exacta' });
     return;
   }
   _apLaunchCommercialSpot({ playCurrentIdxAfter: false });

@@ -621,7 +621,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:24px;border-radius:5px;bac
     </div>
     <div class="dj-cue" id="djCue">Próxima intervención…</div>
     <div id="campaignBanner" style="display:none;background:linear-gradient(90deg,#1a0a00,#2a1500);border:1px solid #ff6600;border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:11px;font-family:var(--mono);color:#ffaa44;letter-spacing:.5px"></div>
-    <div class="dj-now" id="djNow">Rodo habla L–V 9 a. m.–6 p. m. y sábados 9 a. m.–2 p. m. (clima, hora o consejo, al azar). Fuera de ese horario y los domingos solo se reproducen spots entre canciones.</div>
+    <div class="dj-now" id="djNow">Rodo solo anuncia la hora exacta en tiempo real y el reporte aleatorio del clima cada 2 horas (demás intervenciones desactivadas). Los spots comerciales siguen rotando normalmente.</div>
     <!-- Estado de ánimo para inicio aleatorio -->
     <div style="margin-top:8px;font-size:9px;font-family:var(--mono);color:var(--txt3);letter-spacing:1px;margin-bottom:4px">INICIO CON ESTADO DE ÁNIMO</div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:6px" id="moodRow">
@@ -2690,10 +2690,18 @@ setInterval(async()=>{
 },30000);
 /* ================= /CAMPAÑA ================= */
 
-// Rotación exclusiva de DJ Rodo (cero spots comerciales ni de Buen Fin; solo locución de Rodo con expectativa de Venta Nocturna)
-const DJ_ROTATION_NORMAL=['TIME_CHECK','VENTA_NOCTURNA','STATION_ID','WEATHER_REPORT','FISHING_TIP','VENTA_NOCTURNA','SONG_BRIDGE','FISHING_FORECAST','VENTA_NOCTURNA','STATION_ID','WEATHER_REPORT','TIME_CHECK'];
-const DJ_ROTATION_CAMPAIGN=['VENTA_NOCTURNA','TIME_CHECK','STATION_ID','WEATHER_REPORT','VENTA_NOCTURNA','FISHING_TIP','SONG_BRIDGE','VENTA_NOCTURNA','FISHING_FORECAST','TIME_CHECK','WEATHER_REPORT','VENTA_NOCTURNA'];
-function _djRotation(){return _campaignActive()?DJ_ROTATION_CAMPAIGN:DJ_ROTATION_NORMAL;}
+// Rotación exclusiva de DJ Rodo: SOLO Hora en Tiempo Real y Clima Aleatorio cada 2 horas
+const DJ_ROTATION_NORMAL=['TIME_CHECK'];
+const DJ_ROTATION_CAMPAIGN=['TIME_CHECK'];
+function _djRotation(){return DJ_ROTATION_NORMAL;}
+const _STUDIO_WX_INTERVAL_MS = 2 * 60 * 60 * 1000;
+function _studioWeatherDue(){
+  const last = Number(localStorage.getItem('tp_last_wx_ms') || 0);
+  return (Date.now() - last) >= _STUDIO_WX_INTERVAL_MS;
+}
+function _markStudioWeatherPlayed(){
+  try{ localStorage.setItem('tp_last_wx_ms', String(Date.now())); }catch(_){}
+}
 
 function setDJFreq(f){djFreq=f;document.querySelectorAll('#djFreqCtrl .s').forEach(s=>s.classList.toggle('on',s.dataset.f===f));refreshDJStatus();}
 function djShouldFire(){
@@ -2703,21 +2711,24 @@ function djShouldFire(){
   refreshDJStatus();
   return false;
 }
-// Intervenciones en vivo (expectativa de Venta Nocturna 18 Dic 5-9 PM)
+// Intervenciones en vivo en Cabina manual: SOLO hora exacta en tiempo real, clima aleatorio cada 2 horas, y spots comerciales
 let _lastDJType='';
 function nextDJItem(){
   if(!_djHoursOK()){
-    return spots.length ? {kind:'spot'} : (_campaignActive() ? {kind:'dj',type:'VENTA_NOCTURNA'} : null);
+    return spots.length ? {kind:'spot'} : null;
   }
-  if(_highRainNow()!=null && Math.random()<0.5) return {kind:'dj',type:'WEATHER_REPORT'};
-  const pool=['VENTA_NOCTURNA','TIME_CHECK','WEATHER_REPORT','FISHING_TIP'];
-  if(spots.length) pool.push('SPOT','SPOT','SPOT');
-  if(_tidesAvailable) pool.push('TIDE_REPORT');
+  if(_studioWeatherDue()){
+    _markStudioWeatherPlayed();
+    _lastDJType='WEATHER_REPORT';
+    return {kind:'dj',type:'WEATHER_REPORT'};
+  }
+  const pool=['TIME_CHECK'];
+  if(spots.length) pool.push('SPOT');
   const fresh=pool.filter(t=>t!==_lastDJType);
   const candidates=fresh.length?fresh:pool;
   const pick=candidates[Math.floor(Math.random()*candidates.length)];
   _lastDJType=pick;
-  return pick==='SPOT' ? {kind:'spot'} : {kind:'dj',type:pick};
+  return pick==='SPOT' ? {kind:'spot'} : {kind:'dj',type:'TIME_CHECK'};
 }
 /* DJ talks over the tail (ducked) then crossfade — no silence, between songs */
 async function djBetweenThenCrossfade(){
@@ -2748,12 +2759,12 @@ async function djBetweenThenCrossfade(){
 }
 function djInterveneNow(){
   if(djActive){return;}
-  const pool=spots.length ? ['SPOT','SPOT','VENTA_NOCTURNA','TIME_CHECK'] : ['VENTA_NOCTURNA','TIME_CHECK','WEATHER_REPORT'];
-  const fresh=pool.filter(t=>t!==_lastDJType);
-  const candidates=fresh.length?fresh:pool;
-  const pick=candidates[Math.floor(Math.random()*candidates.length)];
-  _lastDJType=pick;
-  if(pick==='SPOT') playSpot(); else playDJ(pick);
+  if(_studioWeatherDue()){
+    _markStudioWeatherPlayed();
+    playDJ('WEATHER_REPORT');
+    return;
+  }
+  playDJ('TIME_CHECK');
 }
 async function playDJ(type){
   if(djActive) return;
