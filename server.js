@@ -2474,10 +2474,10 @@ let _lastRodoFilePicked = '';
 let _lastSpotPlayedKey = ''; // Evita repetir el mismo spot dos veces seguidas en selección aleatoria
 let _apHistory = []; // Registro de canciones recientes para evitar repeticiones
 
-// Purga automática de spots vencidos (Buen Fin, Venta Nocturna 18 Dic, Santa 18 Dic), conservando Gran Sorteo CANACO 2026
+// Purga automática de spots vencidos o retirados (Buen Fin, Venta Nocturna 18 Dic, Santa 18 Dic, Combos Día de Reyes v1 retirado), conservando Gran Sorteo CANACO 2026
 function _purgeBuenFinSpots(list) {
   if (!Array.isArray(list)) return [];
-  const bfRegex = /buen\s*fin|alianza\s*shimano|termos\s*hieleras|spot_venta_nocturna|6\s*a\s*10\s*pm|de\s*6\s*a\s*10|spot_foto_santa|spot_gran_venta_nocturna|spot_santa_outlet|especial_costa_kayak|vn18_/i;
+  const bfRegex = /buen\s*fin|alianza\s*shimano|termos\s*hieleras|spot_venta_nocturna|6\s*a\s*10\s*pm|de\s*6\s*a\s*10|spot_foto_santa|spot_gran_venta_nocturna|spot_santa_outlet|especial_costa_kayak|vn18_|spot_dia_reyes_2027/i;
   return list.filter(s => {
     if (!s) return false;
     const label = `${s.id || ''} ${s.name || ''} ${s.url || ''}`;
@@ -2871,15 +2871,7 @@ function _pickRandomRodoPrerecordedTrack() {
 }
 
 const PROMO_SPOTS_DISABLED = false;
-const DIA_REYES_START_AT_MS = 1798561800000; // Martes 29/12/2026 09:30:00 AM America/Mazatlan (Sinaloa)
 const OFFICIAL_CAMPAIGN_SPOTS = [
-  {
-    id: 'spot_dia_reyes_2027',
-    name: '👑🎣 Día de Reyes en Terrapesca — Combos Infantiles y Juveniles (15% y 20% OFF)',
-    url: '/spots/spot_dia_reyes_2027.mp3',
-    duration: 48,
-    startAtMs: DIA_REYES_START_AT_MS
-  },
   {
     id: 'spot_sorteo_canaco_1',
     name: '🚗🎉 Gran Sorteo CANACO 2026 — ¡Estrena un Chevrolet Aveo 2026!',
@@ -3763,9 +3755,10 @@ wss.on('connection', (ws, req) => {
           break;
         }
         case 'SPOT': {
-          // Ignorar cualquier spot rezagado del Buen Fin
-          if (msg.track && msg.track.spot_id && /^spot_(gorras|shadrap|vanford|kayak|maja|hieleras)/i.test(msg.track.spot_id)) {
-            console.log('[WS] Spot de Buen Fin bloqueado:', msg.track.spot_id);
+          // Ignorar cualquier spot rezagado del Buen Fin o el spot de combos anterior retirado
+          const spCheck = `${(msg.track && msg.track.spot_id) || ''} ${(msg.track && msg.track.id) || ''} ${(msg.track && msg.track.url) || ''}`;
+          if (/spot_(gorras|shadrap|vanford|kayak|maja|hieleras)|dia_reyes_2027/i.test(spCheck)) {
+            console.log('[WS] Spot retirado bloqueado:', spCheck);
             break;
           }
           // NO sobrescribir currentTrack si hay una canción YouTube activa, para que la misma canción continúe sin brincar
@@ -4249,66 +4242,11 @@ function _fireClosing9pmSetlist() {
   _apBroadcast({ instantStart: true });
 }
 
-// ── ACTIVADOR PUNTUAL DE CAMPAÑA DÍA DE REYES (MARTES 29 DIC 2026 · 9:30:00 AM SINALOA) ──
-const REYES_930_DEBUT_FILE = path.join(__dirname, '.reyes_930am_29dic_fired');
-let _reyes930DebutFired = fs.existsSync(REYES_930_DEBUT_FILE);
-
-const _reyesScheduleInterval = setInterval(() => {
-  try {
-    const now = Date.now();
-    if (!_reyes930DebutFired && now >= DIA_REYES_START_AT_MS) {
-      _reyes930DebutFired = true;
-      try { fs.writeFileSync(REYES_930_DEBUT_FILE, String(now)); } catch (_) {}
-      _spotBagQueue = []; // Forzar reconstrucción del mazo incluyendo Día de Reyes desde este instante
-      const activeList = _getActiveCampaignSpotsPool(now);
-      broadcast({ type: 'SPOTS_LIBRARY_UPDATE', spots: activeList });
-
-      // Si estamos cerca de las 9:30 AM (ventana de estreno de 10 minutos), lanzar de inmediato la 1ra vuelta de estreno al aire
-      if (now <= DIA_REYES_START_AT_MS + 10 * 60 * 1000) {
-        const reyesDef = activeList.find(s => s && s.id === 'spot_dia_reyes_2027') || OFFICIAL_CAMPAIGN_SPOTS[0];
-        let b64 = '';
-        try {
-          const pFile = path.join(__dirname, 'public', 'spots', 'spot_dia_reyes_2027.mp3');
-          if (fs.existsSync(pFile)) b64 = fs.readFileSync(pFile).toString('base64');
-        } catch (_) {}
-        const debutTrack = {
-          type: 'spot',
-          id: 'spot_dia_reyes_2027',
-          spot_id: 'dia_reyes_2027',
-          isRodo: false,
-          advanceAfter: false,
-          bed: 'none',
-          name: reyesDef.name,
-          url: '/spots/spot_dia_reyes_2027.mp3?v=1',
-          b64,
-          mime: 'audio/mpeg',
-          duration: 48
-        };
-        clearTimeout(autopilot.rodoIntroTimer);
-        radioState.activeSpot = debutTrack;
-        radioState.activeSpotStartedAt = now;
-        _lastSpotPlayedKey = _spotKey(reyesDef);
-        if (autopilot.on) {
-          const extraMs = 51 * 1000;
-          const remMs = Math.max(10000, (autopilot.trackEndsAt || (now + 30000)) - now) + extraMs;
-          radioState.lastUpdate = (radioState.lastUpdate || now) + extraMs;
-          _scheduleAutopilotTrackEnd(remMs);
-        }
-        setTimeout(() => {
-          if (radioState.activeSpot === debutTrack) radioState.activeSpot = null;
-        }, 50000);
-        console.log('[Campaña Día de Reyes 9:30 AM] 👑🎣 ESTRENO PUNTUAL AL AIRE Y ENTRADA A ROTACIÓN CONTINUA');
-        broadcast({ type: 'SPOT', track: debutTrack });
-        if (streamClients.size > 0) startStreamTrack(debutTrack);
-      }
-    }
-  } catch (_) {}
-}, 1000);
+// Spot anterior de Combos Día de Reyes (spot_dia_reyes_2027) retirado del aire a la espera de la versión actualizada.
 
 wss.on('close', () => {
   clearInterval(_wsHeartbeat);
   clearInterval(_apGuardianInterval);
-  clearInterval(_reyesScheduleInterval);
 });
 
 server.listen(PORT, () => {
