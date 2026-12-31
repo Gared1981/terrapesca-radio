@@ -2873,6 +2873,12 @@ function _pickRandomRodoPrerecordedTrack() {
 const PROMO_SPOTS_DISABLED = false;
 const OFFICIAL_CAMPAIGN_SPOTS = [
   {
+    id: 'spot_combos_reyes_rosca_2027',
+    name: '👑🎣 Día de Reyes en Terrapesca — Nuevos Combos (15% y 20% OFF) + Tómbola Rosca de Reyes',
+    url: '/spots/spot_combos_reyes_rosca_2027.mp3?v=1',
+    duration: 52
+  },
+  {
     id: 'spot_sorteo_canaco_1',
     name: '🚗🎉 Gran Sorteo CANACO 2026 — ¡Estrena un Chevrolet Aveo 2026!',
     url: '/spots/spot_sorteo_canaco_1.mp3',
@@ -3108,8 +3114,8 @@ function _pickRandomCampaignSpot(pool) {
   _spotBagQueue = _spotBagQueue.filter(s => validKeys.has(_spotKey(s)));
 
   if (!_spotBagQueue.length) {
-    const reyesSpot = pool.find(s => s && s.id === 'spot_dia_reyes_2027');
-    const otherSpots = pool.filter(s => s && s.id !== 'spot_dia_reyes_2027');
+    const reyesSpot = pool.find(s => s && s.id === 'spot_combos_reyes_rosca_2027');
+    const otherSpots = pool.filter(s => s && s.id !== 'spot_combos_reyes_rosca_2027');
     let bag;
     if (reyesSpot && otherSpots.length >= 2) {
       // Intercalar Día de Reyes con los spots existentes (50%/50% de presencia durante todo el día sin repetirse seguido)
